@@ -33,6 +33,8 @@ import { E_TOTAL } from "./ev/timing";
 import { EvThumbnail } from "./ev/EvThumbnail";
 import { PillowCharge, pillowDefaults } from "./bed/PillowCharge";
 import { P_TOTAL } from "./bed/timing";
+import { RestaurantDay, restoDefaults } from "./resto/RestaurantDay";
+import { R_TOTAL } from "./resto/timing";
 import { FPS, H, SCENES, TOTAL, W } from "./fk/theme";
 import { Grain, SafeGuide, Vignette } from "./fk/ui";
 
@@ -94,6 +96,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="EvOwners" component={EvOwners} durationInFrames={E_TOTAL} fps={FPS} width={W} height={H} defaultProps={evDefaults} />
     <Still id="EvThumbnail" component={EvThumbnail} width={W} height={H} />
     <Composition id="PillowCharge" component={PillowCharge} durationInFrames={P_TOTAL} fps={FPS} width={W} height={H} defaultProps={pillowDefaults} />
+    <Composition id="RestaurantDay" component={RestaurantDay} durationInFrames={R_TOTAL} fps={FPS} width={W} height={H} defaultProps={restoDefaults} />
     <Folder name="TruckOwners-Scenes">
       <Composition id="T1-Hook" component={t1} durationInFrames={110} fps={FPS} width={W} height={H} defaultProps={{ showSafe: false }} />
     </Folder>
