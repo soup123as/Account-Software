@@ -29,6 +29,10 @@ export const PAN = { x: 580, y: 1276 };
 export const RAIL = { x0: 256, x1: 600, y: 1040 };
 export const HOT = { x: 1002, y: 1246 };
 export const UNIT = { x: 900, y: CEIL, s: 0.62 };
+export const AC = { x: 752, y: 972 };
+export const HOOD = { x: 350, y: 962 };
+export const FRIDGE = { x: 860, y: 1396 };
+export const LAMPS = { x: 350, y: 1046 };
 const NOZ = [UNIT.x - 88 * UNIT.s, UNIT.x + 88 * UNIT.s];
 
 export type KitchenProps = {
@@ -53,6 +57,8 @@ export type KitchenProps = {
   outline?: number;
   /** 0 = the key light is on the cook line, 1 = on the corner by the power strip */
   corner?: number;
+  /** the split AC on the wall: 0 hidden, 1 running */
+  ac?: number;
 };
 
 const Burner: React.FC<{ x: number; on: number; t: number; k: number }> = ({ x, on, t, k }) => {
@@ -88,6 +94,7 @@ export const Kitchen: React.FC<KitchenProps> = ({
   mist = 0,
   outline = 0,
   corner = 0,
+  ac = 0,
 }) => {
   const L = lights;
   const st = alarm * (Math.sin(t * 0.5) > 0 ? 1 : 0.25);
@@ -329,6 +336,19 @@ export const Kitchen: React.FC<KitchenProps> = ({
           <rect x={x - 2} y={1126 - 68 + i * 8} width={54} height={9} rx={3} fill="#d6dbe0" />
         </g>
       ))}
+      {/* split AC on the wall */}
+      {ac > 0 && (
+        <g opacity={Math.min(1, ac * 2)}>
+          <rect x={AC.x - 80} y={AC.y - 28} width={160} height={54} rx={12} fill="#dfe2de" />
+          <rect x={AC.x - 80} y={AC.y - 28} width={160} height={13} rx={6} fill="#f6f7f5" />
+          <rect x={AC.x - 68} y={AC.y + 10} width={136} height={8} rx={4} fill="#8a908d" />
+          <circle cx={AC.x + 64} cy={AC.y - 4} r={3} fill="#3BEA6A" />
+          {[0, 1, 2].map((i) => {
+            const ph = ((t * 0.03 + i / 3) % 1 + 1) % 1;
+            return <path key={i} d={`M${AC.x - 50 + i * 50} ${AC.y + 30 + ph * 46} q10 8 0 16 q-10 8 0 16`} stroke="#cfe6ff" strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={(1 - ph) * 0.5 * ac} />;
+          })}
+        </g>
+      )}
       {/* the power strip low on the wall, loaded */}
       <rect x={908} y={1236} width={140} height={22} rx={5} fill="#ecece6" />
       <rect x={908} y={1236} width={140} height={5} rx={2.5} fill="#fff" />
