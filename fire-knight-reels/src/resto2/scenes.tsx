@@ -6,51 +6,60 @@ import { Cam, CamView, toScreen } from "../shop/fx";
 import { Phone } from "../shop/Phone";
 import { TopFade } from "../shop/scenes1";
 import { Chips, lerpCam } from "../server/scenes";
-import { AC, FRIDGE, FRYER, HOOD, HOT, KADHAI, Kitchen, LAMPS, PAN, UNIT } from "../resto/Kitchen";
-import { ClosedDoor, PosScreen } from "./sets";
+import { AC, FIRE, FRIDGE, FRYER, HOOD, HOT, KADHAI, Kitchen, LAMPS, PAN, UNIT } from "../resto/Kitchen";
+import { Dining, Front, MANAGER, TABLES } from "./place";
 import { Q_LEN, at } from "./timing";
 
-const WIDE: Cam = { z: 0.94, cx: 560, cy: 1200, ay: 1236 };
-const LINE: Cam = { z: 1.3, cx: 430, cy: 1180, ay: 1250 };
-const CORNER: Cam = { z: 2.0, cx: HOT.x - 70, cy: HOT.y - 16, ay: 1270 };
-const SYS: Cam = { z: 1.24, cx: 860, cy: 1110, ay: 1206 };
+const WIDE: Cam = { z: 0.96, cx: 630, cy: 1200, ay: 1236 };
+const LINE: Cam = { z: 1.3, cx: 440, cy: 1180, ay: 1250 };
+const CORNER: Cam = { z: 2.0, cx: HOT.x - 92, cy: HOT.y - 6, ay: 1270 };
+const SYS: Cam = { z: 1.3, cx: 900, cy: 1100, ay: 1200 };
+const STREET: Cam = { z: 1.0, cx: 540, cy: 1150, ay: 1270 };
+const ROOM: Cam = { z: 1.12, cx: 540, cy: 1270, ay: 1300 };
 const flareAt = (f: number, a: number) => Math.max(0, Math.sin(prog(f, a, a + 26) * Math.PI));
 
 /* ------------------------------------------------------------------ */
-/* 1 HOOK - "Restaurant owner ho? Toh ek sawaal hai: Aapke restaurant mein sabse dangerous cheez */
-/*           stove nahi ho... toh?"                                      */
+/* 1 HOOK - "Restaurant owner ho? Sabse dangerous cheez stove nahi ho... toh?" */
 /* ------------------------------------------------------------------ */
 export const Q1Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const sa = at("hook", "sawaal");
-  const aa = at("hook", "aapke");
+  const sb = at("hook", "sabse");
   const st = at("hook", "stove");
   const t2 = at("hook", "toh2");
   const LEN = Q_LEN.hook;
-  const SIDE: Cam = { z: 1.5, cx: 860, cy: 1196, ay: 1262 };
-  const drift = prog(f, st + 14, LEN + 10, E.cam);
-  const cam = lerpCam(LINE, SIDE, drift);
+  const inK = prog(f, sb - 6, sb + 2);
+  const street: Cam = { ...STREET, z: 1.0 + prog(f, 0, sb + 2, E.in) * 0.34 };
+  const drift = prog(f, t2 - 8, LEN + 24, E.cam);
+  const cam = lerpCam(LINE, { z: 1.5, cx: 900, cy: 1196, ay: 1262 }, drift);
   cam.sx = noise1(f * 0.05, 3) * 2;
-  const s = toScreen(cam, (KADHAI.x + PAN.x) / 2, 1262);
-  const rp = prog(f, st - 4, st + 8, E.out) * (1 - prog(f, t2 - 2, t2 + 8));
+  const s = toScreen(cam, (KADHAI.x + PAN.x) / 2 - 30, 1262);
+  const rp = prog(f, st - 4, st + 6, E.out) * (1 - prog(f, t2 - 2, t2 + 6));
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <CamView cam={cam}>
-        <Kitchen t={f} tickets={6} steam={0.9} flare={Math.max(0.62 * (1 - prog(f, 14, 44)), flareAt(f, aa + 6) * 0.6)} hot={ip(f, [0, LEN], [0.5, 1])} corner={drift} ac={1} />
-      </CamView>
-      <TopFade to={880} />
-      <Reticle x={s.x - 190} y={s.y - 130} w={380} h={210} p={rp} color="rgba(250,250,250,0.85)" len={30} thick={3} />
+      {inK < 1 && (
+        <AbsoluteFill style={{ opacity: 1 - inK }}>
+          <CamView cam={street}>
+            <Front t={f} open={1} />
+          </CamView>
+        </AbsoluteFill>
+      )}
+      {inK > 0 && (
+        <AbsoluteFill style={{ opacity: inK }}>
+          <CamView cam={cam}>
+            <Kitchen t={f} tickets={6} steam={0.9} flare={Math.max(flareAt(f, sb + 2) * 0.8, flareAt(f, st + 12) * 0.5)} hot={ip(f, [sb, LEN], [0.45, 0.9])} corner={drift} ac={1} chef={1} />
+          </CamView>
+        </AbsoluteFill>
+      )}
+      <TopFade to={850} />
+      <Reticle x={s.x - 170} y={s.y - 120} w={340} h={200} p={rp} color="rgba(250,250,250,0.85)" len={30} thick={3} />
       <Stack top={380}>
-        <Display words={[{ w: "RESTAURANT", c: C.gold }]} at={-44} out={sa - 6} />
-        <Display words={["OWNER", "HO?"]} at={-36} out={sa - 6} />
+        <Display words={[{ w: "RESTAURANT", c: C.gold }]} at={-44} out={sb - 7} />
+        <Display words={["OWNER", "HO?"]} at={-36} out={sb - 7} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Toh", "ek", "sawaal", "hai:"]} at={sa} out={aa - 5} color={C.fa} />
-      </Stack>
-      <Stack top={380}>
-        <TypeOn words={["Sabse", "dangerous", "cheez"]} at={aa} perLetter={0.8} color={C.fa} />
-        <Display words={[{ w: "STOVE", c: C.gold }, "NAHI", "HO…"]} at={st} />
-        <Display words={["TOH?"]} at={t2} />
+        <TypeOn words={["Sabse", "dangerous", "cheez"]} at={sb} perLetter={0.7} color={C.fa} />
+        <Display words={[{ w: "STOVE", c: C.gold }, "NAHI", "HO…"]} at={st - 4} />
+        <Display words={["TOH?"]} at={t2 - 3} />
       </Stack>
     </AbsoluteFill>
   );
@@ -64,13 +73,13 @@ export const Q2Friday: React.FC = () => {
   const fr = at("friday", "friday");
   const fu = at("friday", "full");
   const or = at("friday", "orders");
-  const p = prog(f, 0, 14, E.out);
-  const hl = f < fu - 3 ? 0 : f < or - 3 ? 1 : 2;
+  const cam: Cam = { ...ROOM, z: 1.1 + prog(f, 0, Q_LEN.friday) * 0.09 };
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <div style={{ position: "absolute", left: 130, top: 800, opacity: p, translate: `0 ${(1 - p) * 60}px`, scale: `${0.96 + 0.04 * p + prog(f, 0, Q_LEN.friday) * 0.02}` }}>
-        <PosScreen t={f + 40} fill={prog(f, fu - 6, fu + 12)} rush={prog(f, or - 4, or + 10)} hl={hl} />
-      </div>
+      <CamView cam={cam}>
+        <Dining t={f + 100} full={ip(f, [0, fu - 4, fu + 14], [0.45, 0.5, 1])} manager={prog(f, or - 6, or + 4)} />
+      </CamView>
+      <TopFade to={880} />
       <Stack top={380}>
         <TypeOn words={[{ w: "Friday", c: C.gold }, "night."]} at={fr} color={C.fa} size={64} />
         <TypeOn words={["Restaurant", { w: "full.", c: C.gold }]} at={fu} color={C.fa} size={64} />
@@ -81,7 +90,7 @@ export const Q2Friday: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 3 LOAD - "Fryer, exhaust, AC, refrigerators, lights - sab ek saath load le rahe hain." */
+/* 3 LOAD - "Fryer, exhaust, AC, fridge, lights - sab ek saath load par." */
 /* ------------------------------------------------------------------ */
 export const Q3Load: React.FC = () => {
   const f = useCurrentFrame();
@@ -89,7 +98,7 @@ export const Q3Load: React.FC = () => {
   const sb = at("load", "sab");
   const ld = at("load", "load");
   const LEN = Q_LEN.load;
-  const cam: Cam = { ...WIDE, z: 0.98 + prog(f, 0, LEN) * 0.05, cx: 570 };
+  const cam: Cam = { ...WIDE, z: 0.96 + prog(f, 0, LEN) * 0.05 };
   const pts = [
     { x: FRYER.x, y: FRYER.y + 14 },
     { x: HOOD.x, y: HOOD.y },
@@ -102,14 +111,14 @@ export const Q3Load: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <CamView cam={cam}>
-        <Kitchen t={f + 300} tickets={7} steam={1} flare={flareAt(f, 10) * 0.5} hot={ip(f, [0, ld, LEN], [0.3, 0.6, 0.9])} corner={0.55} ac={1} />
+        <Kitchen t={f + 300} tickets={7} steam={1} flare={flareAt(f, 6) * 0.5} hot={ip(f, [0, ld, LEN], [0.3, 0.6, 0.9])} corner={0.6} ac={1} chef={1} />
       </CamView>
       <TopFade to={880} />
       {/* everything draws through the same point */}
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         {pts.map((p, i) => {
           const s = toScreen(cam, p.x, p.y);
-          const d = prog(f, cues[i], cues[i] + 12, E.out);
+          const d = prog(f, cues[i], cues[i] + 10, E.out);
           if (d <= 0) return null;
           const mx = (s.x + H.x) / 2;
           const my = Math.min(s.y, H.y) - 70 - i * 14;
@@ -121,170 +130,162 @@ export const Q3Load: React.FC = () => {
             </g>
           );
         })}
-        <circle cx={H.x} cy={H.y} r={16 * pulse} fill="none" stroke={C.gold} strokeWidth={4} opacity={prog(f, cues[0] + 8, cues[0] + 14)} />
+        <circle cx={H.x} cy={H.y} r={18 * pulse} fill="none" stroke={C.gold} strokeWidth={4} opacity={prog(f, cues[0] + 6, cues[0] + 12)} />
       </svg>
       <Stack top={380}>
-        <TypeOn words={["Fryer,", "exhaust,", "AC,"]} at={cues[0]} out={sb - 5} perLetter={1.4} color={C.fa} size={62} />
-        <TypeOn words={["refrigerators,", "lights"]} at={cues[3]} out={sb - 5} perLetter={0.8} color={C.fa} size={62} />
+        <TypeOn words={["Fryer,", "exhaust,", "AC,"]} at={cues[0]} out={sb - 5} perLetter={1.2} color={C.fa} size={62} />
+        <TypeOn words={["fridge,", "lights"]} at={cues[3]} out={sb - 5} perLetter={0.9} color={C.fa} size={62} />
       </Stack>
       <Stack top={380}>
         <TypeOn words={["sab", "ek", "saath"]} at={sb} color={C.fa} />
-        <Display words={[{ w: "LOAD", c: C.gold }, "LE", "RAHE", "HAIN."]} at={ld} />
+        <Display words={[{ w: "LOAD", c: C.gold }, "PAR."]} at={ld - 3} />
       </Stack>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 4 POINT - "Aur kitchen ke peeche ek electrical point... slowly heat ho raha hai. */
-/*            Na flame. Na smoke. Na kisi ko smell."                     */
+/* 4 POINT - "Aur peeche ek electrical point... heat ho raha hai. Na flame. Na smoke. Na smell." */
 /* ------------------------------------------------------------------ */
+const ICON: Record<string, React.ReactNode> = {
+  flame: <path d="M0 -46 C 22 -18, 34 -4, 30 18 C 28 38, 12 48, 0 48 C -14 48, -30 38, -30 16 C -30 2, -20 -6, -14 -18 C -10 -6, -4 -4, -2 -12 C 0 -24, -4 -34, 0 -46 Z" fill="#fafafa" />,
+  smoke: (
+    <g stroke="#fafafa" strokeWidth={8} fill="none" strokeLinecap="round">
+      <path d="M-26 38 q16 -14 0 -28 q-16 -14 0 -28 q16 -12 0 -22" />
+      <path d="M0 38 q16 -14 0 -28 q-16 -14 0 -28 q16 -12 0 -22" />
+      <path d="M26 38 q16 -14 0 -28 q-16 -14 0 -28 q16 -12 0 -22" />
+    </g>
+  ),
+  smell: (
+    <g stroke="#fafafa" strokeWidth={8} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M-4 -44 C -6 -12, -38 6, -34 22 C -32 34, -14 38, -4 30" />
+      <path d="M16 20 q10 -10 0 -20 q-10 -10 0 -20" />
+      <path d="M38 26 q10 -10 0 -20 q-10 -10 0 -20" />
+    </g>
+  ),
+};
+
+/** One of the three ways a person would notice, struck out. */
+const Sense: React.FC<{ x: number; icon: string; label: string; f: number; a: number }> = ({ x, icon, label, f, a }) => {
+  const p = prog(f, a, a + 8, E.out);
+  const k = prog(f, a + 5, a + 12, E.out);
+  if (p <= 0) return null;
+  return (
+    <div style={{ position: "absolute", left: x - 110, top: 392, width: 220, opacity: p, translate: `0 ${(1 - p) * 24}px`, scale: `${1.12 - 0.12 * p}`, filter: p < 1 ? `blur(${(1 - p) * 8}px)` : undefined }}>
+      <svg width={220} height={200} viewBox="-110 -100 220 200">
+        <circle r={92} fill="rgba(250,250,250,0.05)" stroke="rgba(250,250,250,0.45)" strokeWidth={3} />
+        <g opacity={1 - 0.6 * k}>{ICON[icon]}</g>
+        <line x1={-62} y1={-62} x2={-62 + 124 * k} y2={-62 + 124 * k} stroke={C.gold} strokeWidth={11} strokeLinecap="round" opacity={k > 0 ? 1 : 0} />
+      </svg>
+      <div style={{ marginTop: 10, textAlign: "center", fontFamily: FONT.sans, fontWeight: 600, fontSize: 42, letterSpacing: "-0.02em", color: C.fa, whiteSpace: "nowrap" }}>
+        <span style={{ color: C.gold }}>Na</span> {label}
+      </div>
+    </div>
+  );
+};
+
 export const Q4Point: React.FC = () => {
   const f = useCurrentFrame();
   const pe = at("point", "peeche");
   const po = at("point", "point");
-  const sl = at("point", "slowly");
   const hw = at("point", "heatW");
   const n1 = at("point", "naFlame");
   const n2 = at("point", "naSmoke");
   const n3 = at("point", "naSmell");
   const LEN = Q_LEN.point;
-  const cam = lerpCam({ ...WIDE, z: 1.03, cx: 570 }, CORNER, prog(f, pe, po + 30, E.cam));
-  cam.z += prog(f, po + 30, LEN) * 0.16;
+  const mv = prog(f, pe, po + 22, E.cam);
+  const cam = lerpCam({ ...WIDE, z: 1.01 }, CORNER, mv);
+  cam.z += prog(f, po + 22, LEN) * 0.16;
   cam.sx = noise1(f * 0.1, 4) * 1.2;
-  const mv = prog(f, pe, po + 30);
-  const h = toScreen(cam, HOT.x - 6, HOT.y - 12);
-  const rp = prog(f, po + 6, po + 18, E.out) * (1 - prog(f, n1 - 8, n1));
+  const h = toScreen(cam, HOT.x, HOT.y);
+  const rp = prog(f, po, po + 10, E.out) * (1 - prog(f, n1 - 8, n1));
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <CamView cam={cam}>
-        <Kitchen t={f + 600} tickets={8} steam={1} flare={flareAt(f, 6) * 0.5} hot={ip(f, [0, sl, LEN], [0.5, 0.75, 1])} corner={mv * 0.5} ac={1} />
+        <Kitchen t={f + 600} tickets={8} steam={1} flare={flareAt(f, 4) * 0.5} hot={ip(f, [0, hw, LEN], [0.5, 0.75, 1])} corner={0.6 + 0.2 * mv} ac={1} chef={1} />
       </CamView>
       <TopFade to={880} />
-      <Reticle x={h.x - 120} y={h.y - 110} w={240} h={200} p={rp} color={C.gold} len={30} thick={3} />
+      <Reticle x={h.x - 100} y={h.y - 130} w={200} h={250} p={rp} color={C.gold} len={30} thick={3} />
       <Stack top={380}>
-        <TypeOn words={["Kitchen", "ke", "peeche", "ek"]} at={pe} out={sl - 6} color={C.fa} />
-        <Display words={[{ w: "ELECTRICAL", c: C.gold }, "POINT…"]} at={po - 8} out={sl - 6} />
+        <TypeOn words={["Peeche", "ek"]} at={pe} out={hw - 6} color={C.fa} />
+        <Display words={[{ w: "ELECTRICAL", c: C.gold }, "POINT…"]} at={po - 10} out={hw - 6} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["slowly"]} at={sl} out={n1 - 6} color={C.fa} />
         <Display words={[{ w: "HEAT", c: C.gold }, "HO", "RAHA", "HAI."]} at={hw} out={n1 - 6} />
       </Stack>
-      <Stack top={380}>
-        <TypeOn words={[{ w: "Na", c: C.gold }, "flame."]} at={n1} color={C.fa} size={64} />
-        <TypeOn words={[{ w: "Na", c: C.gold }, "smoke."]} at={n2} color={C.fa} size={64} />
-        <TypeOn words={[{ w: "Na", c: C.gold }, "kisi", "ko", "smell."]} at={n3} color={C.fa} size={64} />
-      </Stack>
+      <Sense x={240} icon="flame" label="flame" f={f} a={n1} />
+      <Sense x={540} icon="smoke" label="smoke" f={f} a={n2} />
+      <Sense x={840} icon="smell" label="smell" f={f} a={n3} />
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 5 WHO - "Ab batao, sabse pehle notice kaun karega? Chef busy hai. Manager floor par hai. */
-/*          Customers ko toh obviously kuch pata nahi."                  */
+/* 5 WHO - "Notice kaun karega? Chef busy. Manager floor par. Customers ko pata nahi." */
 /* ------------------------------------------------------------------ */
-const Tile: React.FC<{ x: number; y: number; w?: number; h?: number; n: string; label: React.ReactNode; p: number; children: React.ReactNode }> = ({ x, y, w = 398, h = 300, n, label, p, children }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: x,
-      top: y,
-      width: w,
-      height: h,
-      borderRadius: 26,
-      overflow: "hidden",
-      background: "linear-gradient(180deg, #17191c 0%, #0c0d0f 100%)",
-      border: "1.5px solid rgba(250,250,250,0.12)",
-      boxShadow: "0 24px 60px rgba(0,0,0,0.6)",
-      opacity: p,
-      translate: `0 ${(1 - p) * 40}px`,
-      scale: `${0.94 + 0.06 * p}`,
-      filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined,
-    }}
-  >
-    <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h - 80, overflow: "hidden" }}>{children}</div>
-    <div style={{ position: "absolute", left: 22, bottom: 20, fontFamily: FONT.sans, fontWeight: 600, fontSize: 30, color: C.fa, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>
-      <span style={{ color: C.gold, marginRight: 10 }}>{n}</span>
-      {label}
-    </div>
-  </div>
-);
-
 export const Q5Who: React.FC = () => {
   const f = useCurrentFrame();
-  const ba = at("who", "batao");
   const no = at("who", "notice");
   const ch = at("who", "chef");
   const ma = at("who", "manager");
   const cu = at("who", "customers");
-  const X = SAFE.x0;
-  const Y = 760;
-  const tp = (a: number) => prog(f, a, a + 12, E.out);
-  const dim = (k: string) => <span style={{ color: C.ash, fontWeight: 500 }}>{k}</span>;
+  const LEN = Q_LEN.who;
+  const shot = f < ch - 2 ? 0 : f < ma - 2 ? 1 : f < cu - 2 ? 2 : 3;
+  const corner: Cam = { ...CORNER, z: 2.16 + prog(f, 0, ch) * 0.1 };
+  const chefCam: Cam = { z: 1.5 + prog(f, ch, ma) * 0.08, cx: 520, cy: 1220, ay: 1300 };
+  const mgrCam: Cam = { z: 1.34 + prog(f, ma, cu) * 0.08, cx: MANAGER.x, cy: 1290, ay: 1310 };
+  const custCam: Cam = { z: 1.5 + prog(f, cu, LEN) * 0.1, cx: TABLES[0], cy: 1300, ay: 1300 };
+  const role = (word: string, rest: string[], a: number, out?: number) => (
+    <Stack top={380}>
+      <Display words={[{ w: word, c: C.gold }]} at={a - 2} out={out} />
+      <TypeOn words={rest} at={a + 5} out={out} perLetter={0.7} color={C.fa} />
+    </Stack>
+  );
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <Tile x={X} y={Y} n="01" label={<>Chef {dim("busy hai")}</>} p={tp(ch)}>
-        <CamView cam={{ z: 0.92, cx: 470, cy: 1190, ax: 199, ay: 118 }}>
-          <Kitchen t={f + 900} tickets={8} steam={1} flare={0.55 + 0.35 * Math.sin(f * 0.16)} />
+      {shot === 0 && (
+        <CamView cam={corner}>
+          <Kitchen t={f + 800} tickets={8} steam={1} hot={1} corner={0.8} ac={1} chef={1} />
         </CamView>
-      </Tile>
-      <Tile x={X + 422} y={Y} n="02" label={<>Manager {dim("floor par")}</>} p={tp(ma)}>
-        <div style={{ position: "absolute", left: 14, top: 12, transformOrigin: "0 0", scale: "0.452" }}>
-          <PosScreen t={f + 300} fill={1} rush={1} />
-        </div>
-      </Tile>
-      <Tile x={X} y={Y + 324} w={820} h={340} n="03" label={<>Customers {dim("ko kuch pata nahi")}</>} p={tp(cu)}>
-        {/* the dining room, mid-service: lit tables, food on them */}
-        <svg width={820} height={260} viewBox="0 0 820 260">
-          <rect width={820} height={260} fill="#1c1611" />
-          <rect x={0} y={206} width={820} height={54} fill="#120e0a" />
-          {[150, 410, 670].map((x, i) => (
-            <g key={x}>
-              <path d={`M${x} 0 V50`} stroke="#3a3027" strokeWidth={3} />
-              <path d={`M${x - 34} 78 Q ${x} 34 ${x + 34} 78 Z`} fill="#c9a36a" />
-              <ellipse cx={x} cy={150} rx={150} ry={110} fill="#ffcf8a" opacity={0.1 + 0.03 * Math.sin(f * 0.1 + i)} />
-              <rect x={x - 84} y={150} width={168} height={10} rx={3} fill="#7a5c44" />
-              <rect x={x - 6} y={160} width={12} height={48} fill="#4a382b" />
-              <rect x={x - 40} y={204} width={80} height={6} rx={3} fill="#4a382b" />
-              <ellipse cx={x - 40} cy={147} rx={26} ry={5} fill="#f1ede3" />
-              <ellipse cx={x - 40} cy={145} rx={15} ry={3.4} fill="#c2632a" />
-              <ellipse cx={x + 40} cy={147} rx={26} ry={5} fill="#f1ede3" />
-              <ellipse cx={x + 40} cy={145} rx={15} ry={3.4} fill="#7a9a3a" />
-              <path d={`M${x - 4} 150 V128 h8 V150`} fill="#cfe6ff" opacity={0.5} />
-              <rect x={x - 5} y={120} width={3} height={12} fill="#ffe2b0" opacity={0.7 + 0.3 * Math.sin(f * 0.4 + i)} />
-              {[-1, 1].map((d) => (
-                <g key={d}>
-                  <rect x={x + d * 122 - 24} y={168} width={48} height={8} rx={3} fill="#3a3027" />
-                  <rect x={x + d * 122 + (d < 0 ? -26 : 18)} y={110} width={8} height={64} rx={3} fill="#3a3027" />
-                  <path d={`M${x + d * 122 - 20} 176 V206 M${x + d * 122 + 20} 176 V206`} stroke="#2a221b" strokeWidth={5} />
-                </g>
-              ))}
-            </g>
-          ))}
-        </svg>
-      </Tile>
+      )}
+      {shot === 1 && (
+        <CamView cam={chefCam}>
+          <Kitchen t={f + 900} tickets={8} steam={1} flare={0.5 + 0.4 * Math.sin((f - ch) * 0.3)} chef={1} ac={1} />
+        </CamView>
+      )}
+      {shot === 2 && (
+        <CamView cam={mgrCam}>
+          <Dining t={f + 400} full={1} manager={1} />
+        </CamView>
+      )}
+      {shot === 3 && (
+        <CamView cam={custCam}>
+          <Dining t={f + 700} full={1} manager={0} />
+        </CamView>
+      )}
+      <TopFade to={880} />
       <Stack top={380}>
-        <TypeOn words={["Ab", "batao,", "sabse", "pehle"]} at={ba} color={C.fa} />
-        <Display words={[{ w: "NOTICE", c: C.gold }, "KAUN", "KAREGA?"]} at={no} />
+        <Display words={[{ w: "NOTICE", c: C.gold }, "KAUN"]} at={no} out={ch - 6} />
+        <Display words={["KAREGA?"]} at={no + 5} out={ch - 6} />
       </Stack>
+      {role("CHEF", ["busy", "hai."], ch, ma - 5)}
+      {role("MANAGER", ["floor", "par."], ma, cu - 5)}
+      {role("CUSTOMERS", ["ko", "pata", "nahi."], cu)}
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 6 NIGHT - "Aur agar yahi problem raat ko restaurant band hone ke baad start ho? */
-/*            Tab toh notice karne wala bhi koi nahi."                   */
+/* 6 NIGHT - "Aur raat ko, band hone ke baad? Koi nahi."                */
 /* ------------------------------------------------------------------ */
 export const Q6Night: React.FC = () => {
   const f = useCurrentFrame();
-  const ag = at("night", "agar");
   const ra = at("night", "raat");
   const bd = at("night", "band");
-  const tb = at("night", "tab");
   const ko = at("night", "koi");
   const LEN = Q_LEN.night;
-  const off = prog(f, ra - 6, ra + 14, E.inOut);
-  const cam = lerpCam({ ...WIDE, z: 0.98, cx: 570 }, { z: 1.4, cx: 800, cy: 1170, ay: 1250 }, prog(f, bd, LEN, E.cam));
+  const off = prog(f, ra - 4, ra + 12, E.inOut);
+  const cam = lerpCam({ ...WIDE, z: 0.98 }, { z: 1.4, cx: 880, cy: 1170, ay: 1250 }, prog(f, bd - 6, LEN + 10, E.cam));
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <CamView cam={cam}>
@@ -296,75 +297,73 @@ export const Q6Night: React.FC = () => {
           tandoor={1 - 0.75 * off}
           steam={0.8 * (1 - off)}
           tickets={7 * (1 - off)}
-          hot={ip(f, [0, tb, LEN], [0.7, 0.9, 1])}
-          flame={ip(f, [tb, LEN], [0, 0.45], E.inOut)}
+          chef={1 - prog(f, ra - 4, ra + 4)}
+          hot={1}
+          flame={ip(f, [ko - 22, LEN], [0, 0.5], E.inOut)}
           smoke={ip(f, [bd, LEN], [0, 0.5])}
-          corner={0.3 + 0.6 * off}
+          corner={0.4 + 0.5 * off}
           ac={1 - 0.6 * off}
         />
       </CamView>
       <TopFade to={880} />
       <Stack top={380}>
-        <TypeOn words={["Aur", "agar", "yahi", "problem"]} at={ag} out={tb - 6} color={C.fa} />
-        <Display words={[{ w: "RAAT", c: C.gold }, "KO,"]} at={ra} out={tb - 6} />
-        <TypeOn words={["restaurant", "band", "hone", "ke", "baad?"]} at={bd} out={tb - 6} perLetter={0.8} color={C.fa} />
+        <Display words={[{ w: "RAAT", c: C.gold }, "KO,"]} at={ra - 3} out={ko - 8} />
+        <TypeOn words={["band", "hone", "ke", "baad?"]} at={bd} out={ko - 8} perLetter={0.8} color={C.fa} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Tab", "toh", "notice", "karne", "wala"]} at={tb} perLetter={0.8} color={C.fa} />
-        <Display words={["KOI", { w: "NAHI.", c: C.gold }]} at={ko - 4} />
+        <Display words={["KOI", { w: "NAHI.", c: C.gold }]} at={ko - 3} />
       </Stack>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 7 GAP - "Yahin actual gap hai. Fire ko visible hone ka wait karoge... ya usse pehle system ko dekhne doge?" */
+/* 7 GAP - "Yahin gap hai. Fire visible hone ka wait... ya system ko dekhne doge?" */
 /* ------------------------------------------------------------------ */
 export const Q7Gap: React.FC = () => {
   const f = useCurrentFrame();
   const yh = at("gap", "yahin");
-  const gp = at("gap", "gap");
   const vi = at("gap", "visible");
-  const wa = at("gap", "wait");
   const ya = at("gap", "ya");
   const sy = at("gap", "system");
   const LEN = Q_LEN.gap;
-  const UP: Cam = { z: 1.45, cx: UNIT.x + 10, cy: 1070, ay: 1200 };
-  let cam = lerpCam({ z: 1.4, cx: 800, cy: 1170, ay: 1250 }, { ...CORNER, z: 1.8 }, prog(f, 0, vi + 20, E.cam));
-  cam = lerpCam(cam, UP, prog(f, ya - 6, ya + 16, E.cam));
+  // up to the ceiling: the unit is there, already watching
+  const UP: Cam = { z: 1.5, cx: UNIT.x - 20, cy: 1050, ay: 1190 };
+  let cam = lerpCam({ z: 1.4, cx: 880, cy: 1170, ay: 1250 }, { z: 1.9, cx: FIRE.x - 60, cy: FIRE.y - 20, ay: 1270 }, prog(f, 0, vi + 20, E.cam));
+  cam = lerpCam(cam, UP, prog(f, ya - 6, ya + 12, E.cam));
   cam.sx = noise1(f * 0.15, 4) * 1.2;
+  const unit = prog(f, ya - 2, ya + 8, E.out);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <CamView cam={cam}>
-        <Kitchen t={f + 1600} lights={0.32} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={ip(f, [0, wa, LEN], [0.45, 0.7, 0.9])} smoke={ip(f, [0, LEN], [0.5, 0.75])} corner={0.9} ac={0.4} outline={prog(f, sy, sy + 12, E.out)} />
+        <Kitchen t={f + 1600} lights={0.32} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={ip(f, [0, ya, LEN], [0.5, 0.75, 0.85])} smoke={ip(f, [0, LEN], [0.5, 0.7])} corner={0.9} ac={0.4} protector={unit} awake={1} sense={prog(f, sy, sy + 10)} />
       </CamView>
       <TopFade to={880} />
       <Stack top={380}>
-        <TypeOn words={["Yahin"]} at={yh} out={vi - 6} color={C.fa} />
-        <Display words={["ACTUAL", { w: "GAP.", c: C.gold }]} at={gp} out={vi - 6} />
+        <Display words={["YAHIN", { w: "GAP", c: C.gold }, "HAI."]} at={yh} out={vi - 5} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Fire", "ko", "visible", "hone", "ka"]} at={vi} out={ya - 6} perLetter={0.8} color={C.fa} />
-        <Display words={[{ w: "WAIT", c: C.gold }, "KAROGE…"]} at={wa} out={ya - 6} />
+        <TypeOn words={["Fire", "visible", "hone", "ka"]} at={vi} out={ya - 5} perLetter={0.7} color={C.fa} />
+        <Display words={[{ w: "WAIT", c: C.gold }, "KAROGE…"]} at={vi + 12} out={ya - 5} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["ya", "usse", "pehle"]} at={ya} color={C.fa} />
-        <Display words={[{ w: "SYSTEM", c: C.gold }, "KO"]} at={sy} />
-        <TypeOn words={["dekhne", "doge?"]} at={sy + 12} color={C.fa} />
+        <TypeOn words={["ya"]} at={ya} color={C.fa} />
+        <Display words={[{ w: "SYSTEM", c: C.gold }, "KO"]} at={sy - 3} />
+        <TypeOn words={["dekhne", "doge?"]} at={sy + 8} perLetter={0.7} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 8 PRODUCT - "That's where The Protector comes in."                   */
+/* 8 PRODUCT - "The Protector. Ceiling-mounted."                        */
 /* ------------------------------------------------------------------ */
 export const Q8Product: React.FC = () => {
   const f = useCurrentFrame();
-  const th = at("product", "thats");
   const pr = at("product", "protector");
-  const p = prog(f, 0, 16, E.out);
-  const sweep = ip(f, [pr - 4, pr + 30], [-30, 130], E.inOut);
+  const ce = at("product", "ceiling");
+  const p = prog(f, -2, 9, E.out);
+  const sweep = ip(f, [pr, pr + 26], [-30, 130], E.inOut);
   const CW = 840;
   const CH = 560;
   const CT = 820;
@@ -384,78 +383,71 @@ export const Q8Product: React.FC = () => {
           background: "#d6d6d6",
           boxShadow: "0 40px 120px rgba(0,0,0,0.75), 0 0 0 1px rgba(250,250,250,0.08)",
           opacity: p,
-          translate: `0 ${(1 - p) * 60}px`,
+          translate: `0 ${(1 - p) * 50}px`,
           scale: `${0.96 + 0.04 * p}`,
-          filter: p < 1 ? `blur(${(1 - p) * 12}px)` : undefined,
+          filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined,
         }}
       >
-        <Img src={staticFile("product/protector.webp")} style={{ position: "absolute", left: (CW - W) / 2, top: (CH - Hh) / 2 + 10, width: W, height: Hh, scale: `${1 + prog(f, 0, Q_LEN.product) * 0.035}` }} />
+        <Img src={staticFile("product/protector.webp")} style={{ position: "absolute", left: (CW - W) / 2, top: (CH - Hh) / 2 + 10, width: W, height: Hh, scale: `${1 + prog(f, 0, Q_LEN.product) * 0.03}` }} />
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.12) 100%)" }} />
         <div style={{ position: "absolute", inset: 0, background: `linear-gradient(110deg, rgba(255,255,255,0) ${sweep - 10}%, rgba(255,255,255,0.28) ${sweep}%, rgba(255,255,255,0) ${sweep + 10}%)`, mixBlendMode: "screen" }} />
       </div>
-      <div style={{ position: "absolute", left: 120, top: CT + CH + 34, opacity: prog(f, pr + 6, pr + 18) }}>
+      <div style={{ position: "absolute", left: 120, top: CT + CH + 34, opacity: prog(f, pr + 4, pr + 12) }}>
         <Label style={{ color: C.silver }}>
           The Protector <span style={{ color: C.gold }}>·</span> fire suppression aid
         </Label>
       </div>
       <Stack top={380}>
-        <TypeOn words={["That’s", "where"]} at={th} color={C.fa} />
-        <Display words={["THE", { w: "PROTECTOR", c: C.gold }]} at={pr} />
-        <TypeOn words={["comes", "in."]} at={pr + 14} color={C.fa} />
+        <Display words={["THE", { w: "PROTECTOR.", c: C.gold }]} at={pr - 3} />
+        <TypeOn words={["Ceiling-mounted."]} at={ce - 2} perLetter={0.6} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 9 SYSTEM - "Ceiling-mounted system 24/7 flame, heat aur gas monitor karta hai. Threat confirm hote hi */
-/*   photo capture karta hai, alert seedha phone par bhejta hai - aur water-based suppression */
-/*   automatically activate karta hai."                                  */
+/* 9 SYSTEM - "24/7 flame, heat, gas monitor. Photo capture. Phone par alert. Water-based */
+/*             suppression, automatically."                              */
 /* ------------------------------------------------------------------ */
 export const Q9System: React.FC = () => {
   const f = useCurrentFrame();
-  const ce = at("system", "ceiling");
+  const tw = at("system", "tw");
   const fl = at("system", "flame");
   const he = at("system", "heat");
   const ga = at("system", "gas");
-  const mo = at("system", "monitor");
-  const th = at("system", "threat");
   const ph = at("system", "photo");
-  const al = at("system", "alert");
   const pn = at("system", "phone");
   const wt = at("system", "water");
   const aw = at("system", "autoW");
-  const ac = at("system", "activate");
   const LEN = Q_LEN.system;
-  const cam: Cam = { ...SYS, z: SYS.z + prog(f, 0, LEN) * 0.08, sx: f >= aw && f < LEN - 16 ? noise1(f * 0.8, 2) * 1.1 : 0 };
-  const flame = ip(f, [0, th, aw + 14, aw + 54], [0.3, 0.6, 0.72, 0], E.inOut);
-  const sense = ip(f, [ce, ce + 10, aw - 4, aw + 6], [0, 1, 1, 0]);
-  const alarm = f >= aw ? 1 : 0;
-  const mist = prog(f, aw + 8, aw + 32, E.out);
-  const h = toScreen(cam, HOT.x, HOT.y - 24);
-  const rp = prog(f, th, th + 10, E.out) * (1 - prog(f, al - 6, al));
-  const flash = f >= ph ? Math.max(0, 1 - (f - ph) / 9) : 0;
-  const card = prog(f, ph + 4, ph + 20, E.out) * (1 - prog(f, al - 8, al));
-  const back = prog(f, al - 6, al + 8, E.inOut) * (1 - prog(f, wt - 8, wt + 4, E.inOut));
-  const pp = prog(f, al - 2, al + 14, E.out) * (1 - prog(f, wt - 8, wt + 2, E.in));
-  const note = prog(f, pn - 4, pn + 8, E.out);
+  const cam: Cam = { ...SYS, z: SYS.z + prog(f, 0, LEN) * 0.08, sx: f >= wt ? noise1(f * 0.8, 2) * 1.1 : 0 };
+  const flame = ip(f, [0, wt + 8, LEN + 10], [0.7, 0.8, 0.15], E.inOut);
+  const sense = ip(f, [0, 6, wt - 6, wt + 2], [0.6, 1, 1, 0]);
+  const mist = prog(f, wt, wt + 14, E.out);
+  const h = toScreen(cam, FIRE.x, FIRE.y - 34);
+  const rp = prog(f, ga, ga + 8, E.out) * (1 - prog(f, pn - 6, pn));
+  const flash = f >= ph ? Math.max(0, 1 - (f - ph) / 8) : 0;
+  const card = prog(f, ph + 2, ph + 12, E.out) * (1 - prog(f, pn - 6, pn - 1));
+  const back = prog(f, ph + 2, ph + 10, E.inOut) * (1 - prog(f, wt - 8, wt, E.inOut));
+  const pp = prog(f, pn - 5, pn + 5, E.out) * (1 - prog(f, wt - 8, wt - 1, E.in));
+  const note = prog(f, pn + 1, pn + 9, E.out);
   const tStill = 2100 + ph;
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <AbsoluteFill style={{ filter: back > 0 ? `blur(${back * 9}px)` : undefined, opacity: 1 - back * 0.45 }}>
         <CamView cam={cam}>
-          <Kitchen t={f + 2100} lights={0.34} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1 - prog(f, aw + 20, aw + 56)} flame={flame} smoke={ip(f, [0, aw + 40, LEN], [0.5, 0.55, 0.25])} protector={1} sense={sense} alarm={alarm} mist={mist} corner={1} ac={0.4} />
+          <Kitchen t={f + 2100} lights={0.34} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1 - prog(f, wt + 6, LEN + 10) * 0.6} flame={flame} smoke={0.6} protector={1} sense={sense} alarm={f >= wt ? 1 : 0} mist={mist} corner={1} ac={0.4} />
         </CamView>
         {flash > 0 && <AbsoluteFill style={{ background: `rgba(255,255,255,${flash * 0.5})` }} />}
       </AbsoluteFill>
       <TopFade to={880} />
-      <Reticle x={h.x - 96} y={h.y - 96} w={192} h={180} p={rp} color={C.gold} len={28} thick={3} />
+      <Reticle x={h.x - 96} y={h.y - 90} w={192} h={180} p={rp} color={C.gold} len={28} thick={3} />
       {/* the photo, taken before it acts */}
       {card > 0 && (
-        <div style={{ position: "absolute", left: 540 - 260, top: 960, width: 520, height: 470, background: "#F4F2EC", borderRadius: 10, padding: 20, boxSizing: "border-box", boxShadow: "0 30px 80px rgba(0,0,0,0.75)", opacity: card, rotate: `${-4 + (1 - card) * 8}deg`, scale: `${0.86 + 0.14 * card}`, translate: `0 ${(1 - card) * 60}px` }}>
+        <div style={{ position: "absolute", left: 540 - 260, top: 950, width: 520, height: 470, background: "#F4F2EC", borderRadius: 10, padding: 20, boxSizing: "border-box", boxShadow: "0 30px 80px rgba(0,0,0,0.75)", opacity: card, rotate: `${-4 + (1 - card) * 8}deg`, scale: `${0.86 + 0.14 * card}`, translate: `0 ${(1 - card) * 50}px` }}>
           <div style={{ position: "relative", width: 480, height: 360, overflow: "hidden", background: "#000" }}>
-            <CamView cam={{ z: 0.86, cx: 900, cy: 1150, ax: 240, ay: 180 }}>
-              <Kitchen t={tStill} lights={0.5} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={0.55} smoke={0.5} protector={0} corner={1} ac={0.4} />
+            <CamView cam={{ z: 0.9, cx: 930, cy: 1160, ax: 240, ay: 190 }}>
+              <Kitchen t={tStill} lights={0.6} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={0.7} smoke={0.5} protector={0} corner={1} ac={0.4} />
             </CamView>
             <div style={{ position: "absolute", left: 14, bottom: 10, fontFamily: FONT.sans, fontWeight: 600, fontSize: 20, color: "#FFB33A", letterSpacing: "0.04em" }}>02:10:36</div>
           </div>
@@ -468,83 +460,77 @@ export const Q9System: React.FC = () => {
         </div>
       )}
       <Stack top={380}>
-        <TypeOn words={["Ceiling-mounted.", { w: "24/7.", c: C.gold }]} at={ce} out={th - 6} color={C.fa} />
-        <Chips names={["Flame", "Heat", "Gas"]} on={[fl, he, ga]} f={f} out={th - 6} />
-        <Display words={["MONITOR."]} at={mo} out={th - 6} />
+        <TypeOn words={[{ w: "24/7", c: C.gold }, "monitor:"]} at={tw} out={ph - 5} perLetter={0.7} color={C.fa} />
+        <Chips names={["Flame", "Heat", "Gas"]} on={[fl, he, ga]} f={f} out={ph - 5} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Threat", "confirm", "hote", "hi"]} at={th} out={al - 6} color={C.fa} />
-        <Display words={[{ w: "PHOTO", c: C.gold }, "CAPTURE."]} at={ph} out={al - 6} />
+        <Display words={[{ w: "PHOTO", c: C.gold }, "CAPTURE."]} at={ph - 2} out={pn - 5} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Alert", "seedha"]} at={al} out={wt - 6} color={C.fa} />
-        <Display words={[{ w: "PHONE", c: C.gold }, "PAR."]} at={pn} out={wt - 6} />
+        <TypeOn words={["Alert"]} at={pn - 2} out={wt - 5} color={C.fa} />
+        <Display words={[{ w: "PHONE", c: C.gold }, "PAR."]} at={pn} out={wt - 5} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Water-based", "suppression"]} at={wt} color={C.fa} />
-        <Display words={[{ w: "AUTOMATICALLY", c: C.gold }]} at={aw} />
-        <Display words={["ACTIVATE."]} at={ac} />
+        <TypeOn words={["Water-based", "suppression,"]} at={wt} perLetter={0.6} color={C.fa} />
+        <Display words={[{ w: "AUTOMATICALLY.", c: C.gold }]} at={aw - 8} />
       </Stack>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 10 BOTH - "Busy dinner ho ya empty restaurant - problem ko pehle kisi insaan ke notice karne ka wait nahi." */
+/* 10 BOTH - "Busy dinner ho ya empty restaurant - insaan ka wait nahi." */
 /* ------------------------------------------------------------------ */
 export const Q10Both: React.FC = () => {
   const f = useCurrentFrame();
   const bu = at("both", "busy");
   const em = at("both", "empty");
-  const pr = at("both", "problem");
   const ins = at("both", "insaan");
   const wn = at("both", "waitNahi");
   const LEN = Q_LEN.both;
-  const off = prog(f, em - 6, em + 12, E.inOut);
-  const cam: Cam = { z: 1.0 + prog(f, 0, LEN) * 0.06, cx: 610, cy: 1190, ay: 1236 };
+  const off = prog(f, em - 5, em + 9, E.inOut);
+  const cam: Cam = { z: 0.98 + prog(f, 0, LEN) * 0.06, cx: 640, cy: 1190, ay: 1236 };
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <CamView cam={cam}>
-        <Kitchen t={f + 2600} lights={1 - 0.66 * off} gas={1 - off} fryer={1 - off} tandoor={1 - 0.75 * off} steam={0.9 * (1 - off)} tickets={7 * (1 - off)} flare={flareAt(f, bu + 4) * 0.7 * (1 - off)} protector={1} sense={0.9} corner={0.45 + 0.3 * off} ac={1 - 0.6 * off} />
+        <Kitchen t={f + 2600} lights={1 - 0.66 * off} gas={1 - off} fryer={1 - off} tandoor={1 - 0.75 * off} steam={0.9 * (1 - off)} tickets={7 * (1 - off)} flare={flareAt(f, bu + 2) * 0.7 * (1 - off)} chef={1 - prog(f, em - 5, em + 2)} protector={1} sense={0.9} corner={0.5 + 0.3 * off} ac={1 - 0.6 * off} />
       </CamView>
       <TopFade to={880} />
       <Stack top={380}>
-        <Display words={["BUSY", "DINNER"]} at={bu} out={pr - 6} />
-        <TypeOn words={["ho", "ya"]} at={bu + 16} out={pr - 6} color={C.fa} />
-        <Display words={[{ w: "EMPTY", c: C.gold }, "RESTAURANT"]} at={em} out={pr - 6} />
+        <Display words={["BUSY", "DINNER"]} at={bu - 2} out={em - 5} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["kisi", "insaan", "ke", "notice", "karne", "ka"]} at={ins - 8} perLetter={0.7} color={C.fa} />
-        <Display words={["WAIT", { w: "NAHI.", c: C.gold }]} at={wn - 4} />
+        <TypeOn words={["ya"]} at={em - 3} out={ins - 5} color={C.fa} />
+        <Display words={[{ w: "EMPTY", c: C.gold }, "RESTAURANT"]} at={em} out={ins - 5} />
+      </Stack>
+      <Stack top={380}>
+        <TypeOn words={["insaan", "ka"]} at={ins} color={C.fa} />
+        <Display words={["WAIT", { w: "NAHI.", c: C.gold }]} at={wn - 5} />
       </Stack>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 11 NEXT DAY - "Because ek fire sirf equipment nahi jalati. Next day ka service bhi band kar sakti hai." */
+/* 11 NEXT DAY - "Ek fire next day ka service bhi band kar sakti hai."  */
 /* ------------------------------------------------------------------ */
 export const Q11NextDay: React.FC = () => {
   const f = useCurrentFrame();
-  const be = at("nextday", "because");
-  const eq = at("nextday", "equipment");
+  const ef = at("nextday", "ekFire");
   const nd = at("nextday", "nextDay");
   const bw = at("nextday", "bandW");
   const LEN = Q_LEN.nextday;
-  const cam: Cam = { z: 1.0 + prog(f, 0, LEN) * 0.08, cx: 540, cy: 1150, ay: 1180 };
+  const cam: Cam = { ...STREET, z: 1.06 + prog(f, 0, LEN) * 0.08 };
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <CamView cam={cam}>
-        <ClosedDoor t={f} />
+        <Front t={f} open={0} />
       </CamView>
-      <TopFade to={880} />
+      <TopFade to={850} />
       <Stack top={380}>
-        <TypeOn words={["Ek", "fire", "sirf", "equipment"]} at={be} out={nd - 6} color={C.fa} />
-        <Display words={["NAHI", { w: "JALATI.", c: C.gold }]} at={eq + 6} out={nd - 6} />
-      </Stack>
-      <Stack top={380}>
-        <TypeOn words={["Next", "day", "ka", "service", "bhi"]} at={nd} perLetter={0.8} color={C.fa} />
-        <Display words={[{ w: "BAND", c: C.gold }, "KAR", "SAKTI", "HAI."]} at={bw} />
+        <TypeOn words={["Ek", "fire", "next", "day", "ka", "service"]} at={ef} perLetter={0.7} color={C.fa} />
+        <Display words={["BHI", { w: "BAND", c: C.gold }]} at={nd + 22} />
+        <TypeOn words={["kar", "sakti", "hai."]} at={bw - 2} perLetter={0.7} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
@@ -564,19 +550,20 @@ export const Q12End: React.FC = () => {
   const tp = at("end", "tp");
   const lg = at("end", "logo");
   const dm = at("end", "dm");
-  const em = prog(f, lg, lg + 16, E.out);
-  const sheen = ip(f, [lg + 12, lg + 40], [-30, 130], E.inOut);
-  const wm = prog(f, lg + 8, lg + 22, E.out);
-  const tag = prog(f, lg + 22, lg + 34, E.out);
-  const cta = prog(f, dm - 6, dm + 8, E.out);
-  const num = prog(f, dm + 8, dm + 20, E.out);
+  const em = prog(f, lg, lg + 14, E.out);
+  const sheen = ip(f, [lg + 10, lg + 36], [-30, 130], E.inOut);
+  const wm = prog(f, lg + 6, lg + 18, E.out);
+  const tag = prog(f, lg + 16, lg + 26, E.out);
+  const cta = prog(f, dm - 6, dm + 6, E.out);
+  const num = prog(f, dm + 6, dm + 16, E.out);
   const emblemSrc = staticFile("brand/emblem.png");
   const top = 470;
   const tagTop = top + EMBLEM_H + 40 + WORD_H + 40;
+  const tpP = prog(f, tp, tp + 9, E.out);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       {/* "The Protector" - then - "by The Fire Knight" */}
-      <div style={{ position: "absolute", left: SAFE.x0, width: SAFE.x1 - SAFE.x0, top: 330, textAlign: "center", opacity: prog(f, tp, tp + 10, E.out), translate: `0 ${(1 - prog(f, tp, tp + 10, E.out)) * 20}px` }}>
+      <div style={{ position: "absolute", left: SAFE.x0, width: SAFE.x1 - SAFE.x0, top: 330, textAlign: "center", opacity: tpP, translate: `0 ${(1 - tpP) * 20}px` }}>
         <div style={{ fontFamily: FONT.display, fontSize: 84, lineHeight: 1.02, letterSpacing: "0.01em", color: C.white }}>
           THE <span style={{ color: C.gold }}>PROTECTOR</span>
         </div>

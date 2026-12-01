@@ -230,8 +230,8 @@ pad = norm(band(pad, 40, 1800))
 tt = np.arange(N) / SR
 pad_g = np.interp(
     tt,
-    [0, 1.5, S("friday"), S("point"), Q["naFlame"], S("who"), S("night"), Q["koi"], S("gap"), Q["system"] + 1.2, S("product") - 0.1, S("product") + 0.6, S("system"), S("both"), S("nextday"), S("end"), Q["logo"], DUR],
-    [0.12, 0.3, 0.42, 0.3, 0.12, 0.3, 0.26, 0.08, 0.26, 0.0, 0.0, 0.5, 0.42, 0.46, 0.34, 0.5, 0.7, 0],
+    [0, 1.0, S("friday"), S("point"), Q["naFlame"], S("who"), S("night"), Q["koi"], S("gap"), Q["system"] + 0.8, S("product") - 0.05, S("product") + 0.4, S("system"), S("both"), S("nextday"), S("end"), Q["logo"], DUR],
+    [0.14, 0.32, 0.42, 0.3, 0.12, 0.32, 0.26, 0.08, 0.26, 0.0, 0.0, 0.5, 0.42, 0.46, 0.34, 0.5, 0.7, 0],
 )
 if not SFX_ONLY:
     L += pad * pad_g * 0.32
@@ -257,9 +257,16 @@ def ignite():
     return norm(band(rng.standard_normal(len(t)), 150, 2500) * np.exp(-t * 9)) + 0.5 * thud(70, 40, 0.5, 0.1)[: len(t)]
 
 
-# kitchen room tone while it is open: exhaust hum + a low sizzle bed, both gone after closing
-put(buzzhum(Q["raat"] + 0.3, 92), 0.0, 0.03)
-put(sizzle(S("friday") - 0.2), 0.0, 0.05)
+# room tone: the street and dining room murmur, then the kitchen, gone after closing
+def murmur(d):
+    t = t_(d)
+    x = band(rng.standard_normal(len(t)), 250, 1400) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * t) ** 2)
+    return norm(x) * adsr(len(t), 0.2, 0.3)
+
+put(murmur(Q["sabse"] + 0.2), 0.0, 0.05)
+put(murmur(S("load") - S("friday")), S("friday"), 0.07)
+put(buzzhum(Q["raat"] - Q["sabse"] + 0.2, 92), Q["sabse"], 0.03)
+put(sizzle(S("friday") - Q["sabse"]), Q["sabse"], 0.06)
 
 def heart(a, b, step=0.7):
     hb = a
@@ -270,24 +277,21 @@ def heart(a, b, step=0.7):
 
 # ---------------- 1 hook ----------------
 put(thud(58, 36, 0.6), 0.02, 0.44)
-put(whoosh(0.9, 200, 5000, 0.3), 0.05, 0.16)
-put(bell(), 0.5, 0.05, 0.3)
-put(tick(2000, 0.04), Q["sawaal"], 0.09)
-put(riser(Q["stove"] - Q["aapke"]), Q["aapke"], 0.06)
-put(thud(54, 32, 0.8), Q["stove"], 0.46)
-put(whoosh(1.6, 90, 2500, 0.7), Q["toh2"] - 0.2, 0.22)
+put(bell(2093, 0.9), 0.25, 0.05, 0.3)  # the door
+put(whoosh(0.6, 200, 5000, 0.7), Q["sabse"] - 0.4, 0.24)  # through the door into the kitchen
+put(whoosh(0.9, 200, 5000, 0.3), Q["sabse"] + 0.05, 0.16)
+put(thud(54, 32, 0.8), Q["stove"] - 0.1, 0.46)
+put(whoosh(1.4, 90, 2500, 0.7), Q["toh2"] - 0.2, 0.22)
 put(thud(52, 32, 0.9, 0.1), Q["toh2"], 0.44)
 
 # ---------------- 2 friday ----------------
-put(whoosh(0.7, 200, 4000, 0.6), S("friday") - 0.3, 0.22)
 for k in ("friday", "full", "orders"):
     put(tick(2400, 0.035), Q[k], 0.09)
     put(thud(60, 36, 0.35), Q[k] + 0.06, 0.32)
-for i in range(8):
-    put(beep(1568 + (i % 3) * 180, 0.04), Q["full"] + i * 0.055, 0.03, -0.3 + i * 0.08)
-for i in range(7):
-    put(click(3200, 0.03), Q["orders"] + i * 0.11, 0.14, 0.2)
-put(bell(), Q["orders"] + 0.2, 0.06, 0.3)
+for i in range(4):
+    put(bell(2637 - i * 200, 0.5), Q["full"] + 0.1 + i * 0.12, 0.03, -0.4 + i * 0.25)  # glasses, cutlery
+for i in range(5):
+    put(click(3200, 0.03), Q["orders"] + i * 0.1, 0.14, 0.2)
 
 # ---------------- 3 load ----------------
 put(sizzle(S("who") - S("load")), S("load"), 0.06)
@@ -296,95 +300,85 @@ for i, k in enumerate(("fryer", "exhaust", "ac", "fridge", "lights")):
     put(beep(660 + i * 80, 0.06), Q[k] + 0.02, 0.05, -0.4 + i * 0.2)
 put(buzzhum(S("who") - Q["sab"], 50), Q["sab"], 0.07)  # mains hum: the load
 put(riser(Q["load"] - Q["sab"]), Q["sab"], 0.08)
-put(boom(1.4), Q["load"], 0.5)
+put(boom(1.4), Q["load"] - 0.1, 0.5)
 
 # ---------------- 4 the point ----------------
-put(whoosh(1.8, 90, 2500, 0.6), Q["peeche"], 0.24)
-heart(Q["point"], S("who") - 0.5, 0.74)
-put(thud(52, 32, 0.8), Q["point"] - 0.2, 0.42)
-put(crackle(S("who") - Q["slowly"], 14), Q["slowly"], 0.035)
+put(whoosh(1.4, 90, 2500, 0.6), Q["peeche"], 0.24)
+heart(Q["point"], S("who") + 0.9, 0.7)
+put(thud(52, 32, 0.8), Q["point"] - 0.33, 0.42)
+put(crackle(S("who") + 1.0 - Q["heatW"], 14), Q["heatW"], 0.035)
 put(thud(54, 32, 0.7), Q["heatW"], 0.42)
 for k in ("naFlame", "naSmoke", "naSmell"):
     put(tick(1800, 0.04), Q[k], 0.1)
-    put(thud(58, 36, 0.4), Q[k] + 0.05, 0.36)
+    put(thud(58, 36, 0.4), Q[k] + 0.03, 0.34)
+    put(whoosh(0.25, 800, 6000, 0.7), Q[k] + 0.17, 0.14)  # the strike
 
 # ---------------- 5 who ----------------
-put(whoosh(0.8, 200, 4000, 0.6), S("who") - 0.3, 0.22)
 put(thud(52, 32, 0.9, 0.1), Q["notice"], 0.46)
 for k in ("chef", "manager", "customers"):
-    put(whoosh(0.4, 300, 5000, 0.6), Q[k] - 0.1, 0.16)
-    put(thud(60, 36, 0.35), Q[k] + 0.05, 0.32)
-put(sizzle(0.9), Q["chef"], 0.07)
-put(click(3200, 0.03), Q["manager"] + 0.2, 0.14)
+    put(whoosh(0.3, 300, 5000, 0.7), Q[k] - 0.14, 0.2)
+    put(thud(60, 36, 0.35), Q[k] - 0.05, 0.34)
+put(sizzle(Q["manager"] - Q["chef"]), Q["chef"], 0.1)
+put(murmur(S("night") - Q["manager"]), Q["manager"], 0.09)
 put(bell(2093, 0.7), Q["customers"] + 0.3, 0.04)
 
 # ---------------- 6 night ----------------
-put(whoosh(1.0, 120, 3000, 0.5), S("night") - 0.2, 0.2)
-put(click(2600, 0.04), Q["raat"], 0.36)  # lights out
-put(powerdown(1.6), Q["raat"] + 0.05, 0.16)
-put(thud(52, 32, 0.9), Q["raat"], 0.44)
-heart(Q["band"], S("product") - 0.8, 0.66)
-put(crackle(S("product") - Q["tab"], 24), Q["tab"], 0.055)
-put(riser(Q["koi"] - Q["tab"]), Q["tab"], 0.07)
-put(boom(1.6), Q["koi"] - 0.13, 0.52)
+put(click(2600, 0.04), Q["raat"] - 0.1, 0.36)  # lights out
+put(powerdown(1.4), Q["raat"] - 0.05, 0.16)
+put(thud(52, 32, 0.9), Q["raat"] - 0.1, 0.44)
+heart(Q["band"], S("product") - 0.5, 0.64)
+put(crackle(S("product") - Q["koi"] + 0.7, 24), Q["koi"] - 0.7, 0.055)
+put(riser(Q["koi"] - Q["band"] - 0.2), Q["band"] + 0.2, 0.07)
+put(boom(1.6), Q["koi"] - 0.1, 0.52)
 
 # ---------------- 7 gap ----------------
-put(thud(54, 32, 0.8), Q["gap"], 0.46)
-put(riser(Q["wait"] - Q["visible"]), Q["visible"], 0.07)
-put(thud(52, 32, 0.9, 0.1), Q["wait"], 0.46)
-put(whoosh(0.7, 200, 4000, 0.6), Q["ya"] - 0.2, 0.2)
-put(thud(52, 32, 0.9, 0.1), Q["system"], 0.48)
+put(thud(54, 32, 0.8), Q["yahin"], 0.46)
+put(riser(1.0), Q["visible"] + 0.4 - 1.0, 0.06)
+put(thud(52, 32, 0.9, 0.1), Q["visible"] + 0.4, 0.44)
+put(whoosh(0.6, 200, 4000, 0.6), Q["ya"] - 0.2, 0.2)
+put(thud(52, 32, 0.9, 0.1), Q["system"] - 0.1, 0.48)
+put(beep(1320, 0.06), Q["system"] + 0.2, 0.05, 0.2)
 
 # ---------------- 8 product ----------------
-put(whoosh(1.0, 150, 4000, 0.7), S("product") - 0.1, 0.3)
-mt2 = t_(1.3)
-if not SFX_ONLY:
-    put(norm(sum(np.sin(2 * np.pi * f * mt2) * g for f, g in [(196, 1), (294, 0.5), (392, 0.3)])) * (mt2 / 1.3) ** 1.5 * adsr(len(mt2), 0.01, 0.3), Q["thats"], 0.14)
-put(thud(56, 34, 0.7, 0.1), Q["protector"], 0.48)
+put(whoosh(0.7, 150, 4000, 0.7), S("product") - 0.15, 0.28)
+put(thud(56, 34, 0.7, 0.1), Q["protector"] - 0.1, 0.48)
 
 # ---------------- 9 system ----------------
-put(crackle(Q["autoW"] + 1.6 - S("system"), 26), S("system"), 0.05)
+put(crackle(Q["water"] + 0.9 - S("system"), 26), S("system"), 0.05)
 for k in ("flame", "heat", "gas"):
     put(tick(2400, 0.035), Q[k], 0.09)
-    put(beep(1320, 0.05), Q[k] + 0.05, 0.05, 0.2)
-put(thud(58, 36, 0.5), Q["monitor"], 0.38)
-put(beep(880), Q["threat"] + 0.02, 0.12)
-put(beep(1320), Q["threat"] + 0.15, 0.12)
+    put(beep(1320, 0.05), Q[k] + 0.03, 0.05, 0.2)
 put(click(2400, 0.05), Q["photo"], 0.5)  # shutter
 put(click(1400, 0.06), Q["photo"] + 0.07, 0.4)
-put(thud(58, 36, 0.5), Q["photo"], 0.38)
-put(whoosh(0.6, 200, 3000, 0.6), Q["alert"] - 0.25, 0.2)
-bz = t_(0.22)
+put(thud(58, 36, 0.5), Q["photo"] - 0.06, 0.38)
+bz = t_(0.2)
 buzz = band(rng.standard_normal(len(bz)), 120, 300) * adsr(len(bz), 0.01, 0.05)
-put(norm(buzz), Q["phone"] - 0.1, 0.22)
-put(norm(buzz), Q["phone"] + 0.2, 0.22)
-put(beep(1568, 0.09), Q["phone"] - 0.08, 0.09, 0.1)
-put(beep(2093, 0.14), Q["phone"] + 0.04, 0.09, 0.1)
+put(norm(buzz), Q["phone"] + 0.03, 0.22)
+put(norm(buzz), Q["phone"] + 0.3, 0.22)
+put(beep(1568, 0.09), Q["phone"] + 0.05, 0.09, 0.1)
+put(beep(2093, 0.14), Q["phone"] + 0.17, 0.09, 0.1)
 put(thud(56, 34, 0.6), Q["phone"], 0.4)
-put(siren(S("both") - 0.3 - Q["autoW"]), Q["autoW"], 0.07)
-put(thud(50, 32, 0.8, 0.0), Q["autoW"], 0.44)
-put(hiss(S("both") - 0.2 - Q["autoW"] - 0.27), Q["autoW"] + 0.27, 0.2)
-put(thud(56, 34, 0.5), Q["activate"], 0.38)
+put(siren(S("both") - Q["water"]), Q["water"], 0.07)
+put(hiss(S("both") + 0.5 - Q["water"]), Q["water"] + 0.03, 0.2)
+put(thud(50, 32, 0.8, 0.0), Q["autoW"] - 0.27, 0.44)
 
 # ---------------- 10 both ----------------
-put(whoosh(1.0, 120, 3000, 0.5), S("both") - 0.2, 0.2)
 put(sizzle(Q["empty"] - S("both")), S("both"), 0.07)
 put(thud(58, 36, 0.5), Q["busy"], 0.4)
-put(click(2600, 0.04), Q["empty"] - 0.1, 0.3)
+put(click(2600, 0.04), Q["empty"] - 0.15, 0.3)
 put(thud(54, 32, 0.8), Q["empty"], 0.44)
-put(riser(Q["waitNahi"] - Q["insaan"]), Q["insaan"], 0.07)
-put(boom(1.6), Q["waitNahi"] - 0.13, 0.52)
+put(riser(Q["waitNahi"] - Q["empty"] - 0.3), Q["empty"] + 0.2, 0.07)
+put(boom(1.6), Q["waitNahi"] - 0.17, 0.52)
 
 # ---------------- 11 next day ----------------
-put(whoosh(1.0, 120, 3000, 0.5), S("nextday") - 0.2, 0.2)
-put(thud(54, 32, 0.8), Q["equipment"] + 0.2, 0.42)
-put(clank(), Q["nextDay"] + 0.1, 0.05, 0.2)  # the sign's chain
-put(riser(Q["bandW"] - Q["nextDay"]), Q["nextDay"], 0.07)
-put(boom(1.8), Q["bandW"], 0.54)
+put(whoosh(0.8, 120, 3000, 0.5), S("nextday") - 0.2, 0.2)
+put(clank(), Q["ekFire"] + 0.3, 0.05, 0.2)  # the sign's chain
+put(riser(1.2), Q["nextDay"] + 22 / 30.0 - 1.2, 0.07)
+put(boom(1.8), Q["nextDay"] + 22 / 30.0, 0.54)
 
 # ---------------- 12 end ----------------
 put(thud(54, 32, 0.9, 0.1), Q["tp"], 0.46)
-put(whoosh(1.4, 100, 3000, 0.3), Q["logo"] - 0.5, 0.26)
+put(whoosh(1.2, 100, 3000, 0.3), Q["logo"] - 0.45, 0.26)
 put(boom(3.0), Q["logo"], 0.8)
 put(thud(52, 30, 1.2, 0.2), Q["logo"], 0.42)
 et = t_(DUR - Q["logo"])

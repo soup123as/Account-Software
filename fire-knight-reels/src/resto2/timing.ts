@@ -1,126 +1,117 @@
 /**
- * "Restaurant owners 2" reel (the electrical point behind the kitchen; the Protector) - cue sheet in SECONDS.
- * The client's full script, uncut (191 words). No voiceover exists yet: these are ESTIMATES
- * (0.33 s a word, 0.27 s between phrases). When the client's VO arrives, replace the numbers with its phrase
- * timecodes; scenes read their beats with at(scene, cue) and scripts/sound_resto2.py parses this same file.
+ * "Restaurant owners 2" reel (the electrical point behind the kitchen; the Protector) - cue sheet in SECONDS
+ * for the 40-SECOND cut. The client asked for 40 s with every beat of the script kept: the full script is
+ * 191 words (about 70 s spoken), so each line is tightened here (118 words; see VO_SCRIPT_40s.md) and
+ * the read is brisk (0.281 s a word, 0.17 s between phrases - ElevenLabs at about 1.1x speed).
+ * No voiceover exists yet: these are ESTIMATES. When the client's VO arrives, replace the numbers with
+ * its phrase timecodes; scenes read their beats with at(scene, cue) and scripts/sound_resto2.py parses
+ * this same file.
  *
  *  Restaurant owner ho?
- *  Toh ek sawaal hai:
- *  Aapke restaurant mein sabse dangerous cheez stove nahi ho... toh?
+ *  Sabse dangerous cheez stove nahi ho... toh?
  *  Friday night.
  *  Restaurant full.
  *  Orders nonstop.
- *  Fryer, exhaust, AC, refrigerators, lights
- *  sab ek saath load le rahe hain.
- *  Aur kitchen ke peeche ek electrical point...
- *  slowly heat ho raha hai.
+ *  Fryer, exhaust, AC, fridge, lights
+ *  sab ek saath load par.
+ *  Aur peeche ek electrical point...
+ *  heat ho raha hai.
  *  Na flame.
  *  Na smoke.
- *  Na kisi ko smell.
- *  Ab batao, sabse pehle notice kaun karega?
- *  Chef busy hai.
- *  Manager floor par hai.
- *  Customers ko toh obviously kuch pata nahi.
- *  Aur agar yahi problem raat ko restaurant band hone ke baad start ho?
- *  Tab toh notice karne wala bhi koi nahi.
- *  Yahin actual gap hai.
- *  Fire ko visible hone ka wait karoge...
- *  ya usse pehle system ko dekhne doge?
- *  That's where The Protector comes in.
- *  Ceiling-mounted system 24/7 flame, heat aur gas monitor karta hai.
- *  Threat confirm hote hi photo capture karta hai,
- *  alert seedha phone par bhejta hai
- *  aur water-based suppression automatically activate karta hai.
+ *  Na smell.
+ *  Notice kaun karega?
+ *  Chef busy.
+ *  Manager floor par.
+ *  Customers ko pata nahi.
+ *  Aur raat ko, band hone ke baad?
+ *  Koi nahi.
+ *  Yahin gap hai.
+ *  Fire visible hone ka wait...
+ *  ya system ko dekhne doge?
+ *  The Protector.
+ *  Ceiling-mounted.
+ *  24/7 flame, heat, gas monitor.
+ *  Photo capture.
+ *  Phone par alert.
+ *  Water-based suppression, automatically.
  *  Busy dinner ho ya empty restaurant
- *  problem ko pehle kisi insaan ke notice karne ka wait nahi.
- *  Because ek fire sirf equipment nahi jalati.
- *  Next day ka service bhi band kar sakti hai.
+ *  insaan ka wait nahi.
+ *  Ek fire next day ka service bhi band kar sakti hai.
  *  The Protector by The Fire Knight.
  */
 export const CUE = {
   owner: 0.0,
-  sawaal: 1.26,
-  aapke: 2.85,
-  dangerous: 3.84,
-  stove: 4.83,
-  toh2: 5.82,
-  friday: 6.42,
-  full: 7.35,
-  orders: 8.28,
-  fryer: 9.21,
-  exhaust: 9.54,
-  ac: 9.87,
-  fridge: 10.2,
-  lights: 10.53,
-  sab: 11.13,
-  load: 12.12,
-  peeche: 13.71,
-  point: 15.36,
-  slowly: 16.29,
-  heatW: 16.62,
-  naFlame: 18.21,
-  naSmoke: 19.14,
-  naSmell: 20.07,
-  batao: 21.66,
-  notice: 22.98,
-  chef: 24.24,
-  manager: 25.5,
-  customers: 27.09,
-  agar: 29.67,
-  raat: 30.99,
-  band: 31.65,
-  tab: 34.23,
-  koi: 36.21,
-  yahin: 37.14,
-  gap: 37.47,
-  visible: 38.73,
-  wait: 40.38,
-  ya: 41.31,
-  system: 42.3,
-  thats: 43.89,
-  protector: 44.55,
-  ceiling: 46.14,
-  flame: 47.13,
-  heat: 47.46,
-  gas: 48.12,
-  monitor: 48.45,
-  threat: 49.71,
-  photo: 51.03,
-  alert: 52.62,
-  phone: 53.28,
-  water: 55.2,
-  autoW: 55.86,
-  activate: 56.19,
-  busy: 57.45,
-  empty: 58.77,
-  problem: 59.7,
-  insaan: 61.02,
-  waitNahi: 62.34,
-  because: 63.6,
-  equipment: 64.92,
-  nextDay: 66.18,
-  bandW: 67.83,
-  tp: 69.42,
-  logo: 70.08,
-  dm: 71.68,
-  end: 73.88,
+  sabse: 1.01,
+  stove: 1.85,
+  toh2: 2.7,
+  friday: 3.15,
+  full: 3.88,
+  orders: 4.61,
+  fryer: 5.34,
+  exhaust: 5.62,
+  ac: 5.9,
+  fridge: 6.18,
+  lights: 6.46,
+  sab: 6.91,
+  load: 7.76,
+  peeche: 8.49,
+  point: 9.33,
+  heatW: 10.06,
+  naFlame: 11.35,
+  naSmoke: 12.09,
+  naSmell: 12.82,
+  notice: 13.55,
+  chef: 14.56,
+  manager: 15.29,
+  customers: 16.3,
+  raat: 17.88,
+  band: 18.44,
+  koi: 19.73,
+  yahin: 20.46,
+  gap: 20.74,
+  visible: 21.48,
+  wait: 22.6,
+  ya: 23.05,
+  system: 23.33,
+  protector: 24.62,
+  ceiling: 25.35,
+  tw: 25.8,
+  flame: 26.09,
+  heat: 26.37,
+  gas: 26.65,
+  monitor: 26.93,
+  photo: 27.38,
+  phone: 28.11,
+  water: 29.12,
+  autoW: 29.68,
+  busy: 30.13,
+  empty: 31.26,
+  insaan: 31.99,
+  waitNahi: 32.55,
+  ekFire: 33.28,
+  nextDay: 33.84,
+  bandW: 35.25,
+  tp: 36.54,
+  logo: 37.1,
+  dm: 38.3,
+  end: 40.0,
 } as const;
 
 /** Scene cut points (seconds); each will sit in a VO pause once the VO exists. */
 const CUTS = {
   hook: 0.0,
-  friday: 6.27,
-  load: 9.06,
-  point: 13.56,
-  who: 21.51,
-  night: 29.52,
-  gap: 36.99,
-  product: 43.74,
-  system: 45.99,
-  both: 57.3,
-  nextday: 63.45,
-  end: 69.27,
-  finish: 73.88,
+  friday: 3.05,
+  load: 5.25,
+  point: 8.39,
+  who: 13.46,
+  night: 17.5,
+  gap: 20.37,
+  product: 24.53,
+  system: 25.71,
+  both: 30.04,
+  nextday: 33.19,
+  end: 36.45,
+  finish: 40.0,
 } as const;
 
 type K = Exclude<keyof typeof CUTS, "finish">;
