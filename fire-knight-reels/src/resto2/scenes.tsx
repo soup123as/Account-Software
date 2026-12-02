@@ -153,8 +153,8 @@ export const Q3Load: React.FC = () => {
         <circle cx={H.x} cy={H.y} r={18 * pulse} fill="none" stroke={C.gold} strokeWidth={4} opacity={prog(f, cues[0] + 6, cues[0] + 12)} />
       </svg>
       <Stack top={380}>
-        <TypeOn words={["Fryer,", "exhaust,", "AC,"]} at={cues[0]} out={sb - 5} perLetter={1.2} color={C.fa} size={62} />
-        <TypeOn words={["fridge,", "lights"]} at={cues[3]} out={sb - 5} perLetter={0.9} color={C.fa} size={62} />
+        <TypeOn words={["Fryer,", "exhaust,", "AC,"]} at={cues[0]} out={sb - 5} perLetter={Math.max(0.8, (cues[2] - cues[0]) / 14)} color={C.fa} size={62} />
+        <TypeOn words={["fridge,", "lights"]} at={cues[3]} out={sb - 5} perLetter={Math.max(0.8, (cues[4] - cues[3]) / 7)} color={C.fa} size={62} />
       </Stack>
       <Stack top={380}>
         <TypeOn words={["sab", "ek", "saath"]} at={sb} color={C.fa} />
@@ -231,7 +231,7 @@ export const Q4Point: React.FC = () => {
       </Tag>
       <Stack top={380}>
         <TypeOn words={["Peeche", "ek"]} at={pe} out={hw - 6} color={C.fa} />
-        <Display words={[{ w: "ELECTRICAL", c: C.gold }, "POINT…"]} at={po - 10} out={hw - 6} />
+        <Display words={[{ w: "ELECTRICAL", c: C.gold }, "POINT…"]} at={po - 3} out={hw - 6} />
       </Stack>
       <Stack top={380}>
         <Display words={[{ w: "HEAT", c: C.gold }, "HO", "RAHA", "HAI."]} at={hw} out={n1 - 6} />
@@ -356,6 +356,7 @@ export const Q7Gap: React.FC = () => {
   const f = useCurrentFrame();
   const yh = at("gap", "yahin");
   const vi = at("gap", "visible");
+  const wa = at("gap", "wait");
   const ya = at("gap", "ya");
   const sy = at("gap", "system");
   const LEN = Q_LEN.gap;
@@ -377,7 +378,7 @@ export const Q7Gap: React.FC = () => {
       </Stack>
       <Stack top={380}>
         <TypeOn words={["Fire", "visible", "hone", "ka"]} at={vi} out={ya - 5} perLetter={0.7} color={C.fa} />
-        <Display words={[{ w: "WAIT", c: C.gold }, "KAROGE…"]} at={vi + 12} out={ya - 5} />
+        <Display words={[{ w: "WAIT", c: C.gold }, "KAROGE…"]} at={wa - 3} out={ya - 5} />
       </Stack>
       <Stack top={380}>
         <TypeOn words={["ya"]} at={ya} color={C.fa} />
@@ -449,6 +450,7 @@ export const Q9System: React.FC = () => {
   const he = at("system", "heat");
   const ga = at("system", "gas");
   const ph = at("system", "photo");
+  const al = at("system", "alert");
   const pn = at("system", "phone");
   const wt = at("system", "water");
   const aw = at("system", "autoW");
@@ -456,14 +458,14 @@ export const Q9System: React.FC = () => {
   const cam: Cam = { ...SYS, z: SYS.z + prog(f, 0, LEN) * 0.08, sx: f >= wt ? noise1(f * 0.8, 2) * 1.1 : 0 };
   const flame = ip(f, [0, wt + 8, LEN + 10], [0.7, 0.8, 0.15], E.inOut);
   const sense = ip(f, [0, 6, wt - 6, wt + 2], [0.6, 1, 1, 0]);
-  const mist = prog(f, wt, wt + 14, E.out);
+  const mist = prog(f, wt + 4, wt + 20, E.out);
   const h = toScreen(cam, FIRE.x, FIRE.y - 40);
-  const rp = prog(f, ga, ga + 8, E.out) * (1 - prog(f, pn - 6, pn));
+  const rp = prog(f, ga, ga + 8, E.out) * (1 - prog(f, al - 6, al));
   const flash = f >= ph ? Math.max(0, 1 - (f - ph) / 8) : 0;
-  const card = prog(f, ph + 2, ph + 12, E.out) * (1 - prog(f, pn - 6, pn - 1));
-  const back = prog(f, ph + 2, ph + 10, E.inOut) * (1 - prog(f, wt - 8, wt, E.inOut));
-  const pp = prog(f, pn - 5, pn + 5, E.out) * (1 - prog(f, wt - 8, wt - 1, E.in));
-  const note = prog(f, pn + 1, pn + 9, E.out);
+  const card = prog(f, ph, ph + 9, E.out) * (1 - prog(f, al - 6, al - 1));
+  const back = prog(f, ph, ph + 8, E.inOut) * (1 - prog(f, wt - 8, wt, E.inOut));
+  const pp = prog(f, al - 5, al + 6, E.out) * (1 - prog(f, wt - 7, wt - 1, E.in));
+  const note = prog(f, al + 5, al + 14, E.out);
   const tStill = 2100 + ph;
   return (
     <AbsoluteFill style={{ background: C.black }}>
@@ -497,15 +499,15 @@ export const Q9System: React.FC = () => {
         <Chips names={["Flame", "Heat", "Gas"]} on={[fl, he, ga]} f={f} out={ph - 5} />
       </Stack>
       <Stack top={380}>
-        <Display words={[{ w: "PHOTO", c: C.gold }, "CAPTURE."]} at={ph - 2} out={pn - 5} />
+        <Display words={[{ w: "PHOTO", c: C.gold }, "CAPTURE."]} at={ph - 2} out={al - 6} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Alert"]} at={pn - 2} out={wt - 5} color={C.fa} />
+        <TypeOn words={["Alert", "seedha"]} at={al} out={wt - 5} color={C.fa} />
         <Display words={[{ w: "PHONE", c: C.gold }, "PAR."]} at={pn} out={wt - 5} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Water-based", "suppression,"]} at={wt} perLetter={0.6} color={C.fa} />
-        <Display words={[{ w: "AUTOMATICALLY.", c: C.gold }]} at={aw - 8} />
+        <TypeOn words={["Water-based", "suppression,"]} at={wt} perLetter={Math.max(0.6, (aw - wt - 6) / 22)} color={C.fa} />
+        <Display words={[{ w: "AUTOMATICALLY.", c: C.gold }]} at={aw - 3} />
       </Stack>
     </AbsoluteFill>
   );
@@ -538,7 +540,7 @@ export const Q10Both: React.FC = () => {
       </Stack>
       <Stack top={380}>
         <TypeOn words={["insaan", "ka"]} at={ins} color={C.fa} />
-        <Display words={["WAIT", { w: "NAHI.", c: C.gold }]} at={wn - 5} />
+        <Display words={["WAIT", { w: "NAHI.", c: C.gold }]} at={wn - 3} />
       </Stack>
     </AbsoluteFill>
   );
@@ -550,7 +552,6 @@ export const Q10Both: React.FC = () => {
 export const Q11NextDay: React.FC = () => {
   const f = useCurrentFrame();
   const ef = at("nextday", "ekFire");
-  const nd = at("nextday", "nextDay");
   const bw = at("nextday", "bandW");
   const LEN = Q_LEN.nextday;
   const cam: Cam = { ...STREET, z: 1.06 + prog(f, 0, LEN) * 0.08 };
@@ -561,9 +562,9 @@ export const Q11NextDay: React.FC = () => {
       </Shot>
       <TopFade to={850} />
       <Stack top={380}>
-        <TypeOn words={["Ek", "fire", "next", "day", "ka", "service"]} at={ef} perLetter={0.7} color={C.fa} />
-        <Display words={["BHI", { w: "BAND", c: C.gold }]} at={nd + 22} />
-        <TypeOn words={["kar", "sakti", "hai."]} at={bw - 2} perLetter={0.7} color={C.fa} />
+        <TypeOn words={["Ek", "fire", "next", "day", "ka", "service"]} at={ef} perLetter={Math.max(0.7, (bw - ef - 8) / 23)} color={C.fa} />
+        <Display words={["BHI", { w: "BAND", c: C.gold }]} at={bw - 5} />
+        <TypeOn words={["kar", "sakti", "hai."]} at={bw + 6} perLetter={0.7} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );

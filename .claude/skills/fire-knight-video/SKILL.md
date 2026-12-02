@@ -287,6 +287,11 @@ The voiceover drives the timeline. Never stretch or cut the voice; move the cuts
    - Music and SFX from `scripts/sound.py` sit at −13 dB, ducked by the VO with `sidechaincompress` (threshold 0.02, ratio 5, attack 15, release 400). The VO goes on top at +2 dB.
    - Then `alimiter` and a gain tweak to **−14 LUFS, true peak ≤ −1.3 dB**. The result is one `public/audio/akela-mix.wav`.
    - Keep SFX sparse and low under speech.
+5. **When the recording runs longer than the cut it was written for** (Restaurant Owners 2: a 122-word script timed for 40 s came back as a 52.5 s read):
+   - Measure first: speech time (the sum of the phrases) and pause time. Only the pauses can be shortened without touching the voice, so speech time + logo hold is the shortest honest length.
+   - Shorten every pause **in proportion** (`--gscale 0.6`), not to a flat cap. A flat cap makes every gap the same and the read turns mechanical; scaling keeps the reader's long pauses the longest. Split each kept pause evenly either side of the join and fade 12 ms.
+   - Deliver that natural-speed cut as the main file. If the client asked for a fixed length the speech alone already exceeds, say so plainly and offer the fixed-length cut as a second, labelled file: pauses at about 30%, then `atempo` (pitch kept) for the rest. About ×1.16 still sounds natural; beyond that ask for a faster take instead.
+   - `scripts/vo_resto2_sync.py` is the template. It finds the pauses, maps every cue to a phrase (or to a hand-located word time inside a phrase), writes the tight voice track and `timing.ts` in one go, and checks the written track by matching the level curve of each phrase at its sheet time (a shortened pause can be too short to find again as a pause).
 
 ## 8. Workflow
 1. **Plan:** reply with a beat table (time · on-screen text · machine/product · recipe · transition) and the claims you're relying on.
