@@ -9,11 +9,14 @@ import { ProtectorUnit } from "../shop/Interior";
  * drum, seekh rods standing in the mouth), a twin-tank counter fryer, and a two-burner range with a kadhai
  * and a frying pan; a yellow gas line with red lever valves runs along the white-tiled wall, and the KOT
  * ticket rail hangs on the hood's lip.
- * RIGHT: a prep counter over an under-counter fridge with a microwave and a mixer-grinder, a shelf of
- * steel dabbas, then the back corner nobody looks at: a stack of packaging cartons and, on the wall
- * beside it, a loaded switchboard (`HOT`). The Protector sits on the ceiling over the cartons (drawn
- * like the site render). Its mist lands on the cartons only (`FIRE`): never on an appliance or the
- * switchboard - the client's rule.
+ * RIGHT: a prep counter over an under-counter fridge with a microwave, a shelf of steel dabbas, then
+ * the back corner nobody looks at: a chrome dry-storage rack of paper goods (cartons, napkin packs,
+ * takeaway boxes, cup sleeves) and, on the wall beyond it, an overloaded switchboard (`HOT`).
+ * THE CAUSE IS SHOWN, NOT ASSUMED: the multi-plug overheats (`hot`), arcs (`spark`), the sparks land on
+ * the paper goods at the rack's near end (`FIRE0`) and the fire travels along the top shelf (`spread`)
+ * to the far end (`FIRE`). The Protector sits on the ceiling over that far end, and its mist lands on
+ * the rack only: about 40 cm of bare wall separates it from the switchboard, and no appliance is
+ * under it - the client's rule (water must never be shown on or around anything electrical).
  *
  * Props: `lights` (0 closed and dark .. 1 service), `gas` (burners), `fryer`, `tandoor`, `flare` (a tadka
  * flare-up off the kadhai), `steam`, `tickets` (how many slips hang on the rail), `pan` (the frying pan
@@ -29,10 +32,15 @@ export const FRYER = { x: 312, y: 1250 };
 export const KADHAI = { x: 470, y: 1268 };
 export const PAN = { x: 580, y: 1276 };
 export const RAIL = { x0: 256, x1: 600, y: 1040 };
-export const HOT = { x: 1052, y: 1228 };
-/** Where the fire shows: the top of the packaging stack next to the electrical point. */
-export const FIRE = { x: 978, y: 1212 };
-export const UNIT = { x: 932, y: CEIL, s: 0.5 };
+/** The overloaded multi-plug on the switchboard, far right. */
+export const HOT = { x: 1216, y: 1252 };
+/** The dry-storage rack between the prep counter and the switchboard. */
+export const RACK = { x0: 914, x1: 1106, top: 1104 };
+/** Where the sparks land (the rack's end nearest the switchboard) and where the fire has travelled to
+ *  by the time the unit acts (the far end, under the unit). `spread` 0..1 moves the flame between them. */
+export const FIRE0 = { x: 1082, y: 1128 };
+export const FIRE = { x: 986, y: 1122 };
+export const UNIT = { x: 988, y: CEIL, s: 0.5 };
 export const AC = { x: 752, y: 972 };
 export const HOOD = { x: 350, y: 962 };
 export const FRIDGE = { x: 756, y: 1396 };
@@ -65,6 +73,12 @@ export type KitchenProps = {
   ac?: number;
   /** a chef working the range (back view, no face): 0 none, 1 there */
   chef?: number;
+  /** the switchboard arcing: 0..1 (sparks fly to the rack) */
+  spark?: number;
+  /** how far the fire has travelled along the rack: 0 = where the sparks landed, 1 = under the unit */
+  spread?: number;
+  /** the pass in the foreground: plates waiting under the heat lamps (0..1) */
+  pass?: number;
 };
 
 const Burner: React.FC<{ x: number; on: number; t: number; k: number }> = ({ x, on, t, k }) => {
@@ -139,11 +153,17 @@ export const Kitchen: React.FC<KitchenProps> = ({
   corner = 0,
   ac = 0,
   chef = 0,
+  spark = 0,
+  spread = 1,
+  pass = 0,
 }) => {
   const L = lights;
   const st = alarm * (Math.sin(t * 0.5) > 0 ? 1 : 0.25);
   const stColor = Math.sin(t * 0.25) > 0 ? REAL.lampRed : REAL.beacon;
-  const fh = flame * (46 + 10 * noise1(t * 0.3, 2));
+  const fh = flame * (52 + 12 * noise1(t * 0.3, 2));
+  const fx = FIRE0.x + (FIRE.x - FIRE0.x) * spread;
+  const fy = FIRE0.y + (FIRE.y - FIRE0.y) * spread;
+  const arc = spark * (0.55 + 0.45 * Math.abs(Math.sin(t * 2.3)) * (Math.sin(t * 0.9) > -0.4 ? 1 : 0.2));
   const tg = tandoor * (0.85 + 0.15 * noise1(t * 0.2, 3));
   // the pan: on the burner, or lifted across to the counter
   const px = PAN.x + aside * 128;
@@ -175,6 +195,18 @@ export const Kitchen: React.FC<KitchenProps> = ({
           <rect width="96" height="48" fill="none" />
           <path d="M0 0 H96 M0 24 H96 M0 0 V24 M48 24 V48" stroke="#7f8481" strokeWidth="1.6" />
           <path d="M2 2 H94 M2 26 H94" stroke="#ffffff" strokeWidth="1" opacity="0.35" />
+        </pattern>
+        <pattern id="kcTileV" width="288" height="192" patternUnits="userSpaceOnUse">
+          <rect x="0" y="0" width="48" height="24" fill="#000" opacity="0.07" />
+          <rect x="144" y="24" width="48" height="24" fill="#fff" opacity="0.07" />
+          <rect x="96" y="72" width="48" height="24" fill="#000" opacity="0.06" />
+          <rect x="240" y="96" width="48" height="24" fill="#fff" opacity="0.06" />
+          <rect x="48" y="120" width="48" height="24" fill="#000" opacity="0.08" />
+          <rect x="192" y="168" width="48" height="24" fill="#fff" opacity="0.05" />
+        </pattern>
+        <pattern id="kcBrush" width="200" height="6" patternUnits="userSpaceOnUse">
+          <rect x="0" y="0" width="200" height="1" fill="#fff" opacity="0.07" />
+          <rect x="0" y="3" width="200" height="1" fill="#000" opacity="0.08" />
         </pattern>
         <pattern id="kcFloorP" width="120" height="60" patternUnits="userSpaceOnUse">
           <rect width="120" height="60" fill="#5a2f24" />
@@ -208,6 +240,19 @@ export const Kitchen: React.FC<KitchenProps> = ({
           <stop offset="0" stopColor="#ffe9c4" stopOpacity="0.55" />
           <stop offset="1" stopColor="#ffe9c4" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id="kcBounce" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ff9a4a" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#ff9a4a" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="kcArc">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="0.25" stopColor="#bfe0ff" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#6aa8ff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="kcGoods" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.14" />
+          <stop offset="1" stopColor="#000000" stopOpacity="0.2" />
+        </linearGradient>
         <radialGradient id="kcLampF">
           <stop offset="0" stopColor="#ffe9c4" stopOpacity="0.5" />
           <stop offset="1" stopColor="#ffe9c4" stopOpacity="0" />
@@ -220,7 +265,7 @@ export const Kitchen: React.FC<KitchenProps> = ({
           <stop offset="0" stopColor="#7fc4ff" stopOpacity="0.6" />
           <stop offset="1" stopColor="#7fc4ff" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="kcNight" gradientUnits="userSpaceOnUse" cx={400 + corner * 500} cy={1170} r={980}>
+        <radialGradient id="kcNight" gradientUnits="userSpaceOnUse" cx={400 + corner * 640} cy={1170} r={1020}>
           <stop offset="0" stopColor="#03050a" stopOpacity={0.16 + (1 - L) * 0.5} />
           <stop offset="0.4" stopColor="#03050a" stopOpacity={0.54 + (1 - L) * 0.3} />
           <stop offset="1" stopColor="#03050a" stopOpacity={0.93 + (1 - L) * 0.04} />
@@ -237,6 +282,7 @@ export const Kitchen: React.FC<KitchenProps> = ({
       <rect x={-500} y={CEIL - 400} width={2080} height={400} fill="url(#kcCeil)" />
       <rect x={-500} y={CEIL} width={2080} height={FLOOR - CEIL} fill="url(#kcWall)" />
       <rect x={-500} y={CEIL} width={2080} height={FLOOR - CEIL} fill="url(#kcTile)" />
+      <rect x={-500} y={CEIL} width={2080} height={FLOOR - CEIL} fill="url(#kcTileV)" />
       <rect x={-500} y={CEIL} width={2080} height={6} fill="#6a6f6c" />
       <rect x={-500} y={FLOOR} width={2080} height={500} fill="url(#kcFloorP)" />
       <rect x={-500} y={FLOOR} width={2080} height={500} fill="url(#kcFloorG)" />
@@ -303,7 +349,18 @@ export const Kitchen: React.FC<KitchenProps> = ({
       <Burner x={KADHAI.x} on={gas} t={t} k={1} />
       <Burner x={PAN.x} on={gas * (1 - aside * 0.4)} t={t} k={5} />
 
+      {/* a shelf of masala dabbas on the wall behind the range */}
+      <rect x={424} y={1150} width={214} height={6} rx={2} fill="#aab1b8" />
+      {[436, 478, 520, 562, 604].map((x, i) => (
+        <g key={x}>
+          <rect x={x} y={1118} width={30} height={32} rx={4} fill="url(#kcSSH)" />
+          <rect x={x - 1} y={1113} width={32} height={8} rx={3} fill={["#c9301f", "#E2B21C", "#7a9a3a", "#c9301f", "#8a5a2a"][i]} />
+        </g>
+      ))}
       {/* brushed-steel highlights and the shadow the hood throws on the wall */}
+      <rect x={222} y={TOP} width={428} height={FLOOR - TOP - 14} fill="url(#kcBrush)" />
+      <rect x={660} y={TOP} width={194} height={FLOOR - TOP - 14} fill="url(#kcBrush)" />
+      <rect x={66} y={1240} width={148} height={FLOOR - 1240 - 14} fill="url(#kcBrush)" />
       <g opacity={0.5}>
         {[262, 300, 706, 744].map((x) => (
           <rect key={x} x={x} y={1318} width={14} height={176} fill="#ffffff" opacity={0.12} />
@@ -413,52 +470,107 @@ export const Kitchen: React.FC<KitchenProps> = ({
       <rect x={748} y={1231} width={20} height={11} rx={2} fill="#0b1118" />
       <rect x={751} y={1234} width={14} height={5} rx={1} fill="#3BEA6A" opacity={0.7} />
       {[0, 1, 2].map((r) => [0, 1].map((c) => <rect key={`${r}${c}`} x={749 + c * 10} y={1248 + r * 11} width={8} height={8} rx={2} fill="#30353b" />))}
-      {/* mixer-grinder */}
-      <rect x={786} y={1262} width={52} height={34} rx={6} fill="#c9301f" />
-      <rect x={794} y={1210} width={36} height={54} rx={7} fill="#b8bec5" opacity={0.9} />
-      <rect x={792} y={1202} width={40} height={11} rx={4} fill="#16181b" />
-      <circle cx={812} cy={1280} r={7} fill="#16181b" />
+      {/* a stack of steel bowls and a cutting board (nothing electrical at this end of the counter) */}
+      <rect x={784} y={1288} width={62} height={8} rx={3} fill="#b08a5e" />
+      {[0, 1, 2].map((i) => (
+        <path key={i} d={`M${790 + i * 2} ${1286 - i * 9} Q ${815} ${1300 - i * 9} ${840 - i * 2} ${1286 - i * 9} Z`} fill="url(#kcSSH)" stroke="#5a6068" strokeWidth={1.2} />
+      ))}
 
-      {/* the cables from the switchboard run along the wall, behind the cartons */}
-      <path d="M1032 1226 H1000 Q 992 1226 992 1236 V1262 H850 M1036 1262 Q 1010 1262 1004 1276 H850 M1052 1268 Q 1050 1292 1020 1292 H850 M1068 1268 Q 1070 1304 1040 1306 H850" stroke="#191b1e" strokeWidth={4} fill="none" strokeLinecap="round" />
-      {/* the back corner: packaging cartons on a low steel rack */}
-      <rect x={858} y={1494} width={156} height={10} rx={3} fill="#8d949a" />
-      <rect x={866} y={1504} width={8} height={12} fill="#5a6068" />
-      <rect x={998} y={1504} width={8} height={12} fill="#5a6068" />
+      {/* cables from the switchboard run along the wall behind the rack to the appliances */}
+      <path d="M1186 1232 H1150 Q 1140 1232 1140 1244 V1318 H850 M1190 1268 Q 1160 1268 1156 1284 V1332 H850 M1206 1284 Q 1204 1346 1170 1346 H850 M1232 1284 Q 1236 1362 1196 1360 H850" stroke="#191b1e" strokeWidth={4} fill="none" strokeLinecap="round" />
+      {[900, 1128].map((x) => (
+        <rect key={x} x={x - 5} y={1312} width={10} height={56} rx={3} fill="#3a3f46" />
+      ))}
+
+      {/* dry-storage rack: chrome wire shelving, paper goods */}
+      <rect x={RACK.x0 + 6} y={1508} width={RACK.x1 - RACK.x0 - 12} height={8} rx={4} fill="#000" opacity={0.4} />
+      {[RACK.x0, RACK.x1 - 6].map((x) => (
+        <g key={x}>
+          <rect x={x} y={RACK.top} width={6} height={1506 - RACK.top} fill="#aab1b8" />
+          <rect x={x + 1} y={RACK.top} width={1.6} height={1506 - RACK.top} fill="#f1f3f5" opacity={0.8} />
+          <rect x={x - 2} y={1498} width={10} height={10} rx={3} fill="#3a3f46" />
+        </g>
+      ))}
+      {/* goods, bottom shelf up */}
       {[
-        { x: 862, y: 1386, w: 72, h: 108, c: "#b08d5e" },
-        { x: 936, y: 1386, w: 74, h: 108, c: "#a68355" },
-        { x: 866, y: 1280, w: 78, h: 106, c: "#a98658" },
-        { x: 946, y: 1280, w: 62, h: 106, c: "#b59263" },
-        { x: 872, y: 1180, w: 74, h: 100, c: "#b08d5e" },
-        { x: 948, y: 1214, w: 58, h: 66, c: "#a37f52" },
+        // bottom
+        { x: 922, y: 1404, w: 84, h: 84, c: "#a98658", k: "box" },
+        { x: 1010, y: 1414, w: 88, h: 74, c: "#b59263", k: "box" },
+        // third
+        { x: 922, y: 1300, w: 96, h: 82, c: "#b08d5e", k: "box" },
+        { x: 1024, y: 1314, w: 74, h: 68, c: "#f1efe8", k: "rolls" },
+        // second
+        { x: 922, y: 1196, w: 78, h: 80, c: "#a68355", k: "box" },
+        { x: 1004, y: 1190, w: 44, h: 86, c: "#f4f2ec", k: "cups" },
+        { x: 1052, y: 1212, w: 46, h: 64, c: "#c9a877", k: "trays" },
+        // top
+        { x: 922, y: 1114, w: 76, h: 56, c: "#b08d5e", k: "box" },
+        { x: 1002, y: 1120, w: 50, h: 50, c: "#f6f4ee", k: "napkins" },
+        { x: 1056, y: 1126, w: 44, h: 44, c: "#c9a877", k: "trays" },
       ].map((b, i) => (
         <g key={i}>
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.c} />
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="none" stroke="#6b5233" strokeWidth={1.6} />
-          <rect x={b.x + b.w / 2 - 7} y={b.y} width={14} height={b.h} fill="#d9c7a3" opacity={0.55} />
-          <rect x={b.x} y={b.y} width={b.w} height={5} fill="#e3d3b3" opacity={0.5} />
-          <path d={`M${b.x + 12} ${b.y + b.h - 16} v-16 l-5 6 m5 -6 l5 6`} stroke="#5a4428" strokeWidth={2} fill="none" />
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.k === "box" ? 1 : 3} fill={b.c} />
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.k === "box" ? 1 : 3} fill="url(#kcGoods)" />
+          {b.k === "box" && (
+            <>
+              <rect x={b.x + b.w / 2 - 7} y={b.y} width={14} height={b.h} fill="#d9c7a3" opacity={0.5} />
+              <rect x={b.x} y={b.y} width={b.w} height={5} fill="#e3d3b3" opacity={0.5} />
+              <path d={`M${b.x + 12} ${b.y + b.h - 14} v-16 l-5 6 m5 -6 l5 6`} stroke="#5a4428" strokeWidth={2} fill="none" />
+              <rect x={b.x + b.w - 34} y={b.y + b.h - 26} width={24} height={14} fill="#f1ede3" opacity={0.7} />
+            </>
+          )}
+          {b.k === "napkins" && [0, 1, 2, 3].map((r) => <rect key={r} x={b.x} y={b.y + r * 12.5} width={b.w} height={2} fill="#bdb9ad" />)}
+          {b.k === "trays" && Array.from({ length: Math.floor(b.h / 7) }).map((_, r) => <rect key={r} x={b.x} y={b.y + r * 7} width={b.w} height={1.6} fill="#8d6f47" />)}
+          {b.k === "cups" && [0, 1].map((c) => (
+            <g key={c}>
+              <rect x={b.x + 3 + c * 21} y={b.y + 2} width={17} height={b.h - 2} rx={7} fill="#ffffff" opacity={0.9} />
+              {Array.from({ length: 9 }).map((_, r) => (
+                <rect key={r} x={b.x + 3 + c * 21} y={b.y + 8 + r * 9} width={17} height={1.4} fill="#c9c6bb" />
+              ))}
+            </g>
+          ))}
+          {b.k === "rolls" && [0, 1, 2].map((c) => [0, 1].map((r) => <circle key={`${c}${r}`} cx={b.x + 14 + c * 23} cy={b.y + 18 + r * 33} r={11} fill="#ffffff" stroke="#c9c6bb" strokeWidth={1.4} />))}
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.k === "box" ? 1 : 3} fill="none" stroke="#3a2c1a" strokeOpacity={0.45} strokeWidth={1.2} />
         </g>
       ))}
-      {/* the electrical point: a loaded switchboard on the wall beside the cartons */}
-      <rect x={1016} y={1172} width={70} height={112} rx={7} fill="#e6e6e0" />
-      <rect x={1016} y={1172} width={70} height={7} rx={3} fill="#fff" />
-      <rect x={1016} y={1172} width={70} height={112} rx={7} fill="none" stroke="#9a9a94" strokeWidth={1.4} />
-      {[1026, 1044, 1062].map((x, i) => (
+      {/* the wire shelves */}
+      {[1170, 1276, 1382, 1488].map((y) => (
+        <g key={y}>
+          <rect x={RACK.x0} y={y} width={RACK.x1 - RACK.x0} height={5} rx={2} fill="#c9ced4" />
+          <rect x={RACK.x0} y={y + 5} width={RACK.x1 - RACK.x0} height={3} fill="#5a6068" />
+          <rect x={RACK.x0} y={y} width={RACK.x1 - RACK.x0} height={1.4} fill="#ffffff" opacity={0.8} />
+        </g>
+      ))}
+      {/* burnt: the top shelf chars from where the sparks landed to where the fire is now */}
+      <rect x={Math.min(fx, FIRE0.x) - 26} y={1108} width={Math.abs(FIRE0.x - fx) + 50} height={62} fill="#120a05" opacity={Math.min(1, flame * 2.2) * 0.62} />
+
+      {/* the electrical point: a switchboard on the wall beyond the rack, overloaded */}
+      <rect x={1180} y={1168} width={74} height={126} rx={8} fill="#000" opacity={0.35} transform="translate(4 5)" />
+      <rect x={1180} y={1168} width={74} height={126} rx={8} fill="#e6e6e0" />
+      <rect x={1180} y={1168} width={74} height={8} rx={4} fill="#ffffff" />
+      <rect x={1180} y={1168} width={74} height={126} rx={8} fill="none" stroke="#9a9a94" strokeWidth={1.4} />
+      {[1190, 1210, 1230].map((x, i) => (
         <g key={x}>
-          <rect x={x} y={1184} width={14} height={20} rx={3} fill="#f8f8f4" stroke="#b9b9b2" strokeWidth={1} />
-          <rect x={x + 4} y={1187} width={6} height={4} rx={1} fill={i < 2 ? REAL.lampRed : "#b9b9b2"} />
+          <rect x={x} y={1182} width={15} height={22} rx={3} fill="#f8f8f4" stroke="#b9b9b2" strokeWidth={1} />
+          <rect x={x + 4.5} y={1185} width={6} height={4} rx={1} fill={REAL.lampRed} opacity={i < 2 ? 1 : 0.35} />
         </g>
       ))}
-      {/* socket 1: one black plug; socket 2: a multi-plug adapter carrying three */}
-      <rect x={1030} y={1212} width={42} height={26} rx={5} fill="#191b1e" />
-      <rect x={1024} y={1244} width={54} height={30} rx={5} fill="#f1f0ea" stroke="#b9b9b2" strokeWidth={1} />
-      {[1030, 1046, 1062].map((x) => (
-        <rect key={x} x={x} y={1250} width={11} height={18} rx={3} fill="#191b1e" />
+      {/* socket 1: one heavy plug; socket 2: a multi-plug adapter carrying three more */}
+      <rect x={1194} y={1212} width={46} height={26} rx={5} fill="#191b1e" />
+      <rect x={1198} y={1216} width={38} height={5} rx={2} fill="#3a3f46" />
+      <rect x={1186} y={1244} width={62} height={34} rx={6} fill="#f1f0ea" stroke="#b9b9b2" strokeWidth={1} />
+      {[1192, 1211, 1230].map((x) => (
+        <rect key={x} x={x} y={1250} width={13} height={22} rx={3} fill="#191b1e" />
       ))}
-      {/* scorch at the loaded socket */}
-      <ellipse cx={HOT.x} cy={HOT.y + 30} rx={30} ry={22} fill="#1a0c04" opacity={Math.min(1, hot * 1.2) * 0.5} />
+      {/* the plastic browning as it overheats */}
+      <rect x={1186} y={1244} width={62} height={34} rx={6} fill="#5a3410" opacity={Math.min(1, hot) * 0.55} />
+      <ellipse cx={HOT.x} cy={HOT.y + 8} rx={46} ry={34} fill="#1a0c04" opacity={Math.min(1, hot * 1.1) * 0.35} filter="url(#kcSoftS)" />
+      {/* heat shimmer rising off it */}
+      {hot > 0.2 &&
+        [0, 1, 2].map((i) => {
+          const ph = ((t * 0.022 + i / 3) % 1 + 1) % 1;
+          return <path key={i} d={`M${1196 + i * 20} ${1238 - ph * 70} q7 -8 0 -16 q-7 -8 0 -16`} stroke="#ffd9a0" strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={(1 - ph) * 0.5 * Math.min(1, hot)} />;
+        })}
 
       {/* light and dark */}
       <g style={{ mixBlendMode: "screen" }} opacity={L}>
@@ -471,9 +583,11 @@ export const Kitchen: React.FC<KitchenProps> = ({
         <ellipse cx={TANDOOR.x} cy={1200} rx={170} ry={150} fill="url(#kcTand)" opacity={0.75 * tg} />
         {gas > 0 && <ellipse cx={(KADHAI.x + PAN.x) / 2} cy={1290} rx={200} ry={70} fill="url(#kcBlue)" opacity={0.6 * gas} />}
         {flare > 0 && <ellipse cx={KADHAI.x} cy={1200} rx={260} ry={220} fill="url(#kcHot)" opacity={flare * 0.8} />}
-        {hot > 0 && <ellipse cx={HOT.x} cy={HOT.y + 26} rx={36 + 70 * hot} ry={36 + 70 * hot} fill="url(#kcHot)" opacity={Math.min(1, hot) * 0.72 * (0.82 + 0.18 * noise1(t * 0.4, 7))} />}
-        {flame > 0 && <ellipse cx={FIRE.x} cy={FIRE.y - 30} rx={90 + 220 * flame} ry={80 + 180 * flame} fill="url(#kcHot)" opacity={Math.min(1, flame * 1.1) * (0.82 + 0.18 * noise1(t * 0.7, 6))} />}
+        {hot > 0 && <ellipse cx={HOT.x} cy={HOT.y + 8} rx={34 + 64 * hot} ry={30 + 56 * hot} fill="url(#kcHot)" opacity={Math.min(1, hot) * 0.7 * (0.82 + 0.18 * noise1(t * 0.4, 7))} />}
+        {arc > 0 && <ellipse cx={HOT.x} cy={HOT.y + 6} rx={150} ry={130} fill="url(#kcArc)" opacity={arc} />}
+        {flame > 0 && <ellipse cx={fx} cy={fy - 30} rx={90 + 220 * flame} ry={80 + 180 * flame} fill="url(#kcHot)" opacity={Math.min(1, flame * 1.1) * (0.82 + 0.18 * noise1(t * 0.7, 6))} />}
         {st > 0 && <ellipse cx={UNIT.x} cy={CEIL + 60} rx={860} ry={720} fill="url(#kcStrobe)" opacity={0.4 * st} />}
+        {flare > 0 && <rect x={400} y={1306} width={250} height={190} fill="url(#kcBounce)" opacity={flare * 0.7} />}
         {/* light pooling on the floor: tandoor, burners, hood lamps */}
         <ellipse cx={TANDOOR.x} cy={FLOOR + 36} rx={150} ry={26} fill="url(#kcTand)" opacity={0.3 * tg} />
         <ellipse cx={(KADHAI.x + PAN.x) / 2} cy={FLOOR + 40} rx={190} ry={26} fill="url(#kcBlue)" opacity={0.3 * gas} />
@@ -510,9 +624,48 @@ export const Kitchen: React.FC<KitchenProps> = ({
         );
       })}
 
+      {/* the pass, in the foreground and out of focus: plates waiting, a bell */}
+      {pass > 0 && (
+        <g opacity={pass} filter="url(#kcSoftS)">
+          <rect x={-500} y={1640} width={2080} height={400} fill="#15171a" />
+          <rect x={-500} y={1634} width={2080} height={10} fill="#8d949a" />
+          <rect x={-500} y={1634} width={2080} height={2.4} fill="#e9ecef" opacity={0.8} />
+          {[120, 400, 700].map((x, i) => (
+            <g key={x}>
+              <ellipse cx={x} cy={1630} rx={96} ry={16} fill="#f1ede3" />
+              <ellipse cx={x} cy={1624} rx={58} ry={11} fill={["#c2632a", "#d9a441", "#7a9a3a"][i]} />
+              <ellipse cx={x - 14} cy={1620} rx={18} ry={5} fill="#fff" opacity={0.25} />
+            </g>
+          ))}
+          <path d="M930 1634 a34 30 0 0 1 68 0 Z" fill="#c9a23a" />
+          <circle cx={964} cy={1600} r={6} fill="#e9c75a" />
+        </g>
+      )}
       {/* the corner */}
-      <Smoke id="kcSmoke" t={t} amount={smoke} emit={[{ x: FIRE.x, y: FIRE.y - 16, w: 50 }]} rise={300} size={32} />
-      <Flame id="kcFlame" x={FIRE.x} y={FIRE.y + 2} h={fh} t={t} />
+      <Smoke id="kcSmoke" t={t} amount={smoke} emit={[{ x: fx, y: fy - 16, w: 60 }]} rise={260} size={32} />
+      <Flame id="kcFlame" x={fx} y={fy + 2} h={fh} t={t} />
+      {/* a second, smaller tongue trailing behind the front as it travels */}
+      <Flame id="kcFlame2" x={fx + (FIRE0.x - fx) * 0.5 + 14} y={fy + 6} h={fh * 0.5 * Math.min(1, spread * 2) * (1 - Math.max(0, mist))} t={t + 30} />
+      {/* the arc at the multi-plug, and sparks thrown onto the paper goods */}
+      {arc > 0 && (
+        <g>
+          <g transform={`translate(${HOT.x} ${HOT.y + 4}) rotate(${(t * 37) % 360})`} opacity={arc}>
+            <path d="M0 -22 L4 -4 L22 0 L4 4 L0 22 L-4 4 L-22 0 L-4 -4 Z" fill="#ffffff" />
+            <path d="M0 -12 L2 -2 L12 0 L2 2 L0 12 L-2 2 L-12 0 L-2 -2 Z" fill="#bfe0ff" transform="rotate(45)" />
+          </g>
+          {Array.from({ length: 16 }).map((_, i) => {
+            const life = 16 + rand(i * 3.1) * 12;
+            const age = ((t + rand(i * 7.7) * life) % life) / life;
+            const tx = FIRE0.x + (rand(i * 2.3) - 0.5) * 60;
+            const ty = FIRE0.y - 6;
+            const x = HOT.x + (tx - HOT.x) * age;
+            const y = HOT.y + (ty - HOT.y) * age - Math.sin(Math.PI * age) * (50 + rand(i) * 50);
+            const x2 = HOT.x + (tx - HOT.x) * Math.max(0, age - 0.08);
+            const y2 = HOT.y + (ty - HOT.y) * Math.max(0, age - 0.08) - Math.sin(Math.PI * Math.max(0, age - 0.08)) * (50 + rand(i) * 50);
+            return <line key={i} x1={x2} y1={y2} x2={x} y2={y} stroke={i % 3 ? REAL.fireYellow : "#ffffff"} strokeWidth={2.6} strokeLinecap="round" opacity={spark * (1 - age * 0.6)} />;
+          })}
+        </g>
+      )}
 
       {/* where a unit would go */}
       {outline > 0 && (
@@ -547,7 +700,7 @@ export const Kitchen: React.FC<KitchenProps> = ({
           );
         })}
       {NOZ.map((nx, i) => (
-        <Mist key={i} id={`kcMist${i}`} x={nx} y={CEIL + 18} floor={i === 0 ? 1182 : 1216} spread={28} t={t + i * 40} amount={mist} />
+        <Mist key={i} id={`kcMist${i}`} x={nx} y={CEIL + 18} floor={i === 0 ? 1114 : 1122} spread={42} t={t + i * 40} amount={mist} />
       ))}
     </g>
   );

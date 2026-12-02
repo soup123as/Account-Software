@@ -104,15 +104,30 @@ export const Front: React.FC<{ t: number; open?: number }> = ({ t, open = 1 }) =
         <filter id="ftGlow" x="-50%" y="-100%" width="200%" height="300%">
           <feGaussianBlur stdDeviation="6" />
         </filter>
-        <pattern id="ftSlat" width="26" height="400" patternUnits="userSpaceOnUse">
-          <rect width="26" height="400" fill="none" />
-          <line x1="0" y1="0" x2="0" y2="400" stroke="#0f0e0c" strokeWidth="3" />
-          <line x1="3" y1="0" x2="3" y2="400" stroke="#4a443c" strokeWidth="1" opacity="0.6" />
+        <pattern id="ftBrick" width="84" height="44" patternUnits="userSpaceOnUse">
+          <rect width="84" height="44" fill="#3a2a24" />
+          <rect x="2" y="2" width="80" height="18" fill="#4a332b" />
+          <rect x="-40" y="24" width="80" height="18" fill="#44302a" />
+          <rect x="44" y="24" width="80" height="18" fill="#523a30" />
+          <rect x="2" y="2" width="80" height="3" fill="#6a4a3e" opacity="0.6" />
+          <rect x="44" y="24" width="80" height="3" fill="#6a4a3e" opacity="0.6" />
         </pattern>
+        <linearGradient id="ftWet" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffcf8a" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#ffcf8a" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="ftCone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#ffd9a0" stopOpacity="0" />
+        </linearGradient>
+        <filter id="ftBlurW" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="9 3" />
+        </filter>
       </defs>
       {/* facade, pavement */}
       <rect x={-300} y={400} width={1680} height={1200} fill="url(#ftWall)" />
-      <rect x={-300} y={400} width={1680} height={500} fill="url(#ftSlat)" opacity={0.7} />
+      <rect x={-300} y={400} width={1680} height={1160} fill="url(#ftBrick)" opacity={0.75} />
+      <rect x={-300} y={1500} width={1680} height={60} fill="#1f1c19" />
       <rect x={-300} y={1560} width={1680} height={500} fill="#141312" />
       <rect x={-300} y={1556} width={1680} height={8} fill="#3a352f" />
       {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
@@ -131,6 +146,20 @@ export const Front: React.FC<{ t: number; open?: number }> = ({ t, open = 1 }) =
           RESTAURANT
         </text>
       </g>
+      {/* string lights */}
+      <path d="M-40 880 Q 250 950 540 876 Q 830 950 1120 880" stroke="#1a1714" strokeWidth={3} fill="none" />
+      {Array.from({ length: 13 }).map((_, i) => {
+        const u = i / 12;
+        const x = -40 + u * 1160;
+        const y = 880 + Math.sin(u * Math.PI * 2 - Math.PI / 2) * 0 + (u < 0.5 ? Math.sin(u * 2 * Math.PI) : Math.sin((u - 0.5) * 2 * Math.PI)) * 36;
+        const tw = 0.8 + 0.2 * Math.sin(t * 0.15 + i * 1.9);
+        return (
+          <g key={i} opacity={0.25 + 0.75 * o}>
+            <circle cx={x} cy={y + 8} r={7} fill="#ffe2b0" opacity={tw} />
+            <circle cx={x} cy={y + 8} r={18} fill="#ffcf8a" opacity={0.25 * tw * o} />
+          </g>
+        );
+      })}
       {/* awning over the door */}
       <polygon points="286,862 794,862 834,930 246,930" fill="url(#ftAwn)" />
       {Array.from({ length: 9 }).map((_, i) => (
@@ -167,6 +196,21 @@ export const Front: React.FC<{ t: number; open?: number }> = ({ t, open = 1 }) =
       <line x1={540} y1={950} x2={540} y2={1560} stroke="#5a544c" strokeWidth={8} />
       <rect x={510} y={1200} width={10} height={120} rx={5} fill="#c9c4b8" />
       <rect x={560} y={1200} width={10} height={120} rx={5} fill="#c9c4b8" />
+      {/* wall lamps either side of the door */}
+      {[296, 784].map((x) => (
+        <g key={x}>
+          <rect x={x - 5} y={1040} width={10} height={26} fill="#1a1714" />
+          <path d={`M${x - 20} 1066 H${x + 20} L${x + 13} 1100 H${x - 13} Z`} fill="#2a2622" stroke="#6a6258" strokeWidth={1.6} />
+          <rect x={x - 11} y={1070} width={22} height={26} rx={3} fill="#ffe2b0" opacity={0.2 + 0.8 * o} />
+          <polygon points={`${x - 13},1100 ${x + 13},1100 ${x + 110},1500 ${x - 110},1500`} fill="url(#ftCone)" opacity={0.5 * o} style={{ mixBlendMode: "screen" }} />
+        </g>
+      ))}
+      {/* the menu, framed by the door */}
+      <rect x={196} y={1150} width={84} height={120} rx={4} fill="#1a1714" stroke="#8a7a5a" strokeWidth={3} />
+      <rect x={206} y={1160} width={64} height={100} fill="#efe9d9" opacity={0.3 + 0.6 * o} />
+      {[0, 1, 2, 3, 4, 5].map((r) => (
+        <rect key={r} x={212} y={1172 + r * 14} width={r % 2 ? 36 : 50} height={4} rx={2} fill="#5a4a3a" opacity={0.7} />
+      ))}
       {/* planters */}
       {[262, 818].map((x) => (
         <g key={x}>
@@ -188,6 +232,12 @@ export const Front: React.FC<{ t: number; open?: number }> = ({ t, open = 1 }) =
           </text>
         </g>
       )}
+      {/* wet pavement: the lit glass mirrored in it */}
+      <g filter="url(#ftBlurW)" opacity={o}>
+        <rect x={40} y={1568} width={230} height={260} fill="url(#ftWet)" opacity={0.6} />
+        <rect x={816} y={1568} width={230} height={260} fill="url(#ftWet)" opacity={0.6} />
+        <rect x={350} y={1568} width={380} height={320} fill="url(#ftWet)" opacity={0.85} />
+      </g>
       {/* night */}
       <rect x={-300} y={300} width={1680} height={1700} fill="url(#ftNight)" />
       <g style={{ mixBlendMode: "screen" }}>
@@ -226,6 +276,7 @@ const Guest: React.FC<{ x: number; floor: number; dir: number; k: number; t: num
       <rect x={x + dir * 62 - (dir > 0 ? 12 : 24)} y={floor - 12} width={36} height={12} rx={5} fill="#0f1012" />
       {/* torso */}
       <path d={`M${x - 30} ${seat} Q ${x - 34 + dir * lean} ${seat - 118} ${x + dir * (4 + lean)} ${seat - 122} Q ${x + 36 + dir * lean} ${seat - 118} ${x + 30} ${seat} Z`} fill={shirt} />
+      <path d={`M${x - 30} ${seat} Q ${x - 34 + dir * lean} ${seat - 118} ${x + dir * (4 + lean)} ${seat - 122} Q ${x + 36 + dir * lean} ${seat - 118} ${x + 30} ${seat} Z`} fill="url(#dnCloth)" />
       {/* arm to the table */}
       <path d={`M${x + dir * (8 + lean)} ${seat - 98} Q ${x + dir * 22} ${seat - 52} ${x + dir * 66} ${seat - 62 - eat * 26}`} stroke={shirt} strokeWidth={21} fill="none" strokeLinecap="round" />
       <circle cx={x + dir * 68} cy={seat - 63 - eat * 26} r={10} fill={skin} />
@@ -319,6 +370,11 @@ export const Dining: React.FC<{ t: number; full?: number; manager?: number }> = 
           <stop offset="0" stopColor="#120e0b" />
           <stop offset="1" stopColor="#2a2019" />
         </linearGradient>
+        <linearGradient id="dnCloth" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffd59a" stopOpacity="0.28" />
+          <stop offset="0.5" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+        </linearGradient>
         <radialGradient id="dnPool">
           <stop offset="0" stopColor="#ffd59a" stopOpacity="0.6" />
           <stop offset="1" stopColor="#ffd59a" stopOpacity="0" />
@@ -356,6 +412,25 @@ export const Dining: React.FC<{ t: number; full?: number; manager?: number }> = 
         <circle key={i} cx={462 + rand(i * 5) * 156} cy={970 + rand(i * 7 + 1) * 120} r={5 + rand(i) * 9} fill={["#ffd59a", "#ff8a5a", "#9fd0ff"][i % 3]} opacity={0.35} filter="url(#dnSoft)" />
       ))}
       <line x1={540} y1={952} x2={540} y2={1112} stroke="#5a4636" strokeWidth={5} />
+      {/* wall lamps, a plant in the corner, festoon lights along the cornice */}
+      {[30, 360, 720, 1050].map((x, i) => (
+        <g key={x}>
+          <rect x={x - 4} y={1000} width={8} height={18} fill="#1a130e" />
+          <path d={`M${x - 16} 1018 H${x + 16} L${x + 10} 1046 H${x - 10} Z`} fill="#d9b176" />
+          <ellipse cx={x} cy={1060} rx={90} ry={110} fill="url(#dnPool)" opacity={0.28 + 0.04 * Math.sin(t * 0.1 + i)} style={{ mixBlendMode: "screen" }} />
+        </g>
+      ))}
+      {Array.from({ length: 19 }).map((_, i) => (
+        <circle key={i} cx={-40 + i * 64} cy={916 + (i % 2) * 5} r={4.5} fill="#ffe2b0" opacity={0.6 + 0.3 * Math.sin(t * 0.12 + i * 2.1)} />
+      ))}
+      <g>
+        <rect x={1010} y={1262} width={56} height={70} rx={6} fill="#3a2a1e" />
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
+          const a = -1.9 + i * 0.36;
+          const sw = Math.sin(t * 0.03 + i) * 3;
+          return <path key={i} d={`M1038 1266 Q ${1038 + Math.cos(a) * 70 + sw} ${1266 + Math.sin(a) * 60} ${1038 + Math.cos(a) * 130 + sw * 2} ${1266 + Math.sin(a) * 150}`} stroke={i % 2 ? "#3b5a3d" : "#2f4a33"} strokeWidth={13} fill="none" strokeLinecap="round" />;
+        })}
+      </g>
       {/* back row: three tables, soft focus */}
       <g filter="url(#dnBlur)" opacity={0.8}>
         <rect x={-400} y={BF} width={1880} height={40} fill="#33241a" />
@@ -375,6 +450,9 @@ export const Dining: React.FC<{ t: number; full?: number; manager?: number }> = 
       <rect x={-400} y={BF + 30} width={1880} height={700} fill="url(#dnFloor)" />
       {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
         <line key={i} x1={540 + (i - 4.5) * 170} y1={BF + 30} x2={540 + (i - 4.5) * 330} y2={1920} stroke="#120c08" strokeWidth={2} opacity={0.7} />
+      ))}
+      {TABLES.map((x) => (
+        <ellipse key={x} cx={x} cy={1560} rx={250} ry={34} fill="url(#dnPool)" opacity={0.35} style={{ mixBlendMode: "screen" }} />
       ))}
       {/* pendant lamps */}
       {[150, 540, 930].map((x) => (
@@ -408,6 +486,12 @@ export const Dining: React.FC<{ t: number; full?: number; manager?: number }> = 
           <Manager x={MANAGER.x} floor={MANAGER.floor} t={t} />
         </g>
       )}
+      {/* a table edge in the foreground, out of focus */}
+      <g filter="url(#dnSoft)" opacity={0.9}>
+        <ellipse cx={90} cy={1790} rx={330} ry={70} fill="#2a1c12" />
+        <path d="M150 1700 v-96 q-26 -10 -26 -44 h72 q0 34 -26 44 v96 z" fill="#cfe6ff" opacity={0.35} />
+        <ellipse cx={-10} cy={1746} rx={80} ry={16} fill="#f1ede3" opacity={0.8} />
+      </g>
       {/* night, lamp pools */}
       <rect x={-400} y={500} width={1880} height={1500} fill="url(#dnNight)" />
       <g style={{ mixBlendMode: "screen" }}>

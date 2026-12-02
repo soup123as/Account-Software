@@ -10,12 +10,32 @@ import { AC, FIRE, FRIDGE, FRYER, HOOD, HOT, KADHAI, Kitchen, LAMPS, PAN, UNIT }
 import { Dining, Front, MANAGER, TABLES } from "./place";
 import { Q_LEN, at } from "./timing";
 
-const WIDE: Cam = { z: 0.96, cx: 630, cy: 1200, ay: 1236 };
+const WIDE: Cam = { z: 0.88, cx: 690, cy: 1200, ay: 1236 };
+const LOADC: Cam = { z: 0.9, cx: 790, cy: 1200, ay: 1236 };
 const LINE: Cam = { z: 1.3, cx: 440, cy: 1180, ay: 1250 };
-const CORNER: Cam = { z: 2.0, cx: HOT.x - 92, cy: HOT.y - 6, ay: 1270 };
-const SYS: Cam = { z: 1.3, cx: 900, cy: 1100, ay: 1200 };
+const CORNER: Cam = { z: 2.0, cx: HOT.x - 70, cy: HOT.y - 30, ay: 1270 };
+const SPARKC: Cam = { z: 1.5, cx: 1120, cy: 1180, ay: 1256 };
+// tight on the unit and the rack: the switchboard is out of frame while it discharges
+const SYS: Cam = { z: 1.7, cx: 870, cy: 1070, ay: 1210 };
 const STREET: Cam = { z: 1.0, cx: 540, cy: 1150, ay: 1270 };
 const ROOM: Cam = { z: 1.12, cx: 540, cy: 1270, ay: 1300 };
+/** A set shot with a soft bloom over it, so lamps, flames and screens glow the way they do on camera. */
+const Shot: React.FC<{ cam: Cam; children: React.ReactNode; glow?: number }> = ({ cam, children, glow = 0.42 }) => (
+  <>
+    <CamView cam={cam}>{children}</CamView>
+    <CamView cam={cam} style={{ filter: "contrast(2.6) brightness(0.62) saturate(1.35) blur(18px)", mixBlendMode: "screen", opacity: glow }}>
+      {children}
+    </CamView>
+  </>
+);
+
+/** A small caps tag on a dark pill, for naming what the camera is looking at. */
+const Tag: React.FC<{ x: number; y: number; p: number; children: React.ReactNode }> = ({ x, y, p, children }) => (
+  <div style={{ position: "absolute", left: x, top: y, opacity: p, translate: `0 ${(1 - p) * 10}px`, background: "rgba(0,0,0,0.72)", border: `1.5px solid ${C.gold}`, borderRadius: 8, padding: "7px 14px 5px" }}>
+    <Label style={{ color: C.fa, fontSize: 22 }}>{children}</Label>
+  </div>
+);
+
 const flareAt = (f: number, a: number) => Math.max(0, Math.sin(prog(f, a, a + 26) * Math.PI));
 
 /* ------------------------------------------------------------------ */
@@ -30,7 +50,7 @@ export const Q1Hook: React.FC = () => {
   const inK = prog(f, sb - 6, sb + 2);
   const street: Cam = { ...STREET, z: 1.0 + prog(f, 0, sb + 2, E.in) * 0.34 };
   const drift = prog(f, t2 - 8, LEN + 24, E.cam);
-  const cam = lerpCam(LINE, { z: 1.5, cx: 900, cy: 1196, ay: 1262 }, drift);
+  const cam = lerpCam(LINE, { z: 1.3, cx: 1010, cy: 1196, ay: 1262 }, drift);
   cam.sx = noise1(f * 0.05, 3) * 2;
   const s = toScreen(cam, (KADHAI.x + PAN.x) / 2 - 30, 1262);
   const rp = prog(f, st - 4, st + 6, E.out) * (1 - prog(f, t2 - 2, t2 + 6));
@@ -38,16 +58,16 @@ export const Q1Hook: React.FC = () => {
     <AbsoluteFill style={{ background: C.black }}>
       {inK < 1 && (
         <AbsoluteFill style={{ opacity: 1 - inK }}>
-          <CamView cam={street}>
+          <Shot cam={street}>
             <Front t={f} open={1} />
-          </CamView>
+          </Shot>
         </AbsoluteFill>
       )}
       {inK > 0 && (
         <AbsoluteFill style={{ opacity: inK }}>
-          <CamView cam={cam}>
-            <Kitchen t={f} tickets={6} steam={0.9} flare={Math.max(flareAt(f, sb + 2) * 0.8, flareAt(f, st + 12) * 0.5)} hot={ip(f, [sb, LEN], [0.45, 0.9])} corner={drift} ac={1} chef={1} />
-          </CamView>
+          <Shot cam={cam}>
+            <Kitchen t={f} tickets={6} steam={0.9} flare={Math.max(flareAt(f, sb + 2) * 0.8, flareAt(f, st + 12) * 0.5)} hot={ip(f, [sb, LEN], [0.45, 0.9])} corner={drift} ac={1} chef={1} pass={1} />
+          </Shot>
         </AbsoluteFill>
       )}
       <TopFade to={850} />
@@ -76,9 +96,9 @@ export const Q2Friday: React.FC = () => {
   const cam: Cam = { ...ROOM, z: 1.1 + prog(f, 0, Q_LEN.friday) * 0.09 };
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <CamView cam={cam}>
+      <Shot cam={cam}>
         <Dining t={f + 100} full={ip(f, [0, fu - 4, fu + 14], [0.45, 0.5, 1])} manager={prog(f, or - 6, or + 4)} />
-      </CamView>
+      </Shot>
       <TopFade to={880} />
       <Stack top={380}>
         <TypeOn words={[{ w: "Friday", c: C.gold }, "night."]} at={fr} color={C.fa} size={64} />
@@ -98,7 +118,7 @@ export const Q3Load: React.FC = () => {
   const sb = at("load", "sab");
   const ld = at("load", "load");
   const LEN = Q_LEN.load;
-  const cam: Cam = { ...WIDE, z: 0.96 + prog(f, 0, LEN) * 0.05 };
+  const cam: Cam = { ...LOADC, z: 0.9 + prog(f, 0, LEN) * 0.05 };
   const pts = [
     { x: FRYER.x, y: FRYER.y + 14 },
     { x: HOOD.x, y: HOOD.y },
@@ -110,9 +130,9 @@ export const Q3Load: React.FC = () => {
   const pulse = f >= ld ? 1 + 0.5 * Math.sin(Math.min(1, prog(f, ld, ld + 14)) * Math.PI) : 1;
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <CamView cam={cam}>
-        <Kitchen t={f + 300} tickets={7} steam={1} flare={flareAt(f, 6) * 0.5} hot={ip(f, [0, ld, LEN], [0.3, 0.6, 0.9])} corner={0.6} ac={1} chef={1} />
-      </CamView>
+      <Shot cam={cam}>
+        <Kitchen t={f + 300} tickets={7} steam={1} flare={flareAt(f, 6) * 0.5} hot={ip(f, [0, ld, LEN], [0.3, 0.6, 0.9])} corner={0.7} ac={1} chef={1} pass={1} />
+      </Shot>
       <TopFade to={880} />
       {/* everything draws through the same point */}
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -194,18 +214,21 @@ export const Q4Point: React.FC = () => {
   const n3 = at("point", "naSmell");
   const LEN = Q_LEN.point;
   const mv = prog(f, pe, po + 22, E.cam);
-  const cam = lerpCam({ ...WIDE, z: 1.01 }, CORNER, mv);
+  const cam = lerpCam({ ...LOADC, z: 0.95 }, CORNER, mv);
   cam.z += prog(f, po + 22, LEN) * 0.16;
   cam.sx = noise1(f * 0.1, 4) * 1.2;
   const h = toScreen(cam, HOT.x, HOT.y);
   const rp = prog(f, po, po + 10, E.out) * (1 - prog(f, n1 - 8, n1));
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <CamView cam={cam}>
-        <Kitchen t={f + 600} tickets={8} steam={1} flare={flareAt(f, 4) * 0.5} hot={ip(f, [0, hw, LEN], [0.5, 0.75, 1])} corner={0.6 + 0.2 * mv} ac={1} chef={1} />
-      </CamView>
+      <Shot cam={cam}>
+        <Kitchen t={f + 600} pass={1 - mv} tickets={8} steam={1} flare={flareAt(f, 4) * 0.5} hot={ip(f, [0, hw, LEN], [0.5, 0.75, 1])} corner={0.6 + 0.2 * mv} ac={1} chef={1} />
+      </Shot>
       <TopFade to={880} />
-      <Reticle x={h.x - 100} y={h.y - 130} w={200} h={250} p={rp} color={C.gold} len={30} thick={3} />
+      <Reticle x={h.x - 110} y={h.y - 190} w={220} h={290} p={rp} color={C.gold} len={30} thick={3} />
+      <Tag x={h.x - 330} y={h.y - 150} p={prog(f, hw - 4, hw + 6, E.out) * (1 - prog(f, n1 - 8, n1))}>
+        Overloaded socket
+      </Tag>
       <Stack top={380}>
         <TypeOn words={["Peeche", "ek"]} at={pe} out={hw - 6} color={C.fa} />
         <Display words={[{ w: "ELECTRICAL", c: C.gold }, "POINT…"]} at={po - 10} out={hw - 6} />
@@ -232,7 +255,7 @@ export const Q5Who: React.FC = () => {
   const LEN = Q_LEN.who;
   const shot = f < ch - 2 ? 0 : f < ma - 2 ? 1 : f < cu - 2 ? 2 : 3;
   const corner: Cam = { ...CORNER, z: 2.16 + prog(f, 0, ch) * 0.1 };
-  const chefCam: Cam = { z: 1.5 + prog(f, ch, ma) * 0.08, cx: 520, cy: 1220, ay: 1300 };
+  const chefCam: Cam = { z: 1.5 + prog(f, ch, ma) * 0.08, cx: 540, cy: 1220, ay: 1300 };
   const mgrCam: Cam = { z: 1.34 + prog(f, ma, cu) * 0.08, cx: MANAGER.x, cy: 1290, ay: 1310 };
   const custCam: Cam = { z: 1.5 + prog(f, cu, LEN) * 0.1, cx: TABLES[0], cy: 1300, ay: 1300 };
   const role = (word: string, rest: string[], a: number, out?: number) => (
@@ -244,24 +267,24 @@ export const Q5Who: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       {shot === 0 && (
-        <CamView cam={corner}>
+        <Shot cam={corner}>
           <Kitchen t={f + 800} tickets={8} steam={1} hot={1} corner={0.8} ac={1} chef={1} />
-        </CamView>
+        </Shot>
       )}
       {shot === 1 && (
-        <CamView cam={chefCam}>
+        <Shot cam={chefCam}>
           <Kitchen t={f + 900} tickets={8} steam={1} flare={0.5 + 0.4 * Math.sin((f - ch) * 0.3)} chef={1} ac={1} />
-        </CamView>
+        </Shot>
       )}
       {shot === 2 && (
-        <CamView cam={mgrCam}>
+        <Shot cam={mgrCam}>
           <Dining t={f + 400} full={1} manager={1} />
-        </CamView>
+        </Shot>
       )}
       {shot === 3 && (
-        <CamView cam={custCam}>
+        <Shot cam={custCam}>
           <Dining t={f + 700} full={1} manager={0} />
-        </CamView>
+        </Shot>
       )}
       <TopFade to={880} />
       <Stack top={380}>
@@ -285,10 +308,14 @@ export const Q6Night: React.FC = () => {
   const ko = at("night", "koi");
   const LEN = Q_LEN.night;
   const off = prog(f, ra - 4, ra + 12, E.inOut);
-  const cam = lerpCam({ ...WIDE, z: 0.98 }, { z: 1.4, cx: 880, cy: 1170, ay: 1250 }, prog(f, bd - 6, LEN + 10, E.cam));
+  const cam = lerpCam({ ...WIDE, z: 0.92 }, SPARKC, prog(f, bd - 8, bd + 22, E.cam));
+  cam.z += prog(f, bd + 22, LEN) * 0.08;
+  // the overloaded multi-plug arcs; the sparks land on the paper goods beside it
+  const sp = prog(f, ko - 30, ko - 27) * (1 - prog(f, LEN - 10, LEN));
+  const h = toScreen(cam, HOT.x, HOT.y);
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <CamView cam={cam}>
+      <Shot cam={cam}>
         <Kitchen
           t={f + 1300}
           lights={1 - 0.68 * off}
@@ -299,13 +326,18 @@ export const Q6Night: React.FC = () => {
           tickets={7 * (1 - off)}
           chef={1 - prog(f, ra - 4, ra + 4)}
           hot={1}
-          flame={ip(f, [ko - 22, LEN], [0, 0.5], E.inOut)}
-          smoke={ip(f, [bd, LEN], [0, 0.5])}
-          corner={0.4 + 0.5 * off}
+          spark={sp}
+          spread={0}
+          flame={ip(f, [ko - 20, LEN], [0, 0.42], E.inOut)}
+          smoke={ip(f, [ko - 16, LEN], [0, 0.4])}
+          corner={0.4 + 0.6 * off}
           ac={1 - 0.6 * off}
         />
-      </CamView>
+      </Shot>
       <TopFade to={880} />
+      <Tag x={h.x - 60} y={h.y + 110} p={prog(f, ko - 26, ko - 18, E.out)}>
+        Spark
+      </Tag>
       <Stack top={380}>
         <Display words={[{ w: "RAAT", c: C.gold }, "KO,"]} at={ra - 3} out={ko - 8} />
         <TypeOn words={["band", "hone", "ke", "baad?"]} at={bd} out={ko - 8} perLetter={0.8} color={C.fa} />
@@ -327,17 +359,18 @@ export const Q7Gap: React.FC = () => {
   const ya = at("gap", "ya");
   const sy = at("gap", "system");
   const LEN = Q_LEN.gap;
-  // up to the ceiling: the unit is there, already watching
-  const UP: Cam = { z: 1.5, cx: UNIT.x - 20, cy: 1050, ay: 1190 };
-  let cam = lerpCam({ z: 1.4, cx: 880, cy: 1170, ay: 1250 }, { z: 1.9, cx: FIRE.x - 60, cy: FIRE.y - 20, ay: 1270 }, prog(f, 0, vi + 20, E.cam));
+  // the fire moves along the paper goods; then up to the ceiling: the unit is there, already watching
+  const UP: Cam = { z: 1.5, cx: UNIT.x - 30, cy: 1040, ay: 1190 };
+  const sprd = prog(f, 2, ya - 6, E.inOut);
+  let cam = lerpCam({ ...SPARKC, z: 1.58 }, { z: 1.8, cx: FIRE.x + 10, cy: FIRE.y + 20, ay: 1290 }, sprd);
   cam = lerpCam(cam, UP, prog(f, ya - 6, ya + 12, E.cam));
   cam.sx = noise1(f * 0.15, 4) * 1.2;
   const unit = prog(f, ya - 2, ya + 8, E.out);
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <CamView cam={cam}>
-        <Kitchen t={f + 1600} lights={0.32} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={ip(f, [0, ya, LEN], [0.5, 0.75, 0.85])} smoke={ip(f, [0, LEN], [0.5, 0.7])} corner={0.9} ac={0.4} protector={unit} awake={1} sense={prog(f, sy, sy + 10)} />
-      </CamView>
+      <Shot cam={cam}>
+        <Kitchen t={f + 1600} lights={0.32} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} spread={sprd} flame={ip(f, [0, ya, LEN], [0.42, 0.8, 0.88])} smoke={ip(f, [0, LEN], [0.4, 0.7])} corner={0.95} ac={0.4} protector={unit} awake={1} sense={prog(f, sy, sy + 10)} />
+      </Shot>
       <TopFade to={880} />
       <Stack top={380}>
         <Display words={["YAHIN", { w: "GAP", c: C.gold }, "HAI."]} at={yh} out={vi - 5} />
@@ -424,7 +457,7 @@ export const Q9System: React.FC = () => {
   const flame = ip(f, [0, wt + 8, LEN + 10], [0.7, 0.8, 0.15], E.inOut);
   const sense = ip(f, [0, 6, wt - 6, wt + 2], [0.6, 1, 1, 0]);
   const mist = prog(f, wt, wt + 14, E.out);
-  const h = toScreen(cam, FIRE.x, FIRE.y - 34);
+  const h = toScreen(cam, FIRE.x, FIRE.y - 40);
   const rp = prog(f, ga, ga + 8, E.out) * (1 - prog(f, pn - 6, pn));
   const flash = f >= ph ? Math.max(0, 1 - (f - ph) / 8) : 0;
   const card = prog(f, ph + 2, ph + 12, E.out) * (1 - prog(f, pn - 6, pn - 1));
@@ -435,9 +468,9 @@ export const Q9System: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <AbsoluteFill style={{ filter: back > 0 ? `blur(${back * 9}px)` : undefined, opacity: 1 - back * 0.45 }}>
-        <CamView cam={cam}>
-          <Kitchen t={f + 2100} lights={0.34} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1 - prog(f, wt + 6, LEN + 10) * 0.6} flame={flame} smoke={0.6} protector={1} sense={sense} alarm={f >= wt ? 1 : 0} mist={mist} corner={1} ac={0.4} />
-        </CamView>
+        <Shot cam={cam}>
+          <Kitchen t={f + 2100} lights={0.34} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} spread={1} flame={flame} smoke={0.6} protector={1} sense={sense} alarm={f >= wt ? 1 : 0} mist={mist} corner={1} ac={0.4} />
+        </Shot>
         {flash > 0 && <AbsoluteFill style={{ background: `rgba(255,255,255,${flash * 0.5})` }} />}
       </AbsoluteFill>
       <TopFade to={880} />
@@ -446,8 +479,8 @@ export const Q9System: React.FC = () => {
       {card > 0 && (
         <div style={{ position: "absolute", left: 540 - 260, top: 950, width: 520, height: 470, background: "#F4F2EC", borderRadius: 10, padding: 20, boxSizing: "border-box", boxShadow: "0 30px 80px rgba(0,0,0,0.75)", opacity: card, rotate: `${-4 + (1 - card) * 8}deg`, scale: `${0.86 + 0.14 * card}`, translate: `0 ${(1 - card) * 50}px` }}>
           <div style={{ position: "relative", width: 480, height: 360, overflow: "hidden", background: "#000" }}>
-            <CamView cam={{ z: 0.9, cx: 930, cy: 1160, ax: 240, ay: 190 }}>
-              <Kitchen t={tStill} lights={0.6} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={0.7} smoke={0.5} protector={0} corner={1} ac={0.4} />
+            <CamView cam={{ z: 0.9, cx: 1000, cy: 1150, ax: 240, ay: 200 }}>
+              <Kitchen t={tStill} lights={0.6} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={0.7} smoke={0.5} protector={0} corner={1} ac={0.4} spread={1} />
             </CamView>
             <div style={{ position: "absolute", left: 14, bottom: 10, fontFamily: FONT.sans, fontWeight: 600, fontSize: 20, color: "#FFB33A", letterSpacing: "0.04em" }}>02:10:36</div>
           </div>
@@ -489,12 +522,12 @@ export const Q10Both: React.FC = () => {
   const wn = at("both", "waitNahi");
   const LEN = Q_LEN.both;
   const off = prog(f, em - 5, em + 9, E.inOut);
-  const cam: Cam = { z: 0.98 + prog(f, 0, LEN) * 0.06, cx: 640, cy: 1190, ay: 1236 };
+  const cam: Cam = { z: 0.9 + prog(f, 0, LEN) * 0.05, cx: 700, cy: 1190, ay: 1236 };
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <CamView cam={cam}>
-        <Kitchen t={f + 2600} lights={1 - 0.66 * off} gas={1 - off} fryer={1 - off} tandoor={1 - 0.75 * off} steam={0.9 * (1 - off)} tickets={7 * (1 - off)} flare={flareAt(f, bu + 2) * 0.7 * (1 - off)} chef={1 - prog(f, em - 5, em + 2)} protector={1} sense={0.9} corner={0.5 + 0.3 * off} ac={1 - 0.6 * off} />
-      </CamView>
+      <Shot cam={cam}>
+        <Kitchen t={f + 2600} lights={1 - 0.66 * off} gas={1 - off} fryer={1 - off} tandoor={1 - 0.75 * off} steam={0.9 * (1 - off)} tickets={7 * (1 - off)} flare={flareAt(f, bu + 2) * 0.7 * (1 - off)} chef={1 - prog(f, em - 5, em + 2)} pass={1 - off} protector={1} sense={0.9} corner={0.5 + 0.3 * off} ac={1 - 0.6 * off} />
+      </Shot>
       <TopFade to={880} />
       <Stack top={380}>
         <Display words={["BUSY", "DINNER"]} at={bu - 2} out={em - 5} />
@@ -523,9 +556,9 @@ export const Q11NextDay: React.FC = () => {
   const cam: Cam = { ...STREET, z: 1.06 + prog(f, 0, LEN) * 0.08 };
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <CamView cam={cam}>
+      <Shot cam={cam}>
         <Front t={f} open={0} />
-      </CamView>
+      </Shot>
       <TopFade to={850} />
       <Stack top={380}>
         <TypeOn words={["Ek", "fire", "next", "day", "ka", "service"]} at={ef} perLetter={0.7} color={C.fa} />
