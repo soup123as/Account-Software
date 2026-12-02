@@ -1,7 +1,8 @@
 /**
  * "Restaurant owners 2" reel (the electrical point behind the kitchen; the Protector) - cue sheet in SECONDS
  * for the 40-SECOND cut. The client asked for 40 s with every beat of the script kept: the full script is
- * 191 words (about 70 s spoken), so each line is tightened here (118 words; see VO_SCRIPT_40s.md) and
+ * 191 words (about 70 s spoken), so each line is tightened here (see VO_SCRIPT_40s.md; three phrases were later matched to the
+ * on-screen captions, +3 words, without re-estimating the numbers) and
  * the read is brisk (0.281 s a word, 0.17 s between phrases - ElevenLabs at about 1.1x speed).
  * No voiceover exists yet: these are ESTIMATES. When the client's VO arrives, replace the numbers with
  * its phrase timecodes; scenes read their beats with at(scene, cue) and scripts/sound_resto2.py parses
@@ -20,19 +21,19 @@
  *  Na smoke.
  *  Na smell.
  *  Notice kaun karega?
- *  Chef busy.
+ *  Chef busy hai.
  *  Manager floor par.
  *  Customers ko pata nahi.
  *  Aur raat ko, band hone ke baad?
  *  Koi nahi.
  *  Yahin gap hai.
- *  Fire visible hone ka wait...
+ *  Fire visible hone ka wait karoge...
  *  ya system ko dekhne doge?
  *  The Protector.
  *  Ceiling-mounted.
  *  24/7 flame, heat, gas monitor.
  *  Photo capture.
- *  Phone par alert.
+ *  Alert seedha phone par.
  *  Water-based suppression, automatically.
  *  Busy dinner ho ya empty restaurant
  *  insaan ka wait nahi.
