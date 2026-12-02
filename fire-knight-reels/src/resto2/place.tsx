@@ -1,5 +1,6 @@
 import React from "react";
 import { REAL, noise1, rand } from "../fk/theme";
+import { Guest, Manager } from "../resto/people";
 
 /**
  * The restaurant from the street at night. `open` 1 = Friday service: warm windows, guests and pendant
@@ -252,43 +253,6 @@ export const Front: React.FC<{ t: number; open?: number }> = ({ t, open = 1 }) =
 
 /* ------------------------------------------------------------------ */
 
-const SKIN = ["#b98562", "#a8744f", "#c99a76", "#8f6244"];
-const HAIR = ["#1f1611", "#2a1c12", "#15100c", "#3a2a1c"];
-
-/** A guest seated at a table, side view, no facial features. `dir` 1 faces right. */
-const Guest: React.FC<{ x: number; floor: number; dir: number; k: number; t: number; shirt: string; long?: boolean }> = ({ x, floor, dir, k, t, shirt, long }) => {
-  const seat = floor - 100;
-  const lean = Math.sin(t * 0.05 + k * 1.7) * 2.4;
-  const eat = Math.max(0, Math.sin(t * 0.09 + k * 2.3));
-  const skin = SKIN[k % 4];
-  const hair = HAIR[(k * 3) % 4];
-  const hx = x + dir * (10 + lean);
-  const hy = seat - 150;
-  return (
-    <g>
-      {/* chair */}
-      <rect x={x - dir * 34 - 5} y={seat - 110} width={10} height={210} rx={4} fill="#3a2a1e" />
-      <rect x={x - 30} y={seat} width={62} height={10} rx={4} fill="#4a3626" />
-      <rect x={x + dir * 26 - 4} y={seat + 8} width={8} height={92} fill="#3a2a1e" />
-      {/* legs */}
-      <rect x={Math.min(x, x + dir * 62) - 4} y={seat - 20} width={70} height={26} rx={12} fill="#22262e" />
-      <rect x={x + dir * 62 - 13} y={seat - 6} width={26} height={100} rx={10} fill="#22262e" />
-      <rect x={x + dir * 62 - (dir > 0 ? 12 : 24)} y={floor - 12} width={36} height={12} rx={5} fill="#0f1012" />
-      {/* torso */}
-      <path d={`M${x - 30} ${seat} Q ${x - 34 + dir * lean} ${seat - 118} ${x + dir * (4 + lean)} ${seat - 122} Q ${x + 36 + dir * lean} ${seat - 118} ${x + 30} ${seat} Z`} fill={shirt} />
-      <path d={`M${x - 30} ${seat} Q ${x - 34 + dir * lean} ${seat - 118} ${x + dir * (4 + lean)} ${seat - 122} Q ${x + 36 + dir * lean} ${seat - 118} ${x + 30} ${seat} Z`} fill="url(#dnCloth)" />
-      {/* arm to the table */}
-      <path d={`M${x + dir * (8 + lean)} ${seat - 98} Q ${x + dir * 22} ${seat - 52} ${x + dir * 66} ${seat - 62 - eat * 26}`} stroke={shirt} strokeWidth={21} fill="none" strokeLinecap="round" />
-      <circle cx={x + dir * 68} cy={seat - 63 - eat * 26} r={10} fill={skin} />
-      {/* neck, head, hair */}
-      <rect x={hx - 9} y={hy + 18} width={18} height={22} fill={skin} />
-      <ellipse cx={hx} cy={hy} rx={21} ry={25} fill={skin} />
-      <path d={`M${hx - 22} ${hy + 2} Q ${hx - 24} ${hy - 28} ${hx + dir * 2} ${hy - 27} Q ${hx + dir * 22} ${hy - 26} ${hx + dir * 20} ${hy - 10} Q ${hx} ${hy - 16} ${hx - dir * 8} ${hy + 6} Q ${hx - dir * 12} ${hy + 20} ${hx - dir * 20} ${hy + 14} Z`} fill={hair} />
-      {long && <path d={`M${hx - dir * 6} ${hy - 20} Q ${hx - dir * 30} ${hy} ${hx - dir * 24} ${hy + 46} Q ${hx - dir * 8} ${hy + 40} ${hx - dir * 10} ${hy + 4} Z`} fill={hair} />}
-    </g>
-  );
-};
-
 /** A two-top: table, plates, glasses, a candle. */
 const Table: React.FC<{ x: number; floor: number; t: number; k: number }> = ({ x, floor, t, k }) => {
   const top = floor - 165;
@@ -306,38 +270,6 @@ const Table: React.FC<{ x: number; floor: number; t: number; k: number }> = ({ x
       ))}
       <path d={`M${x - 8} ${top} v-26 h8 v26 M${x + 2} ${top} v-22 h7 v22`} fill="#cfe6ff" opacity={0.45} />
       <rect x={x - 3} y={top - 44} width={5} height={14} rx={2} fill="#ffe2b0" opacity={0.75 + 0.25 * Math.sin(t * 0.4 + k)} />
-    </g>
-  );
-};
-
-/** The manager on the floor: standing, back to us, waistcoat, a tablet in hand. */
-const Manager: React.FC<{ x: number; floor: number; t: number }> = ({ x, floor, t }) => {
-  const sway = Math.sin(t * 0.045) * 2;
-  const head = floor - 386;
-  return (
-    <g transform={`translate(${sway} 0)`}>
-      <ellipse cx={x} cy={floor + 4} rx={70} ry={9} fill="#000" opacity={0.5} />
-      <rect x={x - 34} y={floor - 200} width={30} height={196} rx={9} fill="#16181c" />
-      <rect x={x + 4} y={floor - 200} width={30} height={196} rx={9} fill="#16181c" />
-      <rect x={x - 40} y={floor - 12} width={38} height={12} rx={5} fill="#0a0a0b" />
-      <rect x={x + 2} y={floor - 12} width={38} height={12} rx={5} fill="#0a0a0b" />
-      {/* shirt sleeves, waistcoat */}
-      <path d={`M${x - 58} ${floor - 318} Q ${x - 84} ${floor - 262} ${x - 62} ${floor - 214}`} stroke="#eef0f2" strokeWidth={26} fill="none" strokeLinecap="round" />
-      <path d={`M${x + 58} ${floor - 318} Q ${x + 92} ${floor - 276} ${x + 70} ${floor - 236}`} stroke="#eef0f2" strokeWidth={26} fill="none" strokeLinecap="round" />
-      <path d={`M${x - 62} ${floor - 326} Q ${x - 62} ${floor - 348} ${x - 30} ${floor - 350} H${x + 30} Q ${x + 62} ${floor - 348} ${x + 62} ${floor - 326} L${x + 48} ${floor - 190} H${x - 48} Z`} fill="#22262e" />
-      <path d={`M${x} ${floor - 346} V${floor - 192}`} stroke="#3a3f48" strokeWidth={2} />
-      <path d={`M${x - 46} ${floor - 232} H${x + 46}`} stroke="#3a3f48" strokeWidth={3} />
-      {/* the tablet */}
-      <g transform={`rotate(-14 ${x + 84} ${floor - 232})`}>
-        <rect x={x + 62} y={floor - 262} width={46} height={62} rx={6} fill="#0c0d0f" stroke="#8d939c" strokeWidth={1.4} />
-        <rect x={x + 66} y={floor - 258} width={38} height={54} rx={4} fill="#bcd6ff" opacity={0.85} />
-      </g>
-      <circle cx={x + 72} cy={floor - 232} r={10} fill={SKIN[0]} />
-      {/* neck, head from behind */}
-      <rect x={x - 12} y={head + 54} width={24} height={26} fill={SKIN[0]} />
-      <ellipse cx={x} cy={head + 30} rx={27} ry={32} fill={SKIN[0]} />
-      <path d={`M${x - 27} ${head + 34} Q ${x - 29} ${head - 2} ${x} ${head - 4} Q ${x + 29} ${head - 2} ${x + 27} ${head + 34} Q ${x + 24} ${head + 52} ${x} ${head + 56} Q ${x - 24} ${head + 52} ${x - 27} ${head + 34} Z`} fill="#15100c" />
-      <rect x={x - 22} y={head + 66} width={44} height={12} rx={4} fill="#eef0f2" />
     </g>
   );
 };
@@ -437,10 +369,10 @@ export const Dining: React.FC<{ t: number; full?: number; manager?: number }> = 
         {[150, 540, 930].map((x, i) => (
           <g key={x} transform={`translate(${x} ${BF}) scale(0.72) translate(${-x} ${-BF})`}>
             <g opacity={seated(i * 2)}>
-              <Guest x={x - 108} floor={BF} dir={1} k={i * 2 + 4} t={t} shirt={shirts[(i * 2 + 4) % 10]} long={i === 1} />
+              <Guest x={x - 108} floor={BF} dir={1} k={i * 2 + 4} t={t} shirt={shirts[(i * 2 + 4) % 10]} fem={i === 1} />
             </g>
             <g opacity={seated(i * 2 + 1)}>
-              <Guest x={x + 108} floor={BF} dir={-1} k={i * 2 + 5} t={t} shirt={shirts[(i * 2 + 5) % 10]} long={i === 0} />
+              <Guest x={x + 108} floor={BF} dir={-1} k={i * 2 + 5} t={t} shirt={shirts[(i * 2 + 5) % 10]} fem={i === 0} />
             </g>
             <Table x={x} floor={BF} t={t} k={i + 3} />
           </g>
@@ -473,17 +405,17 @@ export const Dining: React.FC<{ t: number; full?: number; manager?: number }> = 
         <g key={x}>
           <ellipse cx={x} cy={FL + 6} rx={230} ry={16} fill="#000" opacity={0.45} />
           <g opacity={seated(6 + i * 2)}>
-            <Guest x={x - 118} floor={FL} dir={1} k={i * 2} t={t} shirt={shirts[i * 2]} long={i === 1} />
+            <Guest x={x - 118} floor={FL} dir={1} k={i * 2} t={t} shirt={shirts[i * 2]} fem={i === 1} />
           </g>
           <g opacity={seated(7 + i * 2)}>
-            <Guest x={x + 118} floor={FL} dir={-1} k={i * 2 + 1} t={t} shirt={shirts[i * 2 + 1]} long={i === 0} />
+            <Guest x={x + 118} floor={FL} dir={-1} k={i * 2 + 1} t={t} shirt={shirts[i * 2 + 1]} fem={i === 0} />
           </g>
           <Table x={x} floor={FL} t={t} k={i} />
         </g>
       ))}
       {manager > 0 && (
         <g opacity={manager}>
-          <Manager x={MANAGER.x} floor={MANAGER.floor} t={t} />
+          <Manager x={MANAGER.x} floor={MANAGER.floor} dir={-1} t={t} />
         </g>
       )}
       {/* a table edge in the foreground, out of focus */}

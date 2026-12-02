@@ -2,6 +2,7 @@ import React from "react";
 import { C, REAL, noise1, rand } from "../fk/theme";
 import { Flame, Mist, Smoke } from "../shop/fx";
 import { ProtectorUnit } from "../shop/Interior";
+import { Chef } from "./people";
 
 /**
  * An Indian restaurant kitchen during service, seen square-on (about 2.6 px = 1 cm).
@@ -12,7 +13,7 @@ import { ProtectorUnit } from "../shop/Interior";
  * RIGHT: a prep counter over an under-counter fridge with a microwave, a shelf of steel dabbas, then
  * the back corner nobody looks at: a chrome dry-storage rack of paper goods (cartons, napkin packs,
  * takeaway boxes, cup sleeves) and, on the wall beyond it, an overloaded switchboard (`HOT`).
- * THE CAUSE IS SHOWN, NOT ASSUMED: the multi-plug overheats (`hot`), arcs (`spark`), the sparks land on
+ * THE CAUSE IS SHOWN, NOT ASSUMED: the multi-plug overheats (`hot`), then (`ignite`) melts, smokes and shows a small flame; the cloth beside it carries the fire to
  * the paper goods at the rack's near end (`FIRE0`) and the fire travels along the top shelf (`spread`)
  * to the far end (`FIRE`). The Protector sits on the ceiling over that far end, and its mist lands on
  * the rack only: about 40 cm of bare wall separates it from the switchboard, and no appliance is
@@ -36,7 +37,7 @@ export const RAIL = { x0: 256, x1: 600, y: 1040 };
 export const HOT = { x: 1216, y: 1252 };
 /** The dry-storage rack between the prep counter and the switchboard. */
 export const RACK = { x0: 914, x1: 1106, top: 1104 };
-/** Where the sparks land (the rack's end nearest the switchboard) and where the fire has travelled to
+/** Where the rack first catches (its end nearest the switchboard) and where the fire has travelled to
  *  by the time the unit acts (the far end, under the unit). `spread` 0..1 moves the flame between them. */
 export const FIRE0 = { x: 1082, y: 1128 };
 export const FIRE = { x: 986, y: 1122 };
@@ -71,11 +72,12 @@ export type KitchenProps = {
   corner?: number;
   /** the split AC on the wall: 0 hidden, 1 running */
   ac?: number;
-  /** a chef working the range (back view, no face): 0 none, 1 there */
+  /** a chef working the range, in profile: 0 none, 1 there */
   chef?: number;
-  /** the switchboard arcing: 0..1 (sparks fly to the rack) */
-  spark?: number;
-  /** how far the fire has travelled along the rack: 0 = where the sparks landed, 1 = under the unit */
+  /** how the fire starts, 0..1: the overloaded plug melts and smokes, a small flame shows at the
+   *  socket, the kitchen cloth hanging beside it catches and carries the fire up to the rack */
+  ignite?: number;
+  /** how far the fire has travelled along the rack: 0 = where it first caught, 1 = under the unit */
   spread?: number;
   /** the pass in the foreground: plates waiting under the heat lamps (0..1) */
   pass?: number;
@@ -91,43 +93,6 @@ const Burner: React.FC<{ x: number; on: number; t: number; k: number }> = ({ x, 
     out.push(<path key={`c${i}`} d={`M${px - 2} 1290 Q ${px} ${1290 - h * 0.7} ${px + 2} 1290 Z`} fill="#d8f0ff" opacity={0.9} />);
   }
   return <g>{out}</g>;
-};
-
-/** A chef at the range seen from behind (about 172 cm): toque, white jacket, apron ties, one arm on the kadhai. */
-const Chef: React.FC<{ t: number; o: number }> = ({ t, o }) => {
-  const cx = 584;
-  const bob = Math.sin(t * 0.32) * 2.2;
-  const toss = Math.sin(t * 0.32) * 5;
-  const SKIN = "#b98562";
-  return (
-    <g opacity={o} transform={`translate(0 ${bob})`}>
-      <ellipse cx={cx} cy={1546} rx={100} ry={12} fill="#000" opacity={0.45} />
-      {/* legs, shoes */}
-      <rect x={cx - 40} y={1340} width={34} height={196} rx={8} fill="#1b1d21" />
-      <rect x={cx + 6} y={1340} width={34} height={196} rx={8} fill="#1b1d21" />
-      <rect x={cx - 46} y={1528} width={42} height={14} rx={6} fill="#0c0d0f" />
-      <rect x={cx + 4} y={1528} width={42} height={14} rx={6} fill="#0c0d0f" />
-      {/* the arm on the kadhai handle */}
-      <path d={`M${cx - 62} 1178 Q ${cx - 104} 1226 ${cx - 70} ${1262 + toss}`} stroke="#e9ebee" strokeWidth={34} fill="none" strokeLinecap="round" />
-      <circle cx={cx - 62} cy={1264 + toss} r={13} fill={SKIN} />
-      {/* jacket */}
-      <path d={`M${cx - 76} 1178 Q ${cx - 78} 1146 ${cx - 40} 1142 H${cx + 40} Q ${cx + 78} 1146 ${cx + 76} 1178 L${cx + 60} 1352 H${cx - 60} Z`} fill="#e2e5e9" />
-      <path d={`M${cx - 76} 1178 Q ${cx - 78} 1146 ${cx - 40} 1142 H${cx + 40} Q ${cx + 78} 1146 ${cx + 76} 1178 L${cx + 60} 1352 H${cx - 60} Z`} fill="url(#kcChefSh)" />
-      <path d={`M${cx} 1150 V1348`} stroke="#c9ccd1" strokeWidth={1.6} opacity={0.7} />
-      {/* apron ties */}
-      <path d={`M${cx - 64} 1296 H${cx + 64}`} stroke="#c9ccd1" strokeWidth={5} />
-      <path d={`M${cx} 1296 q-18 10 -22 30 M${cx} 1296 q16 12 18 34 M${cx - 4} 1296 q-14 -12 -26 -4 q10 10 26 4 M${cx + 4} 1296 q14 -12 26 -4 q-10 10 -26 4`} stroke="#d6d9dd" strokeWidth={4} fill="none" strokeLinecap="round" />
-      {/* the other arm, bent at the side */}
-      <path d={`M${cx + 64} 1180 Q ${cx + 98} 1230 ${cx + 76} 1280`} stroke="#e3e5e9" strokeWidth={34} fill="none" strokeLinecap="round" />
-      {/* neck, head (back of it), toque */}
-      <rect x={cx - 15} y={1122} width={30} height={28} fill={SKIN} />
-      <ellipse cx={cx} cy={1098} rx={33} ry={38} fill={SKIN} />
-      <path d={`M${cx - 33} 1100 Q ${cx - 34} 1066 ${cx} 1064 Q ${cx + 34} 1066 ${cx + 33} 1100 Q ${cx + 30} 1124 ${cx} 1128 Q ${cx - 30} 1124 ${cx - 33} 1100 Z`} fill="#1f1611" />
-      <rect x={cx - 36} y={1052} width={72} height={24} rx={4} fill="#f4f5f7" />
-      <path d={`M${cx - 38} 1056 Q ${cx - 58} 1012 ${cx - 26} 996 Q ${cx - 14} 972 ${cx + 6} 986 Q ${cx + 34} 974 ${cx + 40} 1004 Q ${cx + 56} 1026 ${cx + 38} 1056 Z`} fill="#f4f5f7" />
-      <path d={`M${cx - 16} 1054 q-4 -30 4 -52 M${cx + 12} 1054 q6 -28 -2 -54`} stroke="#c9ccd1" strokeWidth={2} fill="none" />
-    </g>
-  );
 };
 
 export const Kitchen: React.FC<KitchenProps> = ({
@@ -153,7 +118,7 @@ export const Kitchen: React.FC<KitchenProps> = ({
   corner = 0,
   ac = 0,
   chef = 0,
-  spark = 0,
+  ignite = 0,
   spread = 1,
   pass = 0,
 }) => {
@@ -163,7 +128,14 @@ export const Kitchen: React.FC<KitchenProps> = ({
   const fh = flame * (52 + 12 * noise1(t * 0.3, 2));
   const fx = FIRE0.x + (FIRE.x - FIRE0.x) * spread;
   const fy = FIRE0.y + (FIRE.y - FIRE0.y) * spread;
-  const arc = spark * (0.55 + 0.45 * Math.abs(Math.sin(t * 2.3)) * (Math.sin(t * 0.9) > -0.4 ? 1 : 0.2));
+  const ig = Math.max(0, Math.min(1, ignite));
+  const seg = (a: number, b: number) => Math.max(0, Math.min(1, (ig - a) / (b - a)));
+  const melt = seg(0, 0.3); // plastic sags and chars
+  const wisp = seg(0.05, 0.3) * (1 - seg(0.85, 1)); // first smoke
+  const sock = seg(0.28, 0.5) * (1 - seg(0.75, 1) * 0.8); // the flame at the socket, burning itself out
+  const cloth = seg(0.42, 0.85); // the cloth catching, bottom to top
+  // one or two short flickers inside the socket just before the flame: the fault itself
+  const flick = ig > 0.22 && ig < 0.34 ? (Math.sin(t * 3.1) > 0.2 ? 1 : 0.15) : 0;
   const tg = tandoor * (0.85 + 0.15 * noise1(t * 0.2, 3));
   // the pan: on the burner, or lifted across to the counter
   const px = PAN.x + aside * 128;
@@ -541,7 +513,7 @@ export const Kitchen: React.FC<KitchenProps> = ({
           <rect x={RACK.x0} y={y} width={RACK.x1 - RACK.x0} height={1.4} fill="#ffffff" opacity={0.8} />
         </g>
       ))}
-      {/* burnt: the top shelf chars from where the sparks landed to where the fire is now */}
+      {/* burnt: the top shelf chars from where it first caught to where the fire is now */}
       <rect x={Math.min(fx, FIRE0.x) - 26} y={1108} width={Math.abs(FIRE0.x - fx) + 50} height={62} fill="#120a05" opacity={Math.min(1, flame * 2.2) * 0.62} />
 
       {/* the electrical point: a switchboard on the wall beyond the rack, overloaded */}
@@ -562,8 +534,38 @@ export const Kitchen: React.FC<KitchenProps> = ({
       {[1192, 1211, 1230].map((x) => (
         <rect key={x} x={x} y={1250} width={13} height={22} rx={3} fill="#191b1e" />
       ))}
+      {/* a kitchen cloth on a hook at the end of the rack, beside the board */}
+      <path d={`M${RACK.x1} 1192 h16 q6 0 6 6`} stroke="#aab1b8" strokeWidth={4} fill="none" strokeLinecap="round" />
+      {/* it burns away from the bottom corner up, leaving a charred stub on the hook */}
+      <defs>
+        <clipPath id="kcClothClip">
+          <rect x={1100} y={1190} width={70} height={110 - cloth * 78} />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#kcClothClip)">
+        <path d="M1114 1198 C 1118 1196 1150 1196 1154 1198 L 1158 1288 C 1146 1296 1124 1294 1112 1288 Z" fill="#f1ede3" />
+        {[0, 1, 2, 3].map((i) => (
+          <path key={i} d={`M${1122 + i * 10} 1198 L ${1121 + i * 11} 1292`} stroke="#c9301f" strokeWidth={3} opacity={0.75} />
+        ))}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <path key={i} d={`M1114 ${1212 + i * 18} H1157`} stroke="#c9301f" strokeWidth={3} opacity={0.5} />
+        ))}
+        <path d="M1114 1198 C 1118 1196 1150 1196 1154 1198 L 1158 1288 C 1146 1296 1124 1294 1112 1288 Z" fill="url(#kcGoods)" />
+        {/* the burning edge: a charred band along the bottom of what is left */}
+        {cloth > 0 && <rect x={1100} y={1300 - cloth * 78 - 26} width={70} height={26} fill="#120a05" opacity={0.92} />}
+        {cloth > 0 && cloth < 1 && <rect x={1100} y={1300 - cloth * 78 - 5} width={70} height={5} fill="#FF6A1A" opacity={0.9} />}
+      </g>
       {/* the plastic browning as it overheats */}
       <rect x={1186} y={1244} width={62} height={34} rx={6} fill="#5a3410" opacity={Math.min(1, hot) * 0.55} />
+      {/* melting: the adapter sags, drips and blackens */}
+      {melt > 0 && (
+        <g>
+          <path d={`M1186 1272 Q 1200 ${1280 + melt * 16} 1216 ${1278 + melt * 6} T 1248 1272 V1278 H1186 Z`} fill="#3a2410" opacity={melt} />
+          <path d={`M1204 1278 q3 ${10 + melt * 18} -1 ${14 + melt * 22} q-5 -6 -3 ${-14 - melt * 22} Z`} fill="#2a1a0c" opacity={melt} />
+          <rect x={1186} y={1244} width={62} height={34} rx={6} fill="#0f0905" opacity={melt * 0.55 + seg(0.3, 1) * 0.4} />
+          <rect x={1180} y={1168} width={74} height={126} rx={8} fill="#1a0f08" opacity={seg(0.3, 1) * 0.45} />
+        </g>
+      )}
       <ellipse cx={HOT.x} cy={HOT.y + 8} rx={46} ry={34} fill="#1a0c04" opacity={Math.min(1, hot * 1.1) * 0.35} filter="url(#kcSoftS)" />
       {/* heat shimmer rising off it */}
       {hot > 0.2 &&
@@ -584,7 +586,9 @@ export const Kitchen: React.FC<KitchenProps> = ({
         {gas > 0 && <ellipse cx={(KADHAI.x + PAN.x) / 2} cy={1290} rx={200} ry={70} fill="url(#kcBlue)" opacity={0.6 * gas} />}
         {flare > 0 && <ellipse cx={KADHAI.x} cy={1200} rx={260} ry={220} fill="url(#kcHot)" opacity={flare * 0.8} />}
         {hot > 0 && <ellipse cx={HOT.x} cy={HOT.y + 8} rx={34 + 64 * hot} ry={30 + 56 * hot} fill="url(#kcHot)" opacity={Math.min(1, hot) * 0.7 * (0.82 + 0.18 * noise1(t * 0.4, 7))} />}
-        {arc > 0 && <ellipse cx={HOT.x} cy={HOT.y + 6} rx={150} ry={130} fill="url(#kcArc)" opacity={arc} />}
+        {flick > 0 && <ellipse cx={HOT.x} cy={HOT.y + 8} rx={46} ry={40} fill="url(#kcArc)" opacity={flick * 0.8} />}
+        {sock > 0 && <ellipse cx={HOT.x - 6} cy={HOT.y - 20} rx={60 + 80 * sock} ry={60 + 80 * sock} fill="url(#kcHot)" opacity={sock * 0.8} />}
+        {cloth > 0 && cloth < 1 && <ellipse cx={1140} cy={1250 - cloth * 50} rx={90} ry={90} fill="url(#kcHot)" opacity={0.7 * Math.sin(cloth * Math.PI)} />}
         {flame > 0 && <ellipse cx={fx} cy={fy - 30} rx={90 + 220 * flame} ry={80 + 180 * flame} fill="url(#kcHot)" opacity={Math.min(1, flame * 1.1) * (0.82 + 0.18 * noise1(t * 0.7, 6))} />}
         {st > 0 && <ellipse cx={UNIT.x} cy={CEIL + 60} rx={860} ry={720} fill="url(#kcStrobe)" opacity={0.4 * st} />}
         {flare > 0 && <rect x={400} y={1306} width={250} height={190} fill="url(#kcBounce)" opacity={flare * 0.7} />}
@@ -598,10 +602,12 @@ export const Kitchen: React.FC<KitchenProps> = ({
       <Smoke id="kcSteam" t={t} amount={steam * 0.6} emit={[{ x: KADHAI.x, y: 1250, w: 60 }]} rise={230} size={30} tone="#d5d9de" />
       <Smoke id="kcFry" t={t + 40} amount={fryer * steam * 0.35} emit={[{ x: FRYER.x, y: 1220, w: 110 }]} rise={170} size={26} tone="#d5d9de" />
       <Flame id="kcFlare" x={KADHAI.x} y={1264} h={flare * (96 + 22 * noise1(t * 0.4, 8))} t={t} w={0.42} />
-      {/* the chef at the range: back view, no face (in front of the flare; graded with the room light) */}
+      {/* the chef at the range, in profile (in front of the flare; graded with the room light) */}
       {chef > 0 && (
         <g style={{ filter: `brightness(${0.42 + 0.5 * L})` }}>
-          <Chef t={t} o={chef} />
+          <g opacity={chef}>
+            <Chef x={598} floor={1548} dir={-1} t={t} hand={{ x: 76, y: -284 }} />
+          </g>
         </g>
       )}
       <Smoke id="kcPan" t={t + 90} amount={pan * 0.95} emit={[{ x: px, y: py - 14, w: 50 }]} rise={300} size={34} tone="#6f7175" />
@@ -646,26 +652,10 @@ export const Kitchen: React.FC<KitchenProps> = ({
       <Flame id="kcFlame" x={fx} y={fy + 2} h={fh} t={t} />
       {/* a second, smaller tongue trailing behind the front as it travels */}
       <Flame id="kcFlame2" x={fx + (FIRE0.x - fx) * 0.5 + 14} y={fy + 6} h={fh * 0.5 * Math.min(1, spread * 2) * (1 - Math.max(0, mist))} t={t + 30} />
-      {/* the arc at the multi-plug, and sparks thrown onto the paper goods */}
-      {arc > 0 && (
-        <g>
-          <g transform={`translate(${HOT.x} ${HOT.y + 4}) rotate(${(t * 37) % 360})`} opacity={arc}>
-            <path d="M0 -22 L4 -4 L22 0 L4 4 L0 22 L-4 4 L-22 0 L-4 -4 Z" fill="#ffffff" />
-            <path d="M0 -12 L2 -2 L12 0 L2 2 L0 12 L-2 2 L-12 0 L-2 -2 Z" fill="#bfe0ff" transform="rotate(45)" />
-          </g>
-          {Array.from({ length: 16 }).map((_, i) => {
-            const life = 16 + rand(i * 3.1) * 12;
-            const age = ((t + rand(i * 7.7) * life) % life) / life;
-            const tx = FIRE0.x + (rand(i * 2.3) - 0.5) * 60;
-            const ty = FIRE0.y - 6;
-            const x = HOT.x + (tx - HOT.x) * age;
-            const y = HOT.y + (ty - HOT.y) * age - Math.sin(Math.PI * age) * (50 + rand(i) * 50);
-            const x2 = HOT.x + (tx - HOT.x) * Math.max(0, age - 0.08);
-            const y2 = HOT.y + (ty - HOT.y) * Math.max(0, age - 0.08) - Math.sin(Math.PI * Math.max(0, age - 0.08)) * (50 + rand(i) * 50);
-            return <line key={i} x1={x2} y1={y2} x2={x} y2={y} stroke={i % 3 ? REAL.fireYellow : "#ffffff"} strokeWidth={2.6} strokeLinecap="round" opacity={spark * (1 - age * 0.6)} />;
-          })}
-        </g>
-      )}
+      {/* how it starts: smoke from the melting plug, then a flame at the socket, then the cloth */}
+      <Smoke id="kcWisp" t={t + 20} amount={wisp * 0.7 + sock * 0.4} emit={[{ x: HOT.x, y: HOT.y - 10, w: 30 }]} rise={230} size={20} tone="#8a8a8c" />
+      <Flame id="kcSock" x={HOT.x - 2} y={HOT.y + 6} h={sock * (40 + 8 * noise1(t * 0.4, 12))} t={t + 11} w={0.42} />
+      {cloth > 0 && cloth < 1 && <Flame id="kcCloth" x={1146 - cloth * 20} y={1292 - cloth * 92} h={(34 + 8 * noise1(t * 0.35, 14)) * Math.sin(cloth * Math.PI) ** 0.5} t={t + 23} w={0.5} />}
 
       {/* where a unit would go */}
       {outline > 0 && (

@@ -310,8 +310,8 @@ export const Q6Night: React.FC = () => {
   const off = prog(f, ra - 4, ra + 12, E.inOut);
   const cam = lerpCam({ ...WIDE, z: 0.92 }, SPARKC, prog(f, bd - 8, bd + 22, E.cam));
   cam.z += prog(f, bd + 22, LEN) * 0.08;
-  // the overloaded multi-plug arcs; the sparks land on the paper goods beside it
-  const sp = prog(f, ko - 30, ko - 27) * (1 - prog(f, LEN - 10, LEN));
+  // the overloaded plug melts and smokes, a flame shows at the socket, the cloth beside it catches
+  const ign = prog(f, bd - 2, LEN + 16);
   const h = toScreen(cam, HOT.x, HOT.y);
   return (
     <AbsoluteFill style={{ background: C.black }}>
@@ -326,17 +326,17 @@ export const Q6Night: React.FC = () => {
           tickets={7 * (1 - off)}
           chef={1 - prog(f, ra - 4, ra + 4)}
           hot={1}
-          spark={sp}
+          ignite={ign}
           spread={0}
-          flame={ip(f, [ko - 20, LEN], [0, 0.42], E.inOut)}
-          smoke={ip(f, [ko - 16, LEN], [0, 0.4])}
+          flame={ip(f, [LEN - 14, LEN + 10], [0, 0.4], E.inOut)}
+          smoke={ip(f, [LEN - 20, LEN + 10], [0, 0.35])}
           corner={0.4 + 0.6 * off}
           ac={1 - 0.6 * off}
         />
       </Shot>
       <TopFade to={880} />
-      <Tag x={h.x - 60} y={h.y + 110} p={prog(f, ko - 26, ko - 18, E.out)}>
-        Spark
+      <Tag x={h.x - 96} y={h.y + 120} p={prog(f, bd + 16, bd + 26, E.out) * (1 - prog(f, LEN - 8, LEN))}>
+        Short circuit
       </Tag>
       <Stack top={380}>
         <Display words={[{ w: "RAAT", c: C.gold }, "KO,"]} at={ra - 3} out={ko - 8} />
@@ -361,7 +361,7 @@ export const Q7Gap: React.FC = () => {
   const LEN = Q_LEN.gap;
   // the fire moves along the paper goods; then up to the ceiling: the unit is there, already watching
   const UP: Cam = { z: 1.5, cx: UNIT.x - 30, cy: 1040, ay: 1190 };
-  const sprd = prog(f, 2, ya - 6, E.inOut);
+  const sprd = prog(f, 12, ya - 6, E.inOut);
   let cam = lerpCam({ ...SPARKC, z: 1.58 }, { z: 1.8, cx: FIRE.x + 10, cy: FIRE.y + 20, ay: 1290 }, sprd);
   cam = lerpCam(cam, UP, prog(f, ya - 6, ya + 12, E.cam));
   cam.sx = noise1(f * 0.15, 4) * 1.2;
@@ -369,7 +369,7 @@ export const Q7Gap: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam}>
-        <Kitchen t={f + 1600} lights={0.32} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} spread={sprd} flame={ip(f, [0, ya, LEN], [0.42, 0.8, 0.88])} smoke={ip(f, [0, LEN], [0.4, 0.7])} corner={0.95} ac={0.4} protector={unit} awake={1} sense={prog(f, sy, sy + 10)} />
+        <Kitchen t={f + 1600} lights={0.32} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} ignite={ip(f, [0, 14], [0.86, 1])} spread={sprd} flame={ip(f, [0, 10, ya, LEN], [0.24, 0.42, 0.8, 0.88])} smoke={ip(f, [0, LEN], [0.3, 0.7])} corner={0.95} ac={0.4} protector={unit} awake={1} sense={prog(f, sy, sy + 10)} />
       </Shot>
       <TopFade to={880} />
       <Stack top={380}>
@@ -469,7 +469,7 @@ export const Q9System: React.FC = () => {
     <AbsoluteFill style={{ background: C.black }}>
       <AbsoluteFill style={{ filter: back > 0 ? `blur(${back * 9}px)` : undefined, opacity: 1 - back * 0.45 }}>
         <Shot cam={cam}>
-          <Kitchen t={f + 2100} lights={0.34} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} spread={1} flame={flame} smoke={0.6} protector={1} sense={sense} alarm={f >= wt ? 1 : 0} mist={mist} corner={1} ac={0.4} />
+          <Kitchen t={f + 2100} lights={0.34} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} ignite={1} spread={1} flame={flame} smoke={0.6} protector={1} sense={sense} alarm={f >= wt ? 1 : 0} mist={mist} corner={1} ac={0.4} />
         </Shot>
         {flash > 0 && <AbsoluteFill style={{ background: `rgba(255,255,255,${flash * 0.5})` }} />}
       </AbsoluteFill>
@@ -480,7 +480,7 @@ export const Q9System: React.FC = () => {
         <div style={{ position: "absolute", left: 540 - 260, top: 950, width: 520, height: 470, background: "#F4F2EC", borderRadius: 10, padding: 20, boxSizing: "border-box", boxShadow: "0 30px 80px rgba(0,0,0,0.75)", opacity: card, rotate: `${-4 + (1 - card) * 8}deg`, scale: `${0.86 + 0.14 * card}`, translate: `0 ${(1 - card) * 50}px` }}>
           <div style={{ position: "relative", width: 480, height: 360, overflow: "hidden", background: "#000" }}>
             <CamView cam={{ z: 0.9, cx: 1000, cy: 1150, ax: 240, ay: 200 }}>
-              <Kitchen t={tStill} lights={0.6} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={0.7} smoke={0.5} protector={0} corner={1} ac={0.4} spread={1} />
+              <Kitchen t={tStill} lights={0.6} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={0.7} smoke={0.5} protector={0} corner={1} ac={0.4} spread={1} ignite={1} />
             </CamView>
             <div style={{ position: "absolute", left: 14, bottom: 10, fontFamily: FONT.sans, fontWeight: 600, fontSize: 20, color: "#FFB33A", letterSpacing: "0.04em" }}>02:10:36</div>
           </div>

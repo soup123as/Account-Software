@@ -330,12 +330,11 @@ heart(Q["band"], S("product") - 0.5, 0.64)
 put(crackle(S("product") - Q["koi"] + 0.7, 24), Q["koi"] - 0.7, 0.055)
 put(riser(Q["koi"] - Q["band"] - 0.2), Q["band"] + 0.2, 0.07)
 put(boom(1.6), Q["koi"] - 0.1, 0.52)
-# the arc at the overloaded socket: a mains buzz, a snap, sparks
-zt = t_(0.7)
-zap = np.sign(np.sin(2 * np.pi * 100 * zt)) * (rng.random(len(zt)) > 0.35) * np.exp(-zt * 3.5)
-put(norm(band(zap, 300, 9000)), Q["koi"] - 1.0, 0.2, 0.35)
-put(click(5200, 0.02), Q["koi"] - 1.0, 0.5, 0.35)
-put(crackle(1.0, 70), Q["koi"] - 0.95, 0.12, 0.3)
+# how it starts: the plug sizzling as it melts, a soft catch as the flame appears, the cloth taking
+put(sizzle(1.6), Q["band"], 0.06, 0.35)
+put(click(4200, 0.02), Q["band"] + 0.75, 0.22, 0.35)  # the fault itself: one small snap
+put(whoosh(0.5, 150, 2200, 0.35), Q["band"] + 0.8, 0.2, 0.3)  # the flame catching
+put(crackle(1.4, 44), Q["band"] + 0.85, 0.09, 0.3)
 
 # ---------------- 7 gap ----------------
 put(thud(54, 32, 0.8), Q["yahin"], 0.46)
