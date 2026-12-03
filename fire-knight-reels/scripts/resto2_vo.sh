@@ -8,14 +8,20 @@
 #
 # Every run rewrites src/resto2/timing.ts, so render straight after it. Run it without arguments again
 # before committing: the committed cue sheet is the natural-speed one.
+#
+# MUTE: the recording was made for the Protector. The product is now the Sentinel, so the phrases that
+# name the Protector or its features (20-25 and 29) are silenced and keep their time; the picture carries
+# the Sentinel lines there. When the new take arrives: replace public/audio/vo-resto2.mp3, update PHRASES
+# and WORDS in scripts/vo_resto2_sync.py, and set MUTE to nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+MUTE="20-25,29"
 
 if [ "${1:-}" = "40" ]; then
-  python3 scripts/vo_resto2_sync.py --gscale 0.3 --total 40 --hold 1.8
+  python3 scripts/vo_resto2_sync.py --gscale 0.3 --total 40 --hold 1.8 ${MUTE:+--mute "$MUTE"}
   MIX=public/audio/resto2-mix-vo40.wav
 else
-  python3 scripts/vo_resto2_sync.py --gscale 0.6
+  python3 scripts/vo_resto2_sync.py --gscale 0.6 ${MUTE:+--mute "$MUTE"}
   MIX=public/audio/resto2-mix-vo.wav
 fi
 python3 scripts/sound_resto2.py public/audio/resto2-raw.wav

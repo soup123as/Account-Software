@@ -1,6 +1,6 @@
 """Sync the Restaurant Owners 2 reel to the client's ElevenLabs voiceover.
 
-usage: python3 scripts/vo_resto2_sync.py [--gscale 0.6] [--gmax 9] [--total 0] [--hold 1.9] [--dry]
+usage: python3 scripts/vo_resto2_sync.py [--gscale 0.6] [--gmax 9] [--total 0] [--hold 1.9] [--mute 20-25,29] [--dry]
 
   --gscale every pause between two phrases is shortened to this fraction of its length (1 keeps the
            recording exactly as it is). Scaling, not capping, keeps the reader's own rhythm: the long
@@ -9,6 +9,9 @@ usage: python3 scripts/vo_resto2_sync.py [--gscale 0.6] [--gmax 9] [--total 0] [
            Only silence is shortened: no word is cut and the voice keeps its recorded speed.
   --total  if > 0, also change the tempo (pitch kept) so that the whole reel is exactly this many seconds.
   --hold   how long the logo holds after the last word.
+  --mute   phrase numbers (from 1; ranges allowed) to silence in the voice track while keeping their time,
+           for lines the picture no longer matches. The product changed from the Protector to the Sentinel
+           after this take was recorded, so the product lines are silenced until a new take arrives.
 
 It finds the pauses itself (ffmpeg silencedetect, -38 dB, 0.18 s), so the recording's phrases must be the
 30 listed in PHRASES, in order. The words inside the longer phrases were located by hand from the
@@ -41,6 +44,11 @@ GSCALE = arg("--gscale", 0.6)
 GMAX = arg("--gmax", 9.0)
 TOTAL = arg("--total", 0.0)
 HOLD = arg("--hold", 1.9)
+MUTE = set()
+if "--mute" in sys.argv:
+    for part in sys.argv[sys.argv.index("--mute") + 1].split(","):
+        lo, _, hi = part.partition("-")
+        MUTE.update(range(int(lo), int(hi or lo) + 1))
 LEAD = 0.08  # a breath of silence before the first word
 
 # the recording, phrase by phrase (one per pause), with the scene each one opens
@@ -112,7 +120,7 @@ WORDS = {
     "wait": (19, 30.60),
     "ya": (19, 31.82),
     "system": (19, 31.98),
-    "protector": (20, None),
+    "pname": (20, None),  # the product's name
     "ceiling": (21, None),
     "tw": (22, None),
     "flame": (22, 36.76),
@@ -179,6 +187,8 @@ for i, (a, b) in enumerate(segs):
     f = int(0.012 * sr)
     y[:f] *= np.linspace(0, 1, f)
     y[-f:] *= np.linspace(1, 0, f)
+    if i + 1 in MUTE:
+        y[:] = 0.0  # the line keeps its time, without the voice
     start.append(cur + (a - a2))
     end.append(cur + (a - a2) + (b - a))
     parts.append(y)
@@ -213,23 +223,31 @@ if T != 1.0:
 print("recording %.2f s, %d phrases, %d words  ->  voice %.2f s (%s)  ->  reel %.2f s" % (dur, len(segs), words, vo_end, mode, finish))
 rows = []
 for i, (scene, text) in enumerate(PHRASES):
-    rows.append(" *  %5.2f-%5.2f  %s" % (start[i] / T, end[i] / T, text))
-    print("%-8s %6.2f %6.2f  %s" % (scene or "", start[i] / T, end[i] / T, text))
+    off = "   [silent]" if i + 1 in MUTE else ""
+    rows.append(" *  %5.2f-%5.2f  %s%s" % (start[i] / T, end[i] / T, text, off))
+    print("%-8s %6.2f %6.2f  %s%s" % (scene or "", start[i] / T, end[i] / T, text, off))
+muted = ""
+if MUTE:
+    muted = (
+        " * THE PRODUCT IS NOW THE SENTINEL: the lines marked [silent] below are what this recording says, they\n"
+        " * are silenced in the voice track and keep their time, and the picture shows the Sentinel lines in their\n"
+        " * place (see scenes.tsx). Record a new take from VO_ELEVENLABS_40s.txt, then drop --mute.\n"
+    )
 
 sheet = (
     """/**
- * "Restaurant owners 2" reel (the electrical point behind the kitchen; the Protector) - cue sheet in SECONDS,
+ * "Restaurant owners 2" reel (the electrical point behind the kitchen; the Sentinel) - cue sheet in SECONDS,
  * SYNCED TO THE CLIENT'S ELEVENLABS VOICEOVER (public/audio/vo-resto2.mp3, %.2f s, %d words).
  * Written by scripts/vo_resto2_sync.py: %s. No word is cut.
  * Voice track: public/audio/vo-resto2-sync.wav (%.2f s). Reel = voice + %.1f s logo hold = %.2f s.
  * Phrase starts and ends are measured; the words inside the longer phrases were located by hand from the
  * recording's level. Scenes read their beats with at(scene, cue); scripts/sound_resto2.py parses this file.
- *
+%s *
 %s
  */
 export const CUE = {
 """
-    % (dur, words, mode, vo_end, HOLD, finish, "\n".join(rows))
+    % (dur, words, mode, vo_end, HOLD, finish, muted, "\n".join(rows))
     + "".join("  %s: %s,\n" % (k, v) for k, v in cue.items())
     + """} as const;
 
@@ -279,6 +297,8 @@ if "--dry" not in sys.argv:
     to = (np.arange(len(eo)) + 0.5) * HOP
     worst, weakest = 0.0, 1.0
     for i, (a, b) in enumerate(segs):
+        if i + 1 in MUTE:
+            continue
         es = env(x[int(a * sr) : int(b * sr)], sr)
         ts = (np.arange(len(es)) + 0.5) * HOP / T + start[i] / T
         best, lag = -1.0, 0.0
@@ -287,6 +307,6 @@ if "--dry" not in sys.argv:
             if c > best:
                 best, lag = c, k * HOP
         worst, weakest = max(worst, abs(lag)), min(weakest, best)
-    print("check: all %d phrases found in the written track; largest offset from the sheet %.0f ms, weakest match %.3f; length %.2f s" % (len(segs), worst * 1000, weakest, len(y) / sr2))
+    print("check: all %d spoken phrases found in the written track%s; largest offset from the sheet %.0f ms, weakest match %.3f; length %.2f s" % (len(segs) - len(MUTE), " (%d silenced)" % len(MUTE) if MUTE else "", worst * 1000, weakest, len(y) / sr2))
     assert worst <= 0.03 and weakest > 0.8, "the written track does not match the cue sheet"
 os.remove(tmp)

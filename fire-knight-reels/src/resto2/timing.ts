@@ -1,10 +1,13 @@
 /**
- * "Restaurant owners 2" reel (the electrical point behind the kitchen; the Protector) - cue sheet in SECONDS,
+ * "Restaurant owners 2" reel (the electrical point behind the kitchen; the Sentinel) - cue sheet in SECONDS,
  * SYNCED TO THE CLIENT'S ELEVENLABS VOICEOVER (public/audio/vo-resto2.mp3, 52.48 s, 122 words).
  * Written by scripts/vo_resto2_sync.py: every pause shortened to 60% of its length. No word is cut.
  * Voice track: public/audio/vo-resto2-sync.wav (47.86 s). Reel = voice + 1.9 s logo hold = 49.77 s.
  * Phrase starts and ends are measured; the words inside the longer phrases were located by hand from the
  * recording's level. Scenes read their beats with at(scene, cue); scripts/sound_resto2.py parses this file.
+ * THE PRODUCT IS NOW THE SENTINEL: the lines marked [silent] below are what this recording says, they
+ * are silenced in the voice track and keep their time, and the picture shows the Sentinel lines in their
+ * place (see scenes.tsx). Record a new take from VO_ELEVENLABS_40s.txt, then drop --mute.
  *
  *   0.08- 1.06  Restaurant owner ho?
  *   1.35- 4.00  Sabse dangerous cheez stove nahi ho...
@@ -25,16 +28,16 @@
  *  24.87-25.31  Koi nahi.
  *  25.57-26.38  Yahin gap hai.
  *  26.65-30.03  Fire visible hone ka wait karoge... ya system ko dekhne doge?
- *  30.35-31.08  The Protector.
- *  31.29-32.11  Ceiling-mounted.
- *  32.30-34.98  Twenty-four seven flame, heat, gas monitor.
- *  35.17-35.91  Photo capture.
- *  36.09-37.38  Alert seedha phone par.
- *  37.59-39.43  Water-based suppression, automatically.
+ *  30.35-31.08  The Protector.   [silent]
+ *  31.29-32.11  Ceiling-mounted.   [silent]
+ *  32.30-34.98  Twenty-four seven flame, heat, gas monitor.   [silent]
+ *  35.17-35.91  Photo capture.   [silent]
+ *  36.09-37.38  Alert seedha phone par.   [silent]
+ *  37.59-39.43  Water-based suppression, automatically.   [silent]
  *  39.66-41.51  Busy dinner ho ya empty restaurant...
  *  41.71-42.84  insaan ka wait nahi.
  *  43.08-45.56  Ek fire next day ka service bhi band kar sakti hai.
- *  45.83-46.54  The Protector...
+ *  45.83-46.54  The Protector...   [silent]
  *  46.74-47.86  by The Fire Knight.
  */
 export const CUE = {
@@ -71,7 +74,7 @@ export const CUE = {
   wait: 27.61,
   ya: 28.83,
   system: 28.99,
-  protector: 30.35,
+  pname: 30.35,
   ceiling: 31.29,
   tw: 32.3,
   flame: 33.29,

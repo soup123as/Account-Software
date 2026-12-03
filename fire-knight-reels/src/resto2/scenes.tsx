@@ -360,7 +360,7 @@ export const Q7Gap: React.FC = () => {
   const ya = at("gap", "ya");
   const sy = at("gap", "system");
   const LEN = Q_LEN.gap;
-  // the fire moves along the paper goods; then up to the ceiling: the unit is there, already watching
+  // the fire moves along the paper goods; then up to the ceiling: the Sentinel is there, already watching
   const UP: Cam = { z: 1.5, cx: UNIT.x - 30, cy: 1040, ay: 1190 };
   const sprd = prog(f, 12, ya - 6, E.inOut);
   let cam = lerpCam({ ...SPARKC, z: 1.58 }, { z: 1.8, cx: FIRE.x + 10, cy: FIRE.y + 20, ay: 1290 }, sprd);
@@ -370,7 +370,7 @@ export const Q7Gap: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam}>
-        <Kitchen t={f + 1600} lights={0.32} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} ignite={ip(f, [0, 14], [0.86, 1])} spread={sprd} flame={ip(f, [0, 10, ya, LEN], [0.24, 0.42, 0.8, 0.88])} smoke={ip(f, [0, LEN], [0.3, 0.7])} corner={0.95} ac={0.4} protector={unit} awake={1} sense={prog(f, sy, sy + 10)} />
+        <Kitchen t={f + 1600} lights={0.32} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} ignite={ip(f, [0, 14], [0.86, 1])} spread={sprd} flame={ip(f, [0, 10, ya, LEN], [0.24, 0.42, 0.8, 0.88])} smoke={ip(f, [0, LEN], [0.3, 0.7])} corner={0.95} ac={0.4} product="sentinel" protector={unit} awake={1} sense={prog(f, sy, sy + 10)} />
       </Shot>
       <TopFade to={880} />
       <Stack top={380}>
@@ -390,19 +390,20 @@ export const Q7Gap: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 8 PRODUCT - "The Protector. Ceiling-mounted."                        */
+/* 8 PRODUCT - "The Sentinel. Clean agent variant."                     */
 /* ------------------------------------------------------------------ */
 export const Q8Product: React.FC = () => {
   const f = useCurrentFrame();
-  const pr = at("product", "protector");
+  const pr = at("product", "pname");
   const ce = at("product", "ceiling");
   const p = prog(f, -2, 9, E.out);
   const sweep = ip(f, [pr, pr + 26], [-30, 130], E.inOut);
   const CW = 840;
   const CH = 560;
   const CT = 820;
-  const W = 900;
-  const Hh = (W * 1920) / 2560;
+  // the brochure's own render of the system: cylinder, braided hoses, four sensor modules
+  const W = 780;
+  const Hh = (W * 343) / 941;
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <div
@@ -414,7 +415,7 @@ export const Q8Product: React.FC = () => {
           height: CH,
           borderRadius: 28,
           overflow: "hidden",
-          background: "#d6d6d6",
+          background: "#ffffff",
           boxShadow: "0 40px 120px rgba(0,0,0,0.75), 0 0 0 1px rgba(250,250,250,0.08)",
           opacity: p,
           translate: `0 ${(1 - p) * 50}px`,
@@ -422,33 +423,35 @@ export const Q8Product: React.FC = () => {
           filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined,
         }}
       >
-        <Img src={staticFile("product/protector.webp")} style={{ position: "absolute", left: (CW - W) / 2, top: (CH - Hh) / 2 + 10, width: W, height: Hh, scale: `${1 + prog(f, 0, Q_LEN.product) * 0.03}` }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.12) 100%)" }} />
+        <div style={{ position: "absolute", left: CW / 2 - 330, top: CH / 2 + 122, width: 660, height: 44, borderRadius: "50%", background: "rgba(0,0,0,0.3)", filter: "blur(22px)" }} />
+        <Img src={staticFile("product/sentinel-brochure.png")} style={{ position: "absolute", left: (CW - W) / 2, top: (CH - Hh) / 2 - 6, width: W, height: Hh, scale: `${1 + prog(f, 0, Q_LEN.product) * 0.03}` }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #e4e4e4 0%, #d6d6d6 55%, #bdbdbd 100%)", mixBlendMode: "multiply" }} />
         <div style={{ position: "absolute", inset: 0, background: `linear-gradient(110deg, rgba(255,255,255,0) ${sweep - 10}%, rgba(255,255,255,0.28) ${sweep}%, rgba(255,255,255,0) ${sweep + 10}%)`, mixBlendMode: "screen" }} />
       </div>
       <div style={{ position: "absolute", left: 120, top: CT + CH + 34, opacity: prog(f, pr + 4, pr + 12) }}>
         <Label style={{ color: C.silver }}>
-          The Protector <span style={{ color: C.gold }}>·</span> fire suppression aid
+          The Sentinel <span style={{ color: C.gold }}>·</span> fire suppression aid
         </Label>
       </div>
       <Stack top={380}>
-        <Display words={["THE", { w: "PROTECTOR.", c: C.gold }]} at={pr - 3} />
-        <TypeOn words={["Ceiling-mounted."]} at={ce - 2} perLetter={0.6} color={C.fa} />
+        <Display words={["THE", { w: "SENTINEL.", c: C.gold }]} at={pr - 3} />
+        <TypeOn words={["Clean", "agent", "variant."]} at={ce - 2} perLetter={0.6} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 9 SYSTEM - "24/7 flame, heat, gas monitor. Photo capture. Phone par alert. Water-based */
+/* 9 SYSTEM - "24/7 flame, heat monitor. Fire detected. Alert seedha phone par. Clean agent */
 /*             suppression, automatically."                              */
+/* The Sentinel senses flame (IR) and heat (rate of rise): no gas sensing and no camera, so the     */
+/* Protector's third chip and its photo are gone; the "photo" cue now carries "Fire detected".      */
 /* ------------------------------------------------------------------ */
 export const Q9System: React.FC = () => {
   const f = useCurrentFrame();
   const tw = at("system", "tw");
   const fl = at("system", "flame");
   const he = at("system", "heat");
-  const ga = at("system", "gas");
   const ph = at("system", "photo");
   const al = at("system", "alert");
   const pn = at("system", "phone");
@@ -460,53 +463,39 @@ export const Q9System: React.FC = () => {
   const sense = ip(f, [0, 6, wt - 6, wt + 2], [0.6, 1, 1, 0]);
   const mist = prog(f, wt + 4, wt + 20, E.out);
   const h = toScreen(cam, FIRE.x, FIRE.y - 40);
-  const rp = prog(f, ga, ga + 8, E.out) * (1 - prog(f, al - 6, al));
-  const flash = f >= ph ? Math.max(0, 1 - (f - ph) / 8) : 0;
-  const card = prog(f, ph, ph + 9, E.out) * (1 - prog(f, al - 6, al - 1));
-  const back = prog(f, ph, ph + 8, E.inOut) * (1 - prog(f, wt - 8, wt, E.inOut));
+  // "Fire detected": the viewfinder snaps onto the flame and pulses once; then the phone
+  const rp = prog(f, ph - 5, ph + 4, E.out) * (1 - prog(f, al - 6, al));
+  const lock = f >= ph ? Math.max(0, 1 - (f - ph) / 10) : 0;
+  const back = prog(f, al - 6, al + 3, E.inOut) * (1 - prog(f, wt - 8, wt, E.inOut));
   const pp = prog(f, al - 5, al + 6, E.out) * (1 - prog(f, wt - 7, wt - 1, E.in));
   const note = prog(f, al + 5, al + 14, E.out);
-  const tStill = 2100 + ph;
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <AbsoluteFill style={{ filter: back > 0 ? `blur(${back * 9}px)` : undefined, opacity: 1 - back * 0.45 }}>
         <Shot cam={cam}>
-          <Kitchen t={f + 2100} lights={0.34} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} ignite={1} spread={1} flame={flame} smoke={0.6} protector={1} sense={sense} alarm={f >= wt ? 1 : 0} mist={mist} corner={1} ac={0.4} />
+          <Kitchen t={f + 2100} lights={0.34} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} ignite={1} spread={1} flame={flame} smoke={0.6} product="sentinel" protector={1} sense={sense} alarm={f >= wt ? 1 : 0} mist={mist} corner={1} ac={0.4} />
         </Shot>
-        {flash > 0 && <AbsoluteFill style={{ background: `rgba(255,255,255,${flash * 0.5})` }} />}
       </AbsoluteFill>
       <TopFade to={880} />
-      <Reticle x={h.x - 96} y={h.y - 90} w={192} h={180} p={rp} color={C.gold} len={28} thick={3} />
-      {/* the photo, taken before it acts */}
-      {card > 0 && (
-        <div style={{ position: "absolute", left: 540 - 260, top: 950, width: 520, height: 470, background: "#F4F2EC", borderRadius: 10, padding: 20, boxSizing: "border-box", boxShadow: "0 30px 80px rgba(0,0,0,0.75)", opacity: card, rotate: `${-4 + (1 - card) * 8}deg`, scale: `${0.86 + 0.14 * card}`, translate: `0 ${(1 - card) * 50}px` }}>
-          <div style={{ position: "relative", width: 480, height: 360, overflow: "hidden", background: "#000" }}>
-            <CamView cam={{ z: 0.9, cx: 1000, cy: 1150, ax: 240, ay: 200 }}>
-              <Kitchen t={tStill} lights={0.6} gas={0} fryer={0} tandoor={0.25} steam={0} tickets={0} hot={1} flame={0.7} smoke={0.5} protector={0} corner={1} ac={0.4} spread={1} ignite={1} />
-            </CamView>
-            <div style={{ position: "absolute", left: 14, bottom: 10, fontFamily: FONT.sans, fontWeight: 600, fontSize: 20, color: "#FFB33A", letterSpacing: "0.04em" }}>02:10:36</div>
-          </div>
-          <div style={{ marginTop: 16, fontFamily: FONT.sans, fontWeight: 600, fontSize: 24, color: "#1b1b1b", letterSpacing: "-0.01em" }}>Photo · before activation</div>
-        </div>
-      )}
+      <Reticle x={h.x - 96 - lock * 14} y={h.y - 90 - lock * 14} w={192 + lock * 28} h={180 + lock * 28} p={rp} color={C.gold} len={28} thick={3 + lock * 2} />
       {pp > 0 && (
         <div style={{ position: "absolute", left: 540 - 190, top: 880, opacity: pp, translate: `0 ${(1 - pp) * 70}px` }}>
-          <Phone mode="alert" t={f} note={note} time="2:10" app="PROTECTOR" title="Fire alert: Kitchen" body="Photo captured · tap to view" danger />
+          <Phone mode="alert" t={f} note={note} time="2:10" app="SENTINEL" title="Fire alert: Kitchen" body="Fire detected · tap to open" danger />
         </div>
       )}
       <Stack top={380}>
         <TypeOn words={[{ w: "24/7", c: C.gold }, "monitor:"]} at={tw} out={ph - 5} perLetter={0.7} color={C.fa} />
-        <Chips names={["Flame", "Heat", "Gas"]} on={[fl, he, ga]} f={f} out={ph - 5} />
+        <Chips names={["Flame", "Heat"]} on={[fl, he]} f={f} out={ph - 5} />
       </Stack>
       <Stack top={380}>
-        <Display words={[{ w: "PHOTO", c: C.gold }, "CAPTURE."]} at={ph - 2} out={al - 6} />
+        <Display words={[{ w: "FIRE", c: C.gold }, "DETECTED."]} at={ph - 2} out={al - 6} />
       </Stack>
       <Stack top={380}>
         <TypeOn words={["Alert", "seedha"]} at={al} out={wt - 5} color={C.fa} />
         <Display words={[{ w: "PHONE", c: C.gold }, "PAR."]} at={pn} out={wt - 5} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Water-based", "suppression,"]} at={wt} perLetter={Math.max(0.6, (aw - wt - 6) / 22)} color={C.fa} />
+        <TypeOn words={["Clean", "agent", "suppression,"]} at={wt} perLetter={Math.max(0.6, (aw - wt - 6) / 22)} color={C.fa} />
         <Display words={[{ w: "AUTOMATICALLY.", c: C.gold }]} at={aw - 3} />
       </Stack>
     </AbsoluteFill>
@@ -528,7 +517,7 @@ export const Q10Both: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam}>
-        <Kitchen t={f + 2600} lights={1 - 0.66 * off} gas={1 - off} fryer={1 - off} tandoor={1 - 0.75 * off} steam={0.9 * (1 - off)} tickets={7 * (1 - off)} flare={flareAt(f, bu + 2) * 0.7 * (1 - off)} chef={1 - prog(f, em - 5, em + 2)} pass={1 - off} protector={1} sense={0.9} corner={0.5 + 0.3 * off} ac={1 - 0.6 * off} />
+        <Kitchen t={f + 2600} lights={1 - 0.66 * off} gas={1 - off} fryer={1 - off} tandoor={1 - 0.75 * off} steam={0.9 * (1 - off)} tickets={7 * (1 - off)} flare={flareAt(f, bu + 2) * 0.7 * (1 - off)} chef={1 - prog(f, em - 5, em + 2)} pass={1 - off} product="sentinel" protector={1} sense={0.9} corner={0.5 + 0.3 * off} ac={1 - 0.6 * off} />
       </Shot>
       <TopFade to={880} />
       <Stack top={380}>
@@ -571,7 +560,7 @@ export const Q11NextDay: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 12 END - "The Protector by The Fire Knight."                         */
+/* 12 END - "The Sentinel by The Fire Knight."                          */
 /* ------------------------------------------------------------------ */
 const EMBLEM_H = 300;
 const EMBLEM_W = Math.round((EMBLEM_H * 762) / 909);
@@ -596,10 +585,10 @@ export const Q12End: React.FC = () => {
   const tpP = prog(f, tp, tp + 9, E.out);
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      {/* "The Protector" - then - "by The Fire Knight" */}
+      {/* "The Sentinel" - then - "by The Fire Knight" */}
       <div style={{ position: "absolute", left: SAFE.x0, width: SAFE.x1 - SAFE.x0, top: 330, textAlign: "center", opacity: tpP, translate: `0 ${(1 - tpP) * 20}px` }}>
         <div style={{ fontFamily: FONT.display, fontSize: 84, lineHeight: 1.02, letterSpacing: "0.01em", color: C.white }}>
-          THE <span style={{ color: C.gold }}>PROTECTOR</span>
+          THE <span style={{ color: C.gold }}>SENTINEL</span>
         </div>
         <div style={{ marginTop: 10, fontFamily: FONT.sans, fontWeight: 600, fontSize: 24, letterSpacing: "0.18em", color: C.ash, opacity: prog(f, lg - 4, lg + 6) }}>BY</div>
       </div>

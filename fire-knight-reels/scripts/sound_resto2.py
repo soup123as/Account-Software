@@ -346,15 +346,15 @@ put(beep(1320, 0.06), Q["system"] + 0.2, 0.05, 0.2)
 
 # ---------------- 8 product ----------------
 put(whoosh(0.7, 150, 4000, 0.7), S("product") - 0.15, 0.28)
-put(thud(56, 34, 0.7, 0.1), Q["protector"] - 0.1, 0.48)
+put(thud(56, 34, 0.7, 0.1), Q["pname"] - 0.1, 0.48)
 
 # ---------------- 9 system ----------------
 put(crackle(Q["water"] + 0.9 - S("system"), 26), S("system"), 0.05)
-for k in ("flame", "heat", "gas"):
+for k in ("flame", "heat"):  # the Sentinel senses flame (IR) and heat (rate of rise)
     put(tick(2400, 0.035), Q[k], 0.09)
     put(beep(1320, 0.05), Q[k] + 0.03, 0.05, 0.2)
-put(click(2400, 0.05), Q["photo"], 0.5)  # shutter
-put(click(1400, 0.06), Q["photo"] + 0.07, 0.4)
+put(beep(880, 0.07), Q["photo"], 0.07, 0.1)  # "Fire detected": the lock-on double beep (the cue was the Protector's photo)
+put(beep(1320, 0.1), Q["photo"] + 0.1, 0.07, 0.1)
 put(thud(58, 36, 0.5), Q["photo"] - 0.06, 0.38)
 bz = t_(0.2)
 buzz = band(rng.standard_normal(len(bz)), 120, 300) * adsr(len(bz), 0.01, 0.05)
@@ -363,7 +363,7 @@ put(norm(buzz), Q["phone"] + 0.3, 0.22)
 put(beep(1568, 0.09), Q["phone"] + 0.05, 0.09, 0.1)
 put(beep(2093, 0.14), Q["phone"] + 0.17, 0.09, 0.1)
 put(thud(56, 34, 0.6), Q["phone"], 0.4)
-put(siren(S("both") - Q["water"]), Q["water"], 0.07)
+# no siren: the Sentinel has none. The discharge is the clean agent leaving the nozzle.
 put(hiss(S("both") + 0.5 - Q["water"]), Q["water"] + 0.03, 0.2)
 put(thud(50, 32, 0.8, 0.0), Q["autoW"] - 0.27, 0.44)
 

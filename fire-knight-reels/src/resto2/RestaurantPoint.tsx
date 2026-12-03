@@ -11,7 +11,7 @@ import { Q1Hook, Q2Friday, Q3Load, Q4Point, Q5Who, Q6Night, Q7Gap, Q8Product, Q9
 export type Resto2Props = { showSafe: boolean; audio: string | null };
 export const resto2Defaults: Resto2Props = { showSafe: false, audio: "audio/resto2-mix-vo.wav" };
 
-/** "Restaurant owners 2" reel, synced to the client's voiceover - the electrical point behind the kitchen; product: the Protector. */
+/** "Restaurant owners 2" reel, synced to the client's voiceover - the electrical point behind the kitchen; product: the Sentinel (clean agent variant). */
 export const RestaurantPoint: React.FC<Resto2Props> = ({ showSafe, audio }) => {
   const S = TransitionSeries.Sequence;
   const O = TransitionSeries.Overlay;

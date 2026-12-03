@@ -3,6 +3,7 @@ import { C, REAL, noise1, rand } from "../fk/theme";
 import { Flame, Mist, Smoke } from "../shop/fx";
 import { ProtectorUnit } from "../shop/Interior";
 import { Chef } from "./people";
+import { AgentCloud, SentinelRig } from "./Sentinel";
 
 /**
  * An Indian restaurant kitchen during service, seen square-on (about 2.6 px = 1 cm).
@@ -24,6 +25,11 @@ import { Chef } from "./people";
  * overheating: smoke), `aside` (pan moved off the burner onto the counter), `hot` / `flame` / `smoke`
  * at the power strip, `protector`, `awake`, `sense`, `alarm`, `mist`, `outline` (gold dashed mount
  * outline where a unit would go).
+ *
+ * `product` picks what `protector` / `mist` / `alarm` draw. "protector" (default): the ceiling unit, its
+ * siren arcs and strobe, and water mist. "sentinel": the Sentinel as its brochure shows it (cylinder on
+ * the wall, braided hose, one sensor module on the ceiling over the same spot) and a clean agent
+ * discharge - a vapour cloud, no water; the Sentinel has no siren or strobe, so none is drawn.
  */
 export const CEIL = 880;
 export const TOP = 1300;
@@ -63,6 +69,8 @@ export type KitchenProps = {
   flame?: number;
   smoke?: number;
   protector?: number;
+  /** which product `protector`, `mist` and `alarm` draw */
+  product?: "protector" | "sentinel";
   awake?: number;
   sense?: number;
   alarm?: number;
@@ -110,6 +118,7 @@ export const Kitchen: React.FC<KitchenProps> = ({
   flame = 0,
   smoke = 0,
   protector = 0,
+  product = "protector",
   awake = 1,
   sense = 0,
   alarm = 0,
@@ -123,7 +132,8 @@ export const Kitchen: React.FC<KitchenProps> = ({
   pass = 0,
 }) => {
   const L = lights;
-  const st = alarm * (Math.sin(t * 0.5) > 0 ? 1 : 0.25);
+  const sentinel = product === "sentinel";
+  const st = sentinel ? 0 : alarm * (Math.sin(t * 0.5) > 0 ? 1 : 0.25);
   const stColor = Math.sin(t * 0.25) > 0 ? REAL.lampRed : REAL.beacon;
   const fh = flame * (52 + 12 * noise1(t * 0.3, 2));
   const fx = FIRE0.x + (FIRE.x - FIRE0.x) * spread;
@@ -664,7 +674,7 @@ export const Kitchen: React.FC<KitchenProps> = ({
         </g>
       )}
       {/* the Protector on the ceiling */}
-      {protector > 0 && (
+      {protector > 0 && !sentinel && (
         <g opacity={protector}>
           <ellipse cx={UNIT.x} cy={CEIL - 4} rx={200} ry={50} fill="#c3cede" opacity={0.22} filter="url(#kcSoft)" />
           <g transform={`translate(${UNIT.x} ${UNIT.y + 2}) scale(${UNIT.s}) translate(-540 -612)`}>
@@ -672,13 +682,22 @@ export const Kitchen: React.FC<KitchenProps> = ({
           </g>
         </g>
       )}
+      {/* or the Sentinel: cylinder on the wall, hose, a sensor module on the ceiling over the same spot */}
+      {protector > 0 && sentinel && (
+        <g opacity={protector}>
+          <ellipse cx={UNIT.x - 110} cy={CEIL + 30} rx={250} ry={70} fill="#c3cede" opacity={0.16} filter="url(#kcSoft)" />
+          <SentinelRig id="kcSent" x={UNIT.x} ceil={CEIL} awake={awake} alarm={alarm} t={t} light={L} />
+        </g>
+      )}
       {sense > 0 &&
         [0, 1, 2, 3].map((i) => {
           const ph = ((t * 0.016 + i / 4) % 1 + 1) % 1;
           const r = 50 + ph * 440;
-          return <path key={i} d={`M${UNIT.x - r} ${CEIL + 22} A ${r} ${r * 0.92} 0 0 0 ${UNIT.x + r} ${CEIL + 22}`} stroke={C.gold} strokeWidth={2.4} fill="none" opacity={sense * (1 - ph) * 0.75} />;
+          const y0 = CEIL + (sentinel ? 30 : 22);
+          return <path key={i} d={`M${UNIT.x - r} ${y0} A ${r} ${r * 0.92} 0 0 0 ${UNIT.x + r} ${y0}`} stroke={C.gold} strokeWidth={2.4} fill="none" opacity={sense * (1 - ph) * 0.75} />;
         })}
       {alarm > 0 &&
+        !sentinel &&
         [0, 1, 2].map((i) => {
           const ph = ((t * 0.05 + i / 3) % 1 + 1) % 1;
           const r = 120 + ph * 130;
@@ -689,9 +708,8 @@ export const Kitchen: React.FC<KitchenProps> = ({
             </g>
           );
         })}
-      {NOZ.map((nx, i) => (
-        <Mist key={i} id={`kcMist${i}`} x={nx} y={CEIL + 18} floor={i === 0 ? 1114 : 1122} spread={42} t={t + i * 40} amount={mist} />
-      ))}
+      {!sentinel && NOZ.map((nx, i) => <Mist key={i} id={`kcMist${i}`} x={nx} y={CEIL + 18} floor={i === 0 ? 1114 : 1122} spread={42} t={t + i * 40} amount={mist} />)}
+      {sentinel && <AgentCloud id="kcAgent" x={UNIT.x - 6} y={CEIL + 29} floor={1118} t={t} amount={mist} />}
     </g>
   );
 };
