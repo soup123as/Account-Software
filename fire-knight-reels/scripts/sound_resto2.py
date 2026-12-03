@@ -1,4 +1,8 @@
-"""Synthesise the Restaurant Owners 2 (the electrical point; Protector) score + SFX, cued from src/resto2/timing.ts.
+"""Synthesise the Restaurant Owners 2 (the electrical point; the Sentinel) score + SFX, cued from src/resto2/timing.ts.
+
+Every effect sits on the picture event it belongs to, and the picture events sit on the spoken words
+(the cue sheet has one cue per word). A hit under an Anton word lands 0.1 s before the word is heard,
+which is when the word starts rising (HIT_LEAD = 3 frames in src/fk/ui.tsx).
 
 usage: python3 scripts/sound_resto2.py public/audio/resto2-raw.wav
 Then loudness-normalise with ffmpeg (see scripts/render.sh).
@@ -282,14 +286,14 @@ put(whoosh(0.6, 200, 5000, 0.7), Q["sabse"] - 0.4, 0.24)  # through the door int
 put(whoosh(0.9, 200, 5000, 0.3), Q["sabse"] + 0.05, 0.16)
 put(thud(54, 32, 0.8), Q["stove"] - 0.1, 0.46)
 put(whoosh(1.4, 90, 2500, 0.7), Q["toh2"] - 0.2, 0.22)
-put(thud(52, 32, 0.9, 0.1), Q["toh2"], 0.44)
+put(thud(52, 32, 0.9, 0.1), Q["toh2"] - 0.1, 0.44)
 
 # ---------------- 2 friday ----------------
 for k in ("friday", "full", "orders"):
     put(tick(2400, 0.035), Q[k], 0.09)
     put(thud(60, 36, 0.35), Q[k] + 0.06, 0.32)
 for i in range(4):
-    put(bell(2637 - i * 200, 0.5), Q["full"] + 0.1 + i * 0.12, 0.03, -0.4 + i * 0.25)  # glasses, cutlery
+    put(bell(2637 - i * 200, 0.5), Q["fullW"] + i * 0.12, 0.03, -0.4 + i * 0.25)  # glasses, cutlery: the room fills on "full"
 for i in range(5):
     put(click(3200, 0.03), Q["orders"] + i * 0.1, 0.14, 0.2)
 
@@ -304,20 +308,20 @@ put(boom(1.4), Q["load"] - 0.1, 0.5)
 
 # ---------------- 4 the point ----------------
 put(whoosh(1.4, 90, 2500, 0.6), Q["peeche"], 0.24)
-heart(Q["point"], S("who") + 0.9, 0.7)
-put(thud(52, 32, 0.8), Q["point"] - 0.33, 0.42)
+heart(Q["electrical"], S("who") + 0.9, 0.7)
+put(thud(52, 32, 0.8), Q["electrical"] - 0.1, 0.42)
 put(crackle(S("who") + 1.0 - Q["heatW"], 14), Q["heatW"], 0.035)
-put(thud(54, 32, 0.7), Q["heatW"], 0.42)
+put(thud(54, 32, 0.7), Q["heatW"] - 0.1, 0.42)
 for k in ("naFlame", "naSmoke", "naSmell"):
-    put(tick(1800, 0.04), Q[k], 0.1)
-    put(thud(58, 36, 0.4), Q[k] + 0.03, 0.34)
-    put(whoosh(0.25, 800, 6000, 0.7), Q[k] + 0.17, 0.14)  # the strike
+    put(tick(1800, 0.04), Q[k] - 0.07, 0.1)  # the badge
+    put(thud(58, 36, 0.4), Q[k] - 0.04, 0.34)
+    put(whoosh(0.25, 800, 6000, 0.7), Q[k] + 0.1, 0.14)  # the strike, on the word after "Na"
 
 # ---------------- 5 who ----------------
-put(thud(52, 32, 0.9, 0.1), Q["notice"], 0.46)
+put(thud(52, 32, 0.9, 0.1), Q["notice"] - 0.1, 0.46)
 for k in ("chef", "manager", "customers"):
-    put(whoosh(0.3, 300, 5000, 0.7), Q[k] - 0.14, 0.2)
-    put(thud(60, 36, 0.35), Q[k] - 0.05, 0.34)
+    put(whoosh(0.3, 300, 5000, 0.7), Q[k] - 0.19, 0.2)
+    put(thud(60, 36, 0.35), Q[k] - 0.1, 0.34)  # the cut to that person
 put(sizzle(Q["manager"] - Q["chef"]), Q["chef"], 0.1)
 put(murmur(S("night") - Q["manager"]), Q["manager"], 0.09)
 put(bell(2093, 0.7), Q["customers"] + 0.3, 0.04)
@@ -337,9 +341,9 @@ put(whoosh(0.5, 150, 2200, 0.35), Q["band"] + 0.8, 0.2, 0.3)  # the flame catchi
 put(crackle(1.4, 44), Q["band"] + 0.85, 0.09, 0.3)
 
 # ---------------- 7 gap ----------------
-put(thud(54, 32, 0.8), Q["yahin"], 0.46)
-put(riser(1.0), Q["visible"] + 0.4 - 1.0, 0.06)
-put(thud(52, 32, 0.9, 0.1), Q["visible"] + 0.4, 0.44)
+put(thud(54, 32, 0.8), Q["yahin"] - 0.1, 0.46)
+put(riser(1.0), Q["wait"] - 0.1 - 1.0, 0.06)
+put(thud(52, 32, 0.9, 0.1), Q["wait"] - 0.1, 0.44)
 put(whoosh(0.6, 200, 4000, 0.6), Q["ya"] - 0.2, 0.2)
 put(thud(52, 32, 0.9, 0.1), Q["system"] - 0.1, 0.48)
 put(beep(1320, 0.06), Q["system"] + 0.2, 0.05, 0.2)
@@ -349,40 +353,42 @@ put(whoosh(0.7, 150, 4000, 0.7), S("product") - 0.15, 0.28)
 put(thud(56, 34, 0.7, 0.1), Q["pname"] - 0.1, 0.48)
 
 # ---------------- 9 system ----------------
-put(crackle(Q["water"] + 0.9 - S("system"), 26), S("system"), 0.05)
+put(crackle(Q["cleanSup"] + 0.9 - S("system"), 26), S("system"), 0.05)
 for k in ("flame", "heat"):  # the Sentinel senses flame (IR) and heat (rate of rise)
-    put(tick(2400, 0.035), Q[k], 0.09)
-    put(beep(1320, 0.05), Q[k] + 0.03, 0.05, 0.2)
-put(beep(880, 0.07), Q["photo"], 0.07, 0.1)  # "Fire detected": the lock-on double beep (the cue was the Protector's photo)
-put(beep(1320, 0.1), Q["photo"] + 0.1, 0.07, 0.1)
-put(thud(58, 36, 0.5), Q["photo"] - 0.06, 0.38)
+    put(tick(2400, 0.035), Q[k] - 0.05, 0.09)  # the chip
+    put(beep(1320, 0.05), Q[k] - 0.02, 0.05, 0.2)
+put(thud(58, 36, 0.5), Q["fireDet"] - 0.1, 0.38)  # "FIRE": the viewfinder closes on the flame
+put(beep(880, 0.07), Q["detected"], 0.07, 0.1)  # "detected": it locks, with the double beep
+put(beep(1320, 0.1), Q["detected"] + 0.1, 0.07, 0.1)
+# the alert lands on the phone as "Alert" is said (the banner drops 5 to 14 frames after the word starts)
+NOTE = Q["alert"] + 0.2
 bz = t_(0.2)
 buzz = band(rng.standard_normal(len(bz)), 120, 300) * adsr(len(bz), 0.01, 0.05)
-put(norm(buzz), Q["phone"] + 0.03, 0.22)
-put(norm(buzz), Q["phone"] + 0.3, 0.22)
-put(beep(1568, 0.09), Q["phone"] + 0.05, 0.09, 0.1)
-put(beep(2093, 0.14), Q["phone"] + 0.17, 0.09, 0.1)
-put(thud(56, 34, 0.6), Q["phone"], 0.4)
-# no siren: the Sentinel has none. The discharge is the clean agent leaving the nozzle.
-put(hiss(S("both") + 0.5 - Q["water"]), Q["water"] + 0.03, 0.2)
-put(thud(50, 32, 0.8, 0.0), Q["autoW"] - 0.27, 0.44)
+put(norm(buzz), NOTE, 0.22)
+put(norm(buzz), NOTE + 0.27, 0.22)
+put(beep(1568, 0.09), NOTE + 0.02, 0.09, 0.1)
+put(beep(2093, 0.14), NOTE + 0.14, 0.09, 0.1)
+put(thud(56, 34, 0.6), Q["phone"] - 0.1, 0.4)  # "PHONE PAR."
+# no siren: the Sentinel has none. The discharge is the clean agent leaving the nozzle (4 frames after "Clean").
+put(hiss(S("both") + 0.5 - Q["cleanSup"] - 0.1), Q["cleanSup"] + 0.1, 0.2)
+put(thud(50, 32, 0.8, 0.0), Q["autoW"] - 0.1, 0.44)
 
 # ---------------- 10 both ----------------
 put(sizzle(Q["empty"] - S("both")), S("both"), 0.07)
-put(thud(58, 36, 0.5), Q["busy"], 0.4)
+put(thud(58, 36, 0.5), Q["busy"] - 0.1, 0.4)
 put(click(2600, 0.04), Q["empty"] - 0.15, 0.3)
-put(thud(54, 32, 0.8), Q["empty"], 0.44)
+put(thud(54, 32, 0.8), Q["empty"] - 0.1, 0.44)
 put(riser(Q["waitNahi"] - Q["empty"] - 0.3), Q["empty"] + 0.2, 0.07)
-put(boom(1.6), Q["waitNahi"] - 0.17, 0.52)
+put(boom(1.6), Q["waitNahi"] - 0.1, 0.52)
 
 # ---------------- 11 next day ----------------
 put(whoosh(0.8, 120, 3000, 0.5), S("nextday") - 0.2, 0.2)
 put(clank(), Q["ekFire"] + 0.3, 0.05, 0.2)  # the sign's chain
-put(riser(1.2), Q["nextDay"] + 22 / 30.0 - 1.2, 0.07)
-put(boom(1.8), Q["nextDay"] + 22 / 30.0, 0.54)
+put(riser(1.2), Q["bandW"] - 0.1 - 1.2, 0.07)
+put(boom(1.8), Q["bandW"] - 0.1, 0.54)  # "BAND"
 
 # ---------------- 12 end ----------------
-put(thud(54, 32, 0.9, 0.1), Q["tp"], 0.46)
+put(thud(54, 32, 0.9, 0.1), Q["tp"] - 0.1, 0.46)
 put(whoosh(1.2, 100, 3000, 0.3), Q["logo"] - 0.45, 0.26)
 put(boom(3.0), Q["logo"], 0.8)
 put(thud(52, 30, 1.2, 0.2), Q["logo"], 0.42)

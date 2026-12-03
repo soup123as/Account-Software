@@ -15,15 +15,23 @@ word for word the script of the first take:
 | Water-based suppression, automatically. | Clean agent suppression, automatically. |
 | The Protector... by The Fire Knight. | The Sentinel... by The Fire Knight. |
 
-The first take (`public/audio/vo-resto2.mp3`) still says the Protector lines, so the video mutes them
-(`MUTE` in `scripts/resto2_vo.sh`) until the new take arrives. Why these words: the Sentinel brochure
-lists an IR flame sensor and rate-of-rise heat sensing (no gas sensing, no camera), automatic
-activation and phone alerts; "clean agent variant" is the client's own statement.
+Why these words: the Sentinel brochure lists an IR flame sensor and rate-of-rise heat sensing (no gas
+sensing, no camera), automatic activation and phone alerts; "clean agent variant" is the client's own
+statement.
+
+**Second take, 3 Dec 2026:** the client recorded this script (ElevenLabs, 52.4 s) and it is now
+`public/audio/vo-resto2.mp3`; the first take, which named the Protector, is in the git history. The
+take says the script line for line, so nothing is muted any more (`MUTE` in `scripts/resto2_vo.sh` is
+empty). The video follows it word by word: every caption word and every picture event has its own cue
+(`WORDS` in `scripts/vo_resto2_sync.py`, 113 cues), so each word appears as it is said, the chips light
+on "flame" and "heat", the viewfinder locks on "detected", the alert lands on the phone on "Alert" and
+the agent leaves the nozzle on "Clean agent suppression". The reel is 49.4 s.
 
 - **Length:** 124 words. Use the same voice and settings as the first take: the video is cut to the
   take (pauses tightened, voice at its natural speed), so the reel follows whatever length comes out.
-  The first take ran 52.5 s and gave a 49.8-second reel; for a 40-second reel the take needs to be
-  37 to 38 seconds (ElevenLabs speed about 1.1 to 1.15, a short breath at each line break).
+  The first take ran 52.5 s and gave a 49.8-second reel, the second 52.4 s and 49.4; for a 40-second
+  reel the take needs to be 37 to 38 seconds (ElevenLabs speed about 1.1 to 1.15, a short breath at
+  each line break).
 - **"24/7"** is written out as "Twenty-four seven" so it is spoken correctly; the screen shows "24/7".
 - The full original script is 191 words (about 70 seconds spoken). Every beat is kept, in the same order;
   the table at the bottom shows how each original line was tightened.

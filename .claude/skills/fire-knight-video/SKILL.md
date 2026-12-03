@@ -286,7 +286,7 @@ The voiceover drives the timeline. Never stretch or cut the voice; move the cuts
 2. **Transcribe each segment** with sherpa-onnx Whisper (`pip install sherpa-onnx soundfile`). Get the model from GitHub releases, because Hugging Face is blocked in cloud containers: `https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2`. Decode each segment with `language="en"` (it gives a readable English gloss) and `language="hi"`, then reconstruct the Hinglish line by hand. List the reconstructed script in the reply.
 3. **Re-time the scenes:**
    - Each scene cut sits inside a VO pause.
-   - Each on-screen text group starts on its spoken word (≤ 0.1 s early) and matches the spoken words, shortened if needed.
+   - Each on-screen text group starts on its spoken word (≤ 0.1 s early) and matches the spoken words, shortened if needed. A phrase-level start is the minimum; item 7 is what "matched properly" takes.
    - Each visual beat lands on the word that names it (task tiles, the product reveal on its name, step nodes on "detect" / "alert" / "suppression", the logo on "The Fire Knight").
    - Reel length = VO length + about 1.8 s logo hold.
    - Write the VO timecodes as comments at the top of each scene.
@@ -303,7 +303,17 @@ The voiceover drives the timeline. Never stretch or cut the voice; move the cuts
    - Never leave a voice saying one product over pictures of another, and never fake the new words by splicing syllables.
    - Silence the phrases that are now wrong and keep their time (`--mute 20-25,29` in `scripts/vo_resto2_sync.py`, set as `MUTE` in `scripts/resto2_vo.sh`), so the picture and every other cue stay where they were. Mute the whole product passage rather than leaving one valid line stranded between silences.
    - Hand the client the changed lines as a short old/new table plus the full paste-ready script, and say plainly that those lines are silent in this cut until the new take arrives.
-   - When it arrives: replace the recording, update `PHRASES` and `WORDS`, clear `MUTE`, re-run the script and re-render.
+   - When it arrives: replace the recording, update `PHRASES` and `WORDS`, clear `MUTE`, re-run the script and re-render. (It arrived the same day: 33 phrases instead of 30, because the reader paused in different places. Never assume a new take has the old one's phrasing: list its phrases again.)
+7. **Word-level sync** (Restaurant Owners 2, second take: "match the voiceover and the visuals properly"):
+   - A caption line that types out at its own speed runs ahead of the voice, and a hit placed "0.4 s after the phrase starts" misses its word. Give **every caption word and every picture event its own cue**. `WORDS` in `scripts/vo_resto2_sync.py` holds one entry per word (113 cues for a 124-word script), in seconds of the original recording, so they survive any change to the pause shortening. The script refuses a word time that falls outside its phrase or out of order.
+   - `TypeOn` and `Display` (`src/fk/ui.tsx`) take `heard={[...]}`: the frame each word is **heard** on. The component applies the lead itself (`TYPE_LEAD` 1 frame, `HIT_LEAD` 3 frames), so a typed letter or an Anton word is on screen as the word starts and never after it, and a typed word is always complete before the next one starts. In a scene: `const stove = ats("hook", "stove", "stoveNahi", "stoveHo");` then `<Display words={[…]} heard={stove} />`. Use `at` only for text that is not spoken (the pre-rolled hook title).
+   - **Finding the word starts without a forced aligner.** The sherpa-onnx Whisper exports give no token timestamps, and they cap the output at about 6 tokens per second of audio, so a short clip in Devanagari comes back cut off (append 2 s of silence to the clip to get the whole line). What works:
+     1. A level profile of each phrase (RMS, 20 ms window, 5 ms hop): mark the dips of 6 dB or more and the high-band bursts (s, sh, f, t, k). Place each word start on its dip or burst.
+     2. Check every placement by transcribing two clips: phrase start → just before the word (must end with the previous word) and the word → phrase end (must begin with this word). Fix what the transcripts contradict. Words with no dip before them ("ho", "hai", "nahi" run into their neighbours) stay estimates; they are good to a frame or two.
+   - **Rounding:** `timing.ts` turns a cue into a frame with `Math.round` (x.5 goes up); Python's `round` sends x.5 to the even number. In any Python check use `floor(x * 30 + 0.5)`, or it looks one frame early and reports text as missing.
+   - **Hand-overs:** an old caption is gone before the next line arrives in the same place: `out = the next line's first frame − 7` (the exit is expo-in, so the text stays readable until its last two frames). At a hard shot change mount the caption with its shot (`{shot === 1 && …}`) so text and picture cut on the same frame.
+   - **Sound follows the same cues.** A hit under an Anton word goes 0.1 s before the word is heard (the frame the word starts rising). An effect that belongs to a picture event goes on that event's frame: the notification ding when the banner drops, the lock beep when the viewfinder locks, the hiss when the agent leaves the nozzle. The first cut had the ding half a second after the banner because it was tied to a different word.
+   - **Verify on the encoded file**, not only on stills: crop the caption band (`crop=820:310:130:370`), measure the bright text in it frame by frame, and compare the frame each rise starts on with the cue sheet. Every caption cue should show text arriving 0 to 4 frames before the word (or one frame after).
 
 ## 8. Workflow
 1. **Plan:** reply with a beat table (time · on-screen text · machine/product · recipe · transition) and the claims you're relying on.
@@ -319,6 +329,8 @@ The voiceover drives the timeline. Never stretch or cut the voice; move the cuts
 5. **QA the MP4:** make a 1.5 fps contact sheet with ffmpeg `tile`, run `ffprobe` (1080×1920, 30/1, yuv420p) and check loudness. Then send the MP4 plus a cover frame, with a note covering scenes, what was estimated, and anything marked `[VERIFY]`.
 
 In a cloud container, Remotion cannot download Chrome, so `remotion.config.ts` points at `/opt/pw-browsers/.../chrome-headless-shell` when it exists. Fetching product images needs `thefireknight.in` on the network allowlist.
+- **Disk:** `df` showing "Avail" near zero usually means stale render bundles. Every `bundle()` call leaves a 114 MB `remotion-webpack-bundle-*` folder in `/tmp` (`scripts/frames.mjs` now deletes its own; `npx remotion render` cleans up after itself only when it finishes). `rm -rf /tmp/remotion-webpack-bundle-* /tmp/react-motion-render*` when no render is running: on 3 Dec 2026 that freed 20 GB.
+- **Frame sheets:** run `scripts/frames.mjs` batches one after another. Three started together raced on the bundler and one died without an error message ("unsettled top-level await").
 
 ## 9. Reel log
 | Date | Reel | Viewer / product | Recipes in order | Notes |

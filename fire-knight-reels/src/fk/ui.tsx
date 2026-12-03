@@ -21,15 +21,29 @@ const fitSize = (text: string, size: number, face: string, letterSpacingEm: numb
 };
 
 export type Word = { w: string; c?: string };
+
+/**
+ * How many frames before a word is heard its caption starts, when a line is given `heard` frames.
+ * A typed letter is on screen one frame after it starts and an Anton word is up three frames after it
+ * starts rising, so with these leads the text is there as the word begins, never after it.
+ */
+export const TYPE_LEAD = 1;
+export const HIT_LEAD = 3;
 const norm = (words: (string | Word)[]) => words.map((x) => (typeof x === "string" ? { w: x } : x));
 
 /* ------------------------------------------------------------------ */
 /* Lead line: DM Sans, typed on letter by letter.                      */
 /* Each letter: x+18px -> 0, blur 14 -> 0 over 4 frames, ~1 frame apart.*/
+/* To follow a voiceover word by word, give `heard` instead of `at`: the */
+/* frame each word is HEARD on. A word's first letter is then on screen */
+/* as the word starts (it begins typing one frame earlier), and a word  */
+/* is always fully typed before the next one starts. A word without an  */
+/* entry follows straight on from the one before it.                    */
 /* ------------------------------------------------------------------ */
 export const TypeOn: React.FC<{
   words: (string | Word)[];
-  at: number;
+  at?: number; // frame the line starts typing on (not needed with `heard`)
+  heard?: number[]; // frame each word is heard on in the voiceover (see above)
   out?: number;
   size?: number;
   weight?: number;
@@ -37,15 +51,18 @@ export const TypeOn: React.FC<{
   perLetter?: number; // frames between letters
   style?: React.CSSProperties;
   maxWidth?: number;
-}> = ({ words, at, out, size: size0 = TYPE.lead, weight = 600, color = C.white, perLetter = 1.05, style, maxWidth }) => {
+}> = ({ words, at: at0 = 0, heard, out, size: size0 = TYPE.lead, weight = 600, color = C.white, perLetter = 1.05, style, maxWidth }) => {
   const f = useCurrentFrame();
   const list = norm(words);
+  const starts = heard?.map((h) => h - TYPE_LEAD);
+  const at = starts?.[0] ?? at0;
   const size = fitSize(list.map((x) => x.w).join(" "), size0, `dm${weight >= 650 ? 700 : weight >= 550 ? 600 : weight >= 450 ? 500 : 400}`, -0.02, maxWidth);
   const o = out !== undefined ? prog(f, out, out + 7, E.in) : 0;
   if (f < at - 1) return null;
   // after the exit, keep the line's space so the lines below never jump up
   if (o >= 1) return <div style={{ fontSize: size, lineHeight: 1.16, visibility: "hidden", ...style }}>.</div>;
-  let k = 0;
+  // the frame the next letter starts on: a running clock that a word's own start time can reset
+  let next = at;
   return (
     <div
       style={{
@@ -62,46 +79,61 @@ export const TypeOn: React.FC<{
         ...style,
       }}
     >
-      {list.map((x, wi) => (
-        <span key={wi} style={{ color: x.c, display: "inline-block", marginRight: wi < list.length - 1 ? "0.26em" : 0 }}>
-          {x.w.split("").map((ch, ci) => {
-            const t0 = at + k++ * perLetter;
-            const p = prog(f, t0, t0 + 4, E.out);
-            return (
-              <span
-                key={ci}
-                style={{
-                  display: "inline-block",
-                  opacity: p,
-                  translate: `${(1 - p) * 18}px 0`,
-                  filter: p < 1 ? `blur(${(1 - p) * 14}px)` : undefined,
-                }}
-              >
-                {ch}
-              </span>
-            );
-          })}
-        </span>
-      ))}
+      {list.map((x, wi) => {
+        const w0 = starts?.[wi];
+        if (w0 !== undefined) next = w0;
+        // a word is fully typed before the next timed word starts
+        const w1 = starts?.[wi + 1];
+        const step = w1 !== undefined ? Math.min(perLetter, Math.max(0.3, (w1 - next) / x.w.length)) : perLetter;
+        return (
+          <span key={wi} style={{ color: x.c, display: "inline-block", marginRight: wi < list.length - 1 ? "0.26em" : 0 }}>
+            {x.w.split("").map((ch, ci) => {
+              const t0 = next;
+              next += step;
+              const p = prog(f, t0, t0 + 4, E.out);
+              return (
+                <span
+                  key={ci}
+                  style={{
+                    display: "inline-block",
+                    opacity: p,
+                    translate: `${(1 - p) * 18}px 0`,
+                    filter: p < 1 ? `blur(${(1 - p) * 14}px)` : undefined,
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
     </div>
   );
 };
 
 /* ------------------------------------------------------------------ */
 /* Display hit: Anton caps, each word rises out of a mask.             */
+/* To follow a voiceover word by word, give `heard` instead of `at`: the */
+/* frame each word is HEARD on. Each word then starts rising three      */
+/* frames earlier, so it is up when it is said.                         */
 /* ------------------------------------------------------------------ */
 export const Display: React.FC<{
   words: (string | Word)[];
-  at: number;
+  at?: number; // frame the first word starts rising on (not needed with `heard`)
+  heard?: number[]; // frame each word is heard on in the voiceover (see above)
   out?: number;
   size?: number;
   stagger?: number;
   color?: string;
   style?: React.CSSProperties;
   maxWidth?: number;
-}> = ({ words, at, out, size: size0 = TYPE.display, stagger = 3, color = C.white, style, maxWidth }) => {
+}> = ({ words, at: at0 = 0, heard, out, size: size0 = TYPE.display, stagger = 3, color = C.white, style, maxWidth }) => {
   const f = useCurrentFrame();
   const list = norm(words);
+  const starts = heard?.map((h) => h - HIT_LEAD);
+  const at = starts?.[0] ?? at0;
+  let run = at - stagger;
   // Anton caps; word gaps are 0.22em margins (~ a space)
   // word gaps are 0.22em margins, about one space each
   const size = fitSize(list.map((x) => x.w.toUpperCase()).join(" "), size0, "anton", 0.01, maxWidth);
@@ -123,7 +155,9 @@ export const Display: React.FC<{
       }}
     >
       {list.map((x, i) => {
-        const p = prog(f, at + i * stagger, at + i * stagger + 9, E.out);
+        run = starts?.[i] ?? run + stagger;
+        const t0 = run;
+        const p = prog(f, t0, t0 + 9, E.out);
         return (
           <span
             key={i}

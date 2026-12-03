@@ -24,4 +24,6 @@ for (const frame of frames) {
   await renderStill({ serveUrl, composition, frame, output: file, imageFormat: "jpeg", jpegQuality: 88, scale: Number(scaleArg), inputProps, puppeteerInstance: browser, browserExecutable });
 }
 await browser.close({ silent: true });
+// the bundle is a 114 MB folder in the temp directory; left behind, a hundred runs fill the disk
+if (path.basename(serveUrl).startsWith("remotion-webpack-bundle-")) fs.rmSync(serveUrl, { recursive: true, force: true });
 execFileSync("python3", [path.resolve("scripts/sheet.py"), out], { stdio: "inherit" });

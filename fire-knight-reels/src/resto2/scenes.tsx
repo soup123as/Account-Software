@@ -38,13 +38,21 @@ const Tag: React.FC<{ x: number; y: number; p: number; children: React.ReactNode
 
 const flareAt = (f: number, a: number) => Math.max(0, Math.sin(prog(f, a, a + 26) * Math.PI));
 
+/**
+ * The frames several cues are heard on, local to a scene. Every caption below is given these as `heard`,
+ * one per word, so each word arrives as the voice says it; picture events use the same frames.
+ */
+const ats = (scene: Parameters<typeof at>[0], ...cues: Parameters<typeof at>[1][]) => cues.map((c) => at(scene, c));
+
 /* ------------------------------------------------------------------ */
 /* 1 HOOK - "Restaurant owner ho? Sabse dangerous cheez stove nahi ho... toh?" */
 /* ------------------------------------------------------------------ */
 export const Q1Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const sb = at("hook", "sabse");
-  const st = at("hook", "stove");
+  const sabse = ats("hook", "sabse", "dangerous", "cheez");
+  const stove = ats("hook", "stove", "stoveNahi", "stoveHo");
+  const sb = sabse[0];
+  const st = stove[0];
   const t2 = at("hook", "toh2");
   const LEN = Q_LEN.hook;
   const inK = prog(f, sb - 6, sb + 2);
@@ -66,20 +74,20 @@ export const Q1Hook: React.FC = () => {
       {inK > 0 && (
         <AbsoluteFill style={{ opacity: inK }}>
           <Shot cam={cam}>
-            <Kitchen t={f} tickets={6} steam={0.9} flare={Math.max(flareAt(f, sb + 2) * 0.8, flareAt(f, st + 12) * 0.5)} hot={ip(f, [sb, LEN], [0.45, 0.9])} corner={drift} ac={1} chef={1} pass={1} />
+            <Kitchen t={f} tickets={6} steam={0.9} flare={Math.max(flareAt(f, sb + 2) * 0.8, flareAt(f, st - 5) * 0.5)} hot={ip(f, [sb, LEN], [0.45, 0.9])} corner={drift} ac={1} chef={1} pass={1} />
           </Shot>
         </AbsoluteFill>
       )}
       <TopFade to={850} />
       <Reticle x={s.x - 170} y={s.y - 120} w={340} h={200} p={rp} color="rgba(250,250,250,0.85)" len={30} thick={3} />
       <Stack top={380}>
-        <Display words={[{ w: "RESTAURANT", c: C.gold }]} at={-44} out={sb - 7} />
-        <Display words={["OWNER", "HO?"]} at={-36} out={sb - 7} />
+        <Display words={[{ w: "RESTAURANT", c: C.gold }]} at={-44} out={sb - 8} />
+        <Display words={["OWNER", "HO?"]} at={-36} out={sb - 8} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Sabse", "dangerous", "cheez"]} at={sb} perLetter={0.7} color={C.fa} />
-        <Display words={[{ w: "STOVE", c: C.gold }, "NAHI", "HO…"]} at={st - 4} />
-        <Display words={["TOH?"]} at={t2 - 3} />
+        <TypeOn words={["Sabse", "dangerous", "cheez"]} heard={sabse} perLetter={0.8} color={C.fa} />
+        <Display words={[{ w: "STOVE", c: C.gold }, "NAHI", "HO…"]} heard={stove} />
+        <Display words={["TOH?"]} heard={[t2]} />
       </Stack>
     </AbsoluteFill>
   );
@@ -90,20 +98,22 @@ export const Q1Hook: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const Q2Friday: React.FC = () => {
   const f = useCurrentFrame();
-  const fr = at("friday", "friday");
-  const fu = at("friday", "full");
-  const or = at("friday", "orders");
+  const friday = ats("friday", "friday", "nightW");
+  const full = ats("friday", "full", "fullW");
+  const orders = ats("friday", "orders", "nonstop");
+  const fw = full[1]; // the word "full": the room fills on it
+  const or = orders[0];
   const cam: Cam = { ...ROOM, z: 1.1 + prog(f, 0, Q_LEN.friday) * 0.09 };
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam}>
-        <Dining t={f + 100} full={ip(f, [0, fu - 4, fu + 14], [0.45, 0.5, 1])} manager={prog(f, or - 6, or + 4)} />
+        <Dining t={f + 100} full={ip(f, [0, fw - 4, fw + 12], [0.45, 0.5, 1])} manager={prog(f, or - 6, or + 4)} />
       </Shot>
       <TopFade to={880} />
       <Stack top={380}>
-        <TypeOn words={[{ w: "Friday", c: C.gold }, "night."]} at={fr} color={C.fa} size={64} />
-        <TypeOn words={["Restaurant", { w: "full.", c: C.gold }]} at={fu} color={C.fa} size={64} />
-        <TypeOn words={["Orders", { w: "nonstop.", c: C.gold }]} at={or} color={C.fa} size={64} />
+        <TypeOn words={[{ w: "Friday", c: C.gold }, "night."]} heard={friday} color={C.fa} size={64} />
+        <TypeOn words={["Restaurant", { w: "full.", c: C.gold }]} heard={full} color={C.fa} size={64} />
+        <TypeOn words={["Orders", { w: "nonstop.", c: C.gold }]} heard={orders} color={C.fa} size={64} />
       </Stack>
     </AbsoluteFill>
   );
@@ -114,9 +124,11 @@ export const Q2Friday: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const Q3Load: React.FC = () => {
   const f = useCurrentFrame();
-  const cues = [at("load", "fryer"), at("load", "exhaust"), at("load", "ac"), at("load", "fridge"), at("load", "lights")];
-  const sb = at("load", "sab");
-  const ld = at("load", "load");
+  const cues = ats("load", "fryer", "exhaust", "ac", "fridge", "lights");
+  const sab = ats("load", "sab", "sabEk", "saath");
+  const load = ats("load", "load", "loadPar");
+  const sb = sab[0];
+  const ld = load[0];
   const LEN = Q_LEN.load;
   const cam: Cam = { ...LOADC, z: 0.9 + prog(f, 0, LEN) * 0.05 };
   const pts = [
@@ -153,12 +165,12 @@ export const Q3Load: React.FC = () => {
         <circle cx={H.x} cy={H.y} r={18 * pulse} fill="none" stroke={C.gold} strokeWidth={4} opacity={prog(f, cues[0] + 6, cues[0] + 12)} />
       </svg>
       <Stack top={380}>
-        <TypeOn words={["Fryer,", "exhaust,", "AC,"]} at={cues[0]} out={sb - 5} perLetter={Math.max(0.8, (cues[2] - cues[0]) / 14)} color={C.fa} size={62} />
-        <TypeOn words={["fridge,", "lights"]} at={cues[3]} out={sb - 5} perLetter={Math.max(0.8, (cues[4] - cues[3]) / 7)} color={C.fa} size={62} />
+        <TypeOn words={["Fryer,", "exhaust,", "AC,"]} heard={cues.slice(0, 3)} out={sb - 7} color={C.fa} size={62} />
+        <TypeOn words={["fridge,", "lights"]} heard={cues.slice(3)} out={sb - 7} color={C.fa} size={62} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["sab", "ek", "saath"]} at={sb} color={C.fa} />
-        <Display words={[{ w: "LOAD", c: C.gold }, "PAR."]} at={ld - 3} />
+        <TypeOn words={["sab", "ek", "saath"]} heard={sab} color={C.fa} />
+        <Display words={[{ w: "LOAD", c: C.gold }, "PAR."]} heard={load} />
       </Stack>
     </AbsoluteFill>
   );
@@ -206,9 +218,12 @@ const Sense: React.FC<{ x: number; icon: string; label: string; f: number; a: nu
 
 export const Q4Point: React.FC = () => {
   const f = useCurrentFrame();
-  const pe = at("point", "peeche");
-  const po = at("point", "point");
-  const hw = at("point", "heatW");
+  const peeche = ats("point", "peeche", "peecheEk");
+  const elec = ats("point", "electrical", "pointW");
+  const heat = ats("point", "heatW", "heatHo", "raha", "heatHai");
+  const pe = peeche[0];
+  const po = elec[0]; // "electrical": the camera lands on the socket and the viewfinder closes on it
+  const hw = heat[0];
   const n1 = at("point", "naFlame");
   const n2 = at("point", "naSmoke");
   const n3 = at("point", "naSmell");
@@ -218,7 +233,7 @@ export const Q4Point: React.FC = () => {
   cam.z += prog(f, po + 22, LEN) * 0.16;
   cam.sx = noise1(f * 0.1, 4) * 1.2;
   const h = toScreen(cam, HOT.x, HOT.y);
-  const rp = prog(f, po, po + 10, E.out) * (1 - prog(f, n1 - 8, n1));
+  const rp = prog(f, po, po + 10, E.out) * (1 - prog(f, n1 - 10, n1 - 3));
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam}>
@@ -226,19 +241,20 @@ export const Q4Point: React.FC = () => {
       </Shot>
       <TopFade to={880} />
       <Reticle x={h.x - 110} y={h.y - 190} w={220} h={290} p={rp} color={C.gold} len={30} thick={3} />
-      <Tag x={h.x - 330} y={h.y - 150} p={prog(f, hw - 4, hw + 6, E.out) * (1 - prog(f, n1 - 8, n1))}>
+      <Tag x={h.x - 330} y={h.y - 150} p={prog(f, hw - 4, hw + 6, E.out) * (1 - prog(f, n1 - 10, n1 - 3))}>
         Overloaded socket
       </Tag>
       <Stack top={380}>
-        <TypeOn words={["Peeche", "ek"]} at={pe} out={hw - 6} color={C.fa} />
-        <Display words={[{ w: "ELECTRICAL", c: C.gold }, "POINT…"]} at={po - 3} out={hw - 6} />
+        <TypeOn words={["Peeche", "ek"]} heard={peeche} out={hw - 10} color={C.fa} />
+        <Display words={[{ w: "ELECTRICAL", c: C.gold }, "POINT…"]} heard={elec} out={hw - 10} />
       </Stack>
       <Stack top={380}>
-        <Display words={[{ w: "HEAT", c: C.gold }, "HO", "RAHA", "HAI."]} at={hw} out={n1 - 6} />
+        <Display words={[{ w: "HEAT", c: C.gold }, "HO", "RAHA", "HAI."]} heard={heat} out={n1 - 9} />
       </Stack>
-      <Sense x={240} icon="flame" label="flame" f={f} a={n1} />
-      <Sense x={540} icon="smoke" label="smoke" f={f} a={n2} />
-      <Sense x={840} icon="smell" label="smell" f={f} a={n3} />
+      {/* each badge is up as its "Na" is said; the strike crosses it on the word that follows */}
+      <Sense x={240} icon="flame" label="flame" f={f} a={n1 - 2} />
+      <Sense x={540} icon="smoke" label="smoke" f={f} a={n2 - 2} />
+      <Sense x={840} icon="smell" label="smell" f={f} a={n3 - 2} />
     </AbsoluteFill>
   );
 };
@@ -248,20 +264,25 @@ export const Q4Point: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const Q5Who: React.FC = () => {
   const f = useCurrentFrame();
-  const no = at("who", "notice");
-  const ch = at("who", "chef");
-  const ma = at("who", "manager");
-  const cu = at("who", "customers");
+  const [no, ka, kr] = ats("who", "notice", "kaun", "karega");
+  const chef = ats("who", "chef", "chefBusy", "chefHai");
+  const mgr = ats("who", "manager", "floor", "floorPar");
+  const cust = ats("who", "customers", "custKo", "pata", "pataNahi");
+  const ch = chef[0];
+  const ma = mgr[0];
+  const cu = cust[0];
   const LEN = Q_LEN.who;
-  const shot = f < ch - 2 ? 0 : f < ma - 2 ? 1 : f < cu - 2 ? 2 : 3;
+  // each person's shot cuts in three frames before the name, with the name already rising; the caption
+  // belongs to its shot and cuts with it
+  const shot = f < ch - 3 ? 0 : f < ma - 3 ? 1 : f < cu - 3 ? 2 : 3;
   const corner: Cam = { ...CORNER, z: 2.16 + prog(f, 0, ch) * 0.1 };
   const chefCam: Cam = { z: 1.5 + prog(f, ch, ma) * 0.08, cx: 540, cy: 1220, ay: 1300 };
   const mgrCam: Cam = { z: 1.34 + prog(f, ma, cu) * 0.08, cx: MANAGER.x, cy: 1290, ay: 1310 };
   const custCam: Cam = { z: 1.5 + prog(f, cu, LEN) * 0.1, cx: TABLES[0], cy: 1300, ay: 1300 };
-  const role = (word: string, rest: string[], a: number, out?: number) => (
+  const role = (word: string, rest: string[], heard: number[]) => (
     <Stack top={380}>
-      <Display words={[{ w: word, c: C.gold }]} at={a - 2} out={out} />
-      <TypeOn words={rest} at={a + 5} out={out} perLetter={0.7} color={C.fa} />
+      <Display words={[{ w: word, c: C.gold }]} heard={heard.slice(0, 1)} />
+      <TypeOn words={rest} heard={heard.slice(1)} perLetter={0.8} color={C.fa} />
     </Stack>
   );
   return (
@@ -287,13 +308,15 @@ export const Q5Who: React.FC = () => {
         </Shot>
       )}
       <TopFade to={880} />
-      <Stack top={380}>
-        <Display words={[{ w: "NOTICE", c: C.gold }, "KAUN"]} at={no} out={ch - 6} />
-        <Display words={["KAREGA?"]} at={no + 5} out={ch - 6} />
-      </Stack>
-      {role("CHEF", ["busy", "hai."], ch, ma - 5)}
-      {role("MANAGER", ["floor", "par."], ma, cu - 5)}
-      {role("CUSTOMERS", ["ko", "pata", "nahi."], cu)}
+      {shot === 0 && (
+        <Stack top={380}>
+          <Display words={[{ w: "NOTICE", c: C.gold }, "KAUN"]} heard={[no, ka]} />
+          <Display words={["KAREGA?"]} heard={[kr]} />
+        </Stack>
+      )}
+      {shot === 1 && role("CHEF", ["busy", "hai."], chef)}
+      {shot === 2 && role("MANAGER", ["floor", "par."], mgr)}
+      {shot === 3 && role("CUSTOMERS", ["ko", "pata", "nahi."], cust)}
     </AbsoluteFill>
   );
 };
@@ -303,9 +326,12 @@ export const Q5Who: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const Q6Night: React.FC = () => {
   const f = useCurrentFrame();
-  const ra = at("night", "raat");
-  const bd = at("night", "band");
-  const ko = at("night", "koi");
+  const raat = ats("night", "raat", "raatKo");
+  const band = ats("night", "band", "hone", "ke", "baad");
+  const koi = ats("night", "koi", "koiNahi");
+  const ra = raat[0];
+  const bd = band[0];
+  const ko = koi[0];
   const LEN = Q_LEN.night;
   const off = prog(f, ra - 4, ra + 12, E.inOut);
   const cam = lerpCam({ ...WIDE, z: 0.92 }, SPARKC, prog(f, bd - 8, bd + 22, E.cam));
@@ -339,11 +365,11 @@ export const Q6Night: React.FC = () => {
         Short circuit
       </Tag>
       <Stack top={380}>
-        <Display words={[{ w: "RAAT", c: C.gold }, "KO,"]} at={ra - 3} out={ko - 8} />
-        <TypeOn words={["band", "hone", "ke", "baad?"]} at={bd} out={ko - 8} perLetter={0.8} color={C.fa} />
+        <Display words={[{ w: "RAAT", c: C.gold }, "KO,"]} heard={raat} out={ko - 10} />
+        <TypeOn words={["band", "hone", "ke", "baad?"]} heard={band} out={ko - 10} perLetter={0.8} color={C.fa} />
       </Stack>
       <Stack top={380}>
-        <Display words={["KOI", { w: "NAHI.", c: C.gold }]} at={ko - 3} />
+        <Display words={["KOI", { w: "NAHI.", c: C.gold }]} heard={koi} />
       </Stack>
     </AbsoluteFill>
   );
@@ -354,11 +380,13 @@ export const Q6Night: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const Q7Gap: React.FC = () => {
   const f = useCurrentFrame();
-  const yh = at("gap", "yahin");
-  const vi = at("gap", "visible");
-  const wa = at("gap", "wait");
+  const yahin = ats("gap", "yahin", "gap", "gapHai");
+  const fire = ats("gap", "fireV", "visible", "visHone", "visKa");
+  const wait = ats("gap", "wait", "karoge");
+  const sys = ats("gap", "system", "sysKo");
+  const dekhne = ats("gap", "dekhne", "doge");
   const ya = at("gap", "ya");
-  const sy = at("gap", "system");
+  const sy = sys[0];
   const LEN = Q_LEN.gap;
   // the fire moves along the paper goods; then up to the ceiling: the Sentinel is there, already watching
   const UP: Cam = { z: 1.5, cx: UNIT.x - 30, cy: 1040, ay: 1190 };
@@ -374,16 +402,16 @@ export const Q7Gap: React.FC = () => {
       </Shot>
       <TopFade to={880} />
       <Stack top={380}>
-        <Display words={["YAHIN", { w: "GAP", c: C.gold }, "HAI."]} at={yh} out={vi - 5} />
+        <Display words={["YAHIN", { w: "GAP", c: C.gold }, "HAI."]} heard={yahin} out={fire[0] - 8} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Fire", "visible", "hone", "ka"]} at={vi} out={ya - 5} perLetter={0.7} color={C.fa} />
-        <Display words={[{ w: "WAIT", c: C.gold }, "KAROGE…"]} at={wa - 3} out={ya - 5} />
+        <TypeOn words={["Fire", "visible", "hone", "ka"]} heard={fire} out={ya - 8} perLetter={0.8} color={C.fa} />
+        <Display words={[{ w: "WAIT", c: C.gold }, "KAROGE…"]} heard={wait} out={ya - 8} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["ya"]} at={ya} color={C.fa} />
-        <Display words={[{ w: "SYSTEM", c: C.gold }, "KO"]} at={sy - 3} />
-        <TypeOn words={["dekhne", "doge?"]} at={sy + 8} perLetter={0.7} color={C.fa} />
+        <TypeOn words={["ya"]} heard={[ya]} color={C.fa} />
+        <Display words={[{ w: "SYSTEM", c: C.gold }, "KO"]} heard={sys} />
+        <TypeOn words={["dekhne", "doge?"]} heard={dekhne} perLetter={0.8} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
@@ -394,8 +422,9 @@ export const Q7Gap: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const Q8Product: React.FC = () => {
   const f = useCurrentFrame();
-  const pr = at("product", "pname");
-  const ce = at("product", "ceiling");
+  const name = ats("product", "pname", "sentinel");
+  const clean = ats("product", "clean", "agent", "variant");
+  const pr = name[0];
   const p = prog(f, -2, 9, E.out);
   const sweep = ip(f, [pr, pr + 26], [-30, 130], E.inOut);
   const CW = 840;
@@ -434,8 +463,8 @@ export const Q8Product: React.FC = () => {
         </Label>
       </div>
       <Stack top={380}>
-        <Display words={["THE", { w: "SENTINEL.", c: C.gold }]} at={pr - 3} />
-        <TypeOn words={["Clean", "agent", "variant."]} at={ce - 2} perLetter={0.6} color={C.fa} />
+        <Display words={["THE", { w: "SENTINEL.", c: C.gold }]} heard={name} />
+        <TypeOn words={["Clean", "agent", "variant."]} heard={clean} perLetter={0.8} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
@@ -444,18 +473,21 @@ export const Q8Product: React.FC = () => {
 /* ------------------------------------------------------------------ */
 /* 9 SYSTEM - "24/7 flame, heat monitor. Fire detected. Alert seedha phone par. Clean agent */
 /*             suppression, automatically."                              */
-/* The Sentinel senses flame (IR) and heat (rate of rise): no gas sensing and no camera, so the     */
-/* Protector's third chip and its photo are gone; the "photo" cue now carries "Fire detected".      */
+/* The Sentinel senses flame (IR) and heat (rate of rise): no gas sensing, no camera, no siren.      */
+/* Word by word: "24/7" - chip "Flame" - chip "Heat" - "monitor:"; the viewfinder closes on "Fire"   */
+/* and locks on "detected"; the phone comes up and the alert lands on "Alert", "PHONE PAR." on       */
+/* "phone"; the agent leaves the nozzle on "Clean agent suppression".                                */
 /* ------------------------------------------------------------------ */
 export const Q9System: React.FC = () => {
   const f = useCurrentFrame();
-  const tw = at("system", "tw");
-  const fl = at("system", "flame");
-  const he = at("system", "heat");
-  const ph = at("system", "photo");
-  const al = at("system", "alert");
-  const pn = at("system", "phone");
-  const wt = at("system", "water");
+  const [tw, fl, he, mo] = ats("system", "tw", "flame", "heat", "monitor");
+  const fireDet = ats("system", "fireDet", "detected");
+  const alert = ats("system", "alert", "seedha");
+  const phone = ats("system", "phone", "phonePar");
+  const sup = ats("system", "cleanSup", "agent2", "suppression");
+  const [fd, de] = fireDet;
+  const al = alert[0];
+  const wt = sup[0];
   const aw = at("system", "autoW");
   const LEN = Q_LEN.system;
   const cam: Cam = { ...SYS, z: SYS.z + prog(f, 0, LEN) * 0.08, sx: f >= wt ? noise1(f * 0.8, 2) * 1.1 : 0 };
@@ -463,9 +495,9 @@ export const Q9System: React.FC = () => {
   const sense = ip(f, [0, 6, wt - 6, wt + 2], [0.6, 1, 1, 0]);
   const mist = prog(f, wt + 4, wt + 20, E.out);
   const h = toScreen(cam, FIRE.x, FIRE.y - 40);
-  // "Fire detected": the viewfinder snaps onto the flame and pulses once; then the phone
-  const rp = prog(f, ph - 5, ph + 4, E.out) * (1 - prog(f, al - 6, al));
-  const lock = f >= ph ? Math.max(0, 1 - (f - ph) / 10) : 0;
+  // "Fire": the viewfinder closes on the flame; "detected": it locks, pulsing once; then the phone
+  const rp = prog(f, fd - 5, fd + 4, E.out) * (1 - prog(f, al - 6, al));
+  const lock = f >= de ? Math.max(0, 1 - (f - de) / 10) : 0;
   const back = prog(f, al - 6, al + 3, E.inOut) * (1 - prog(f, wt - 8, wt, E.inOut));
   const pp = prog(f, al - 5, al + 6, E.out) * (1 - prog(f, wt - 7, wt - 1, E.in));
   const note = prog(f, al + 5, al + 14, E.out);
@@ -484,19 +516,19 @@ export const Q9System: React.FC = () => {
         </div>
       )}
       <Stack top={380}>
-        <TypeOn words={[{ w: "24/7", c: C.gold }, "monitor:"]} at={tw} out={ph - 5} perLetter={0.7} color={C.fa} />
-        <Chips names={["Flame", "Heat"]} on={[fl, he]} f={f} out={ph - 5} />
+        <TypeOn words={[{ w: "24/7", c: C.gold }, "monitor:"]} heard={[tw, mo]} out={fd - 10} perLetter={0.7} color={C.fa} />
+        <Chips names={["Flame", "Heat"]} on={[fl - 2, he - 2]} f={f} out={fd - 10} />
       </Stack>
       <Stack top={380}>
-        <Display words={[{ w: "FIRE", c: C.gold }, "DETECTED."]} at={ph - 2} out={al - 6} />
+        <Display words={[{ w: "FIRE", c: C.gold }, "DETECTED."]} heard={fireDet} out={al - 8} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Alert", "seedha"]} at={al} out={wt - 5} color={C.fa} />
-        <Display words={[{ w: "PHONE", c: C.gold }, "PAR."]} at={pn} out={wt - 5} />
+        <TypeOn words={["Alert", "seedha"]} heard={alert} out={wt - 8} color={C.fa} />
+        <Display words={[{ w: "PHONE", c: C.gold }, "PAR."]} heard={phone} out={wt - 8} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Clean", "agent", "suppression,"]} at={wt} perLetter={Math.max(0.6, (aw - wt - 6) / 22)} color={C.fa} />
-        <Display words={[{ w: "AUTOMATICALLY.", c: C.gold }]} at={aw - 3} />
+        <TypeOn words={["Clean", "agent", "suppression,"]} heard={sup} perLetter={0.9} color={C.fa} />
+        <Display words={[{ w: "AUTOMATICALLY.", c: C.gold }]} heard={[aw]} />
       </Stack>
     </AbsoluteFill>
   );
@@ -507,10 +539,14 @@ export const Q9System: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const Q10Both: React.FC = () => {
   const f = useCurrentFrame();
-  const bu = at("both", "busy");
-  const em = at("both", "empty");
-  const ins = at("both", "insaan");
-  const wn = at("both", "waitNahi");
+  const busy = ats("both", "busy", "dinner");
+  const empty = ats("both", "empty", "restaurantW");
+  const insaan = ats("both", "insaan", "insaanKa");
+  const waitNahi = ats("both", "waitNahi", "nahi2");
+  const y2 = at("both", "ya2");
+  const bu = busy[0];
+  const em = empty[0];
+  const ins = insaan[0];
   const LEN = Q_LEN.both;
   const off = prog(f, em - 5, em + 9, E.inOut);
   const cam: Cam = { z: 0.9 + prog(f, 0, LEN) * 0.05, cx: 700, cy: 1190, ay: 1236 };
@@ -521,15 +557,15 @@ export const Q10Both: React.FC = () => {
       </Shot>
       <TopFade to={880} />
       <Stack top={380}>
-        <Display words={["BUSY", "DINNER"]} at={bu - 2} out={em - 5} />
+        <Display words={["BUSY", "DINNER"]} heard={busy} out={y2 - 8} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["ya"]} at={em - 3} out={ins - 5} color={C.fa} />
-        <Display words={[{ w: "EMPTY", c: C.gold }, "RESTAURANT"]} at={em} out={ins - 5} />
+        <TypeOn words={["ya"]} heard={[y2]} out={ins - 8} color={C.fa} />
+        <Display words={[{ w: "EMPTY", c: C.gold }, "RESTAURANT"]} heard={empty} out={ins - 8} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["insaan", "ka"]} at={ins} color={C.fa} />
-        <Display words={["WAIT", { w: "NAHI.", c: C.gold }]} at={wn - 3} />
+        <TypeOn words={["insaan", "ka"]} heard={insaan} color={C.fa} />
+        <Display words={["WAIT", { w: "NAHI.", c: C.gold }]} heard={waitNahi} />
       </Stack>
     </AbsoluteFill>
   );
@@ -540,8 +576,9 @@ export const Q10Both: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const Q11NextDay: React.FC = () => {
   const f = useCurrentFrame();
-  const ef = at("nextday", "ekFire");
-  const bw = at("nextday", "bandW");
+  const ek = ats("nextday", "ekFire", "fire2", "nextDay", "day", "dayKa", "service");
+  const bhi = ats("nextday", "bhi", "bandW");
+  const kar = ats("nextday", "kar", "sakti", "saktiHai");
   const LEN = Q_LEN.nextday;
   const cam: Cam = { ...STREET, z: 1.06 + prog(f, 0, LEN) * 0.08 };
   return (
@@ -551,9 +588,9 @@ export const Q11NextDay: React.FC = () => {
       </Shot>
       <TopFade to={850} />
       <Stack top={380}>
-        <TypeOn words={["Ek", "fire", "next", "day", "ka", "service"]} at={ef} perLetter={Math.max(0.7, (bw - ef - 8) / 23)} color={C.fa} />
-        <Display words={["BHI", { w: "BAND", c: C.gold }]} at={bw - 5} />
-        <TypeOn words={["kar", "sakti", "hai."]} at={bw + 6} perLetter={0.7} color={C.fa} />
+        <TypeOn words={["Ek", "fire", "next", "day", "ka", "service"]} heard={ek} perLetter={0.8} color={C.fa} />
+        <Display words={["BHI", { w: "BAND", c: C.gold }]} heard={bhi} />
+        <TypeOn words={["kar", "sakti", "hai."]} heard={kar} perLetter={0.8} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
@@ -571,18 +608,19 @@ const WHATSAPP = "+91 79080 54311";
 export const Q12End: React.FC = () => {
   const f = useCurrentFrame();
   const tp = at("end", "tp");
-  const lg = at("end", "logo");
+  const lg = at("end", "logo"); // "by": the emblem
+  const fk = at("end", "fireKnight"); // "The Fire Knight": the wordmark wipes on
   const dm = at("end", "dm");
-  const em = prog(f, lg, lg + 14, E.out);
+  const em = prog(f, lg - 2, lg + 12, E.out);
   const sheen = ip(f, [lg + 10, lg + 36], [-30, 130], E.inOut);
-  const wm = prog(f, lg + 6, lg + 18, E.out);
-  const tag = prog(f, lg + 16, lg + 26, E.out);
+  const wm = prog(f, fk - 2, fk + 10, E.out);
+  const tag = prog(f, fk + 12, fk + 22, E.out);
   const cta = prog(f, dm - 6, dm + 6, E.out);
   const num = prog(f, dm + 6, dm + 16, E.out);
   const emblemSrc = staticFile("brand/emblem.png");
   const top = 470;
   const tagTop = top + EMBLEM_H + 40 + WORD_H + 40;
-  const tpP = prog(f, tp, tp + 9, E.out);
+  const tpP = prog(f, tp - 3, tp + 6, E.out);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       {/* "The Sentinel" - then - "by The Fire Knight" */}

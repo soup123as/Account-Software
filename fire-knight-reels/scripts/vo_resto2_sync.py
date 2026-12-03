@@ -1,21 +1,23 @@
 """Sync the Restaurant Owners 2 reel to the client's ElevenLabs voiceover.
 
-usage: python3 scripts/vo_resto2_sync.py [--gscale 0.6] [--gmax 9] [--total 0] [--hold 1.9] [--mute 20-25,29] [--dry]
+usage: python3 scripts/vo_resto2_sync.py [--gscale 0.6] [--gmax 9] [--total 0] [--hold 1.9] [--mute 22-28,32] [--dry]
 
   --gscale every pause between two phrases is shortened to this fraction of its length (1 keeps the
            recording exactly as it is). Scaling, not capping, keeps the reader's own rhythm: the long
-           pauses after the hook, before "Notice kaun karega?" and before "The Protector" stay the longest.
+           pauses after the hook, before "Notice kaun karega?" and before "The Sentinel" stay the longest.
   --gmax   an upper limit on any pause after scaling, in seconds.
            Only silence is shortened: no word is cut and the voice keeps its recorded speed.
   --total  if > 0, also change the tempo (pitch kept) so that the whole reel is exactly this many seconds.
   --hold   how long the logo holds after the last word.
   --mute   phrase numbers (from 1; ranges allowed) to silence in the voice track while keeping their time,
-           for lines the picture no longer matches. The product changed from the Protector to the Sentinel
-           after this take was recorded, so the product lines are silenced until a new take arrives.
+           for lines the picture no longer matches (a product or a wording changed after the take was
+           recorded). Not needed for the current take: it was recorded from the Sentinel script.
 
 It finds the pauses itself (ffmpeg silencedetect, -38 dB, 0.18 s), so the recording's phrases must be the
-30 listed in PHRASES, in order. The words inside the longer phrases were located by hand from the
-recording's level (dips between words); their times are in WORDS, in seconds of the ORIGINAL recording.
+33 listed in PHRASES, in order. Every word a caption or a picture event follows has its own cue: the words
+inside a phrase were located by hand from the recording's level (the dips and the s/f/t bursts between
+words) and each was checked by transcribing the audio before it and from it onward. Their times are in
+WORDS, in seconds of the ORIGINAL recording, so they survive any change to the pause shortening.
 
 Writes public/audio/vo-resto2-sync.wav and src/resto2/timing.ts, prints the cue sheet, and checks the
 written audio: the level curve of every phrase of the recording is looked for around the time the sheet
@@ -53,94 +55,170 @@ LEAD = 0.08  # a breath of silence before the first word
 
 # the recording, phrase by phrase (one per pause), with the scene each one opens
 PHRASES = [
-    ("hook", "Restaurant owner ho?"),
+    ("hook", "Restaurant owner ho?"),  # 1
     (None, "Sabse dangerous cheez stove nahi ho..."),
     (None, "toh?"),
-    ("friday", "Friday night."),
+    ("friday", "Friday night."),  # 4
     (None, "Restaurant full."),
     (None, "Orders nonstop."),
-    ("load", "Fryer, exhaust, AC, fridge, lights... sab ek saath load par."),
-    ("point", "Aur peeche ek electrical point..."),
+    ("load", "Fryer, exhaust, AC, fridge, lights..."),  # 7
+    (None, "sab ek saath load par."),
+    ("point", "Aur peeche ek electrical point..."),  # 9
     (None, "heat ho raha hai."),
-    (None, "Na flame. Na smoke. Na smell."),
-    ("who", "Notice kaun karega?"),
+    (None, "Na flame. Na smoke."),
+    (None, "Na smell."),
+    ("who", "Notice kaun karega?"),  # 13
     (None, "Chef busy hai."),
     (None, "Manager floor par."),
     (None, "Customers ko pata nahi."),
-    ("night", "Aur raat ko,"),
-    (None, "band hone ke baad?"),
+    ("night", "Aur raat ko, band hone ke baad?"),  # 17
     (None, "Koi nahi."),
-    ("gap", "Yahin gap hai."),
-    (None, "Fire visible hone ka wait karoge... ya system ko dekhne doge?"),
-    ("product", "The Protector."),
-    (None, "Ceiling-mounted."),
-    ("system", "Twenty-four seven flame, heat, gas monitor."),
-    (None, "Photo capture."),
+    ("gap", "Yahin gap hai."),  # 19
+    (None, "Fire visible hone ka wait karoge..."),
+    (None, "ya system ko dekhne doge?"),
+    ("product", "The Sentinel."),  # 22
+    (None, "Clean agent variant."),
+    ("system", "Twenty-four seven flame, heat monitor."),  # 24
+    (None, "Fire detected."),
     (None, "Alert seedha phone par."),
-    (None, "Water-based suppression, automatically."),
-    ("both", "Busy dinner ho ya empty restaurant..."),
+    (None, "Clean agent suppression,"),
+    (None, "automatically."),
+    ("both", "Busy dinner ho ya empty restaurant..."),  # 29
     (None, "insaan ka wait nahi."),
-    ("nextday", "Ek fire next day ka service bhi band kar sakti hai."),
-    ("end", "The Protector..."),
+    ("nextday", "Ek fire next day ka service bhi band kar sakti hai."),  # 31
+    ("end", "The Sentinel..."),  # 32
     (None, "by The Fire Knight."),
 ]
 
-# cue -> (phrase number from 1, time in the ORIGINAL recording or None for the start of the phrase)
+# cue -> (phrase number from 1, time in the ORIGINAL recording or None for the start of the phrase).
+# One cue per word that something on screen follows; the comment is the word the cue marks.
 WORDS = {
     "owner": (1, None),
+    # 2  Sabse dangerous cheez stove nahi ho...
     "sabse": (2, None),
-    "stove": (2, 3.20),
+    "dangerous": (2, 1.96),
+    "cheez": (2, 2.45),
+    "stove": (2, 2.94),
+    "stoveNahi": (2, 3.33),  # nahi
+    "stoveHo": (2, 3.60),  # ho
     "toh2": (3, None),
+    # 4-6  Friday night. Restaurant full. Orders nonstop.
     "friday": (4, None),
-    "full": (5, None),
+    "nightW": (4, 5.46),  # night
+    "full": (5, None),  # Restaurant
+    "fullW": (5, 6.72),  # full
     "orders": (6, None),
-    "fryer": (7, 9.12),
-    "exhaust": (7, 9.78),
-    "ac": (7, 10.62),
-    "fridge": (7, 11.34),
-    "lights": (7, 11.82),
-    "sab": (7, 12.64),
-    "load": (7, 13.62),
-    "peeche": (8, 14.66),
-    "point": (8, 15.33),
-    "heatW": (9, None),
-    "naFlame": (10, None),
-    "naSmoke": (10, 18.56),
-    "naSmell": (10, 19.39),
-    "notice": (11, None),
-    "chef": (12, None),
-    "manager": (13, None),
-    "customers": (14, None),
-    "raat": (15, 25.50),
-    "band": (16, None),
-    "koi": (17, None),
-    "yahin": (18, None),
-    "gap": (18, 28.62),
-    "visible": (19, None),
-    "wait": (19, 30.60),
-    "ya": (19, 31.82),
-    "system": (19, 31.98),
-    "pname": (20, None),  # the product's name
-    "ceiling": (21, None),
-    "tw": (22, None),
-    "flame": (22, 36.76),
-    "heat": (22, 37.34),
-    "gas": (22, 37.72),
-    "monitor": (22, 38.08),
-    "photo": (23, None),
-    "alert": (24, None),
-    "phone": (24, 40.66),
-    "water": (25, None),
-    "autoW": (25, 42.65),
-    "busy": (26, None),
-    "empty": (26, 44.50),
-    "insaan": (27, None),
-    "waitNahi": (27, 46.40),
-    "ekFire": (28, None),
-    "nextDay": (28, 47.98),
-    "bandW": (28, 49.10),
-    "tp": (29, None),
-    "logo": (30, None),
+    "nonstop": (6, 7.91),
+    # 7-8  Fryer, exhaust, AC, fridge, lights... sab ek saath load par.
+    "fryer": (7, None),
+    "exhaust": (7, 9.65),
+    "ac": (7, 10.46),
+    "fridge": (7, 11.05),
+    "lights": (7, 11.71),
+    "sab": (8, None),
+    "sabEk": (8, 12.99),  # ek
+    "saath": (8, 13.19),
+    "load": (8, 13.44),
+    "loadPar": (8, 13.70),  # par
+    # 9-12  Aur peeche ek electrical point... heat ho raha hai. Na flame. Na smoke. Na smell.
+    "peeche": (9, 14.44),
+    "peecheEk": (9, 14.93),  # ek
+    "electrical": (9, 15.08),
+    "pointW": (9, 15.63),  # point
+    "heatW": (10, None),  # heat
+    "heatHo": (10, 16.60),  # ho
+    "raha": (10, 16.77),
+    "heatHai": (10, 16.93),  # hai
+    "naFlame": (11, None),
+    "naSmoke": (11, 18.32),
+    "naSmell": (12, None),
+    # 13-16  Notice kaun karega? Chef busy hai. Manager floor par. Customers ko pata nahi.
+    "notice": (13, None),
+    "kaun": (13, 20.49),
+    "karega": (13, 20.67),
+    "chef": (14, None),
+    "chefBusy": (14, 21.72),  # busy
+    "chefHai": (14, 21.97),  # hai
+    "manager": (15, None),
+    "floor": (15, 22.96),
+    "floorPar": (15, 23.31),  # par
+    "customers": (16, None),
+    "custKo": (16, 24.26),  # ko
+    "pata": (16, 24.375),
+    "pataNahi": (16, 24.58),  # nahi
+    # 17-18  Aur raat ko, band hone ke baad? Koi nahi.
+    "raat": (17, 25.33),
+    "raatKo": (17, 25.64),  # ko
+    "band": (17, 25.97),
+    "hone": (17, 26.18),
+    "ke": (17, 26.44),
+    "baad": (17, 26.55),
+    "koi": (18, None),
+    "koiNahi": (18, 27.39),  # nahi
+    # 19-21  Yahin gap hai. Fire visible hone ka wait karoge... ya system ko dekhne doge?
+    "yahin": (19, None),
+    "gap": (19, 28.46),
+    "gapHai": (19, 28.67),  # hai
+    "fireV": (20, None),  # Fire
+    "visible": (20, 29.59),
+    "visHone": (20, 30.02),  # hone
+    "visKa": (20, 30.23),  # ka
+    "wait": (20, 30.36),
+    "karoge": (20, 30.57),
+    "ya": (21, None),
+    "system": (21, 31.70),
+    "sysKo": (21, 32.16),  # ko
+    "dekhne": (21, 32.26),
+    "doge": (21, 32.52),
+    # 22-23  The Sentinel. Clean agent variant.
+    "pname": (22, None),  # The (the product's name)
+    "sentinel": (22, 33.54),
+    "clean": (23, None),
+    "agent": (23, 34.77),
+    "variant": (23, 35.08),
+    # 24  Twenty-four seven flame, heat monitor.
+    "tw": (24, None),
+    "flame": (24, 36.66),
+    "heat": (24, 37.26),
+    "monitor": (24, 37.58),
+    # 25-28  Fire detected. Alert seedha phone par. Clean agent suppression, automatically.
+    "fireDet": (25, None),  # Fire
+    "detected": (25, 38.68),
+    "alert": (26, None),
+    "seedha": (26, 39.81),
+    "phone": (26, 40.28),
+    "phonePar": (26, 40.60),  # par
+    "cleanSup": (27, None),  # Clean
+    "agent2": (27, 41.38),  # agent
+    "suppression": (27, 41.64),
+    "autoW": (28, None),  # automatically
+    # 29-30  Busy dinner ho ya empty restaurant... insaan ka wait nahi.
+    "busy": (29, None),
+    "dinner": (29, 43.84),
+    "ya2": (29, 44.42),  # ya
+    "empty": (29, 44.59),
+    "restaurantW": (29, 44.91),  # restaurant
+    "insaan": (30, None),
+    "insaanKa": (30, 46.35),  # ka
+    "waitNahi": (30, 46.44),  # wait
+    "nahi2": (30, 46.65),  # nahi
+    # 31  Ek fire next day ka service bhi band kar sakti hai.
+    "ekFire": (31, None),  # Ek
+    "fire2": (31, 47.50),  # fire
+    "nextDay": (31, 47.87),  # next
+    "day": (31, 48.27),
+    "dayKa": (31, 48.41),  # ka
+    "service": (31, 48.49),
+    "bhi": (31, 48.86),
+    "bandW": (31, 49.08),  # band
+    "kar": (31, 49.29),
+    "sakti": (31, 49.37),
+    "saktiHai": (31, 49.70),  # hai
+    # 32-33  The Sentinel... by The Fire Knight.
+    "tp": (32, None),  # The
+    "tpSentinel": (32, 50.41),  # Sentinel
+    "logo": (33, None),  # by
+    "fireKnight": (33, 51.50),  # The Fire Knight
 }
 
 
@@ -174,6 +252,13 @@ x, sr = sf.read(tmp, dtype="float32")
 dur = len(x) / sr
 segs = phrases(silences(SRC), dur)
 assert len(segs) == len(PHRASES), "found %d phrases in the recording, expected %d" % (len(segs), len(PHRASES))
+_last = {}
+for _k, (_n, _w) in WORDS.items():
+    _a, _b = segs[_n - 1]
+    _t = _a if _w is None else _w
+    assert _a - 0.05 <= _t < _b, "cue %s (%.2f s) is outside phrase %d (%.2f-%.2f s)" % (_k, _t, _n, _a, _b)
+    assert _t >= _last.get(_n, 0.0), "cue %s is earlier than the cue before it in phrase %d" % (_k, _n)
+    _last[_n] = _t
 
 # --- shorten the pauses; nothing else is touched ---
 cap = lambda g: min(g * GSCALE, GMAX)
@@ -229,9 +314,9 @@ for i, (scene, text) in enumerate(PHRASES):
 muted = ""
 if MUTE:
     muted = (
-        " * THE PRODUCT IS NOW THE SENTINEL: the lines marked [silent] below are what this recording says, they\n"
-        " * are silenced in the voice track and keep their time, and the picture shows the Sentinel lines in their\n"
-        " * place (see scenes.tsx). Record a new take from VO_ELEVENLABS_40s.txt, then drop --mute.\n"
+        " * The lines marked [silent] below are what the recording says: the picture no longer matches them, so\n"
+        " * they are silenced in the voice track and keep their time (see scenes.tsx). Record a new take from\n"
+        " * VO_ELEVENLABS_40s.txt, then drop --mute.\n"
     )
 
 sheet = (
@@ -240,8 +325,10 @@ sheet = (
  * SYNCED TO THE CLIENT'S ELEVENLABS VOICEOVER (public/audio/vo-resto2.mp3, %.2f s, %d words).
  * Written by scripts/vo_resto2_sync.py: %s. No word is cut.
  * Voice track: public/audio/vo-resto2-sync.wav (%.2f s). Reel = voice + %.1f s logo hold = %.2f s.
- * Phrase starts and ends are measured; the words inside the longer phrases were located by hand from the
- * recording's level. Scenes read their beats with at(scene, cue); scripts/sound_resto2.py parses this file.
+ * Phrase starts and ends are measured; the words inside a phrase were located by hand from the recording's
+ * level and checked by ear-by-machine (a transcript of the audio before and from each one). Every caption
+ * word and picture event has its own cue. Scenes read their beats with at(scene, cue) and ats(scene, ...cues);
+ * scripts/sound_resto2.py parses this file.
 %s *
 %s
  */
