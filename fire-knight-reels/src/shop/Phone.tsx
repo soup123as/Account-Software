@@ -15,6 +15,7 @@ export const Phone: React.FC<{
   title?: string;
   body?: string;
   danger?: boolean;
+  day?: string;
 }> = ({
   mode,
   t,
@@ -25,6 +26,7 @@ export const Phone: React.FC<{
   title = "Fire alert: aapki dukaan",
   body = "Fire detected · tap to view",
   danger = false,
+  day = "Thursday",
 }) => {
   const buzz = ring > 0 && mode === "call" ? Math.sin(t * 2.6) * 3 * (Math.sin(t * 0.21) > 0 ? 1 : 0) * ring : 0;
   return (
@@ -90,7 +92,7 @@ export const Phone: React.FC<{
           </>
         ) : (
           <>
-            <div style={{ position: "absolute", top: 100, width: "100%", textAlign: "center", fontSize: 22, opacity: 0.7 }}>Thursday</div>
+            <div style={{ position: "absolute", top: 100, width: "100%", textAlign: "center", fontSize: 22, opacity: 0.7 }}>{day}</div>
             <div style={{ position: "absolute", top: 126, width: "100%", textAlign: "center", fontSize: 112, fontWeight: 500, letterSpacing: "-0.04em" }}>{time}</div>
             <div
               style={{

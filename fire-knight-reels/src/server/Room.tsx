@@ -58,8 +58,8 @@ const led = (seed: number, t: number, ok: number, base: string) => {
   return { c: base, o: blink };
 };
 
-/** The equipment behind the mesh door (no lights; LEDs are drawn after the darkness pass). */
-const RackBody: React.FC<{ x: number; kind: "server" | "network" | "storage" }> = ({ x, kind }) => {
+/** The equipment behind the mesh door (no lights; LEDs are drawn after the darkness pass). Needs the defs rmRack and rmMesh. */
+export const RackBody: React.FC<{ x: number; kind: "server" | "network" | "storage" }> = ({ x, kind }) => {
   const rows: React.ReactNode[] = [];
   const ix = x + 14;
   const iw = RACK.w - 28;
@@ -172,7 +172,7 @@ const RackBody: React.FC<{ x: number; kind: "server" | "network" | "storage" }> 
 };
 
 /** The LEDs of one rack, bright on top of the darkness. */
-const RackLeds: React.FC<{ x: number; kind: "server" | "network" | "storage"; t: number; ok: number; r: number }> = ({ x, kind, t, ok, r }) => {
+export const RackLeds: React.FC<{ x: number; kind: "server" | "network" | "storage"; t: number; ok: number; r: number }> = ({ x, kind, t, ok, r }) => {
   const dots: React.ReactNode[] = [];
   const ix = x + 14;
   const push = (px: number, py: number, base: string, s: number) => {

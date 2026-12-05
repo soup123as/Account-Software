@@ -38,6 +38,8 @@ import { R_TOTAL } from "./resto/timing";
 import { RestaurantPoint, resto2Defaults } from "./resto2/RestaurantPoint";
 import { Q_TOTAL } from "./resto2/timing";
 import { RestaurantThumbnail } from "./resto2/RestaurantThumbnail";
+import { CorporateMonday, corpDefaults } from "./corp/CorporateMonday";
+import { Q_TOTAL as K_TOTAL } from "./corp/timing";
 import { FPS, H, SCENES, TOTAL, W } from "./fk/theme";
 import { Grain, SafeGuide, Vignette } from "./fk/ui";
 
@@ -102,6 +104,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="RestaurantDay" component={RestaurantDay} durationInFrames={R_TOTAL} fps={FPS} width={W} height={H} defaultProps={restoDefaults} />
     <Composition id="RestaurantPoint" component={RestaurantPoint} durationInFrames={Q_TOTAL} fps={FPS} width={W} height={H} defaultProps={resto2Defaults} />
     <Still id="RestaurantThumbnail" component={RestaurantThumbnail} width={W} height={H} defaultProps={{ t: 5 }} />
+    <Composition id="CorporateMonday" component={CorporateMonday} durationInFrames={K_TOTAL} fps={FPS} width={W} height={H} defaultProps={corpDefaults} />
     <Folder name="TruckOwners-Scenes">
       <Composition id="T1-Hook" component={t1} durationInFrames={110} fps={FPS} width={W} height={H} defaultProps={{ showSafe: false }} />
     </Folder>

@@ -1,7 +1,7 @@
 # Fire Knight facts bank
 
 Use only what is here. Re-read the product page before using anything else, and mark unverified lines `[VERIFY]`.
-Ranger and homepage lines were read from thefireknight.in on 17 Nov 2026. The other product lines come from the earlier reel playbook, so re-check them on the site before using a number.
+Ranger and homepage lines were read from thefireknight.in on 17 Nov 2026, the Sentinel brochure on 3 Dec 2026 and the Comodo page on 5 Dec 2026. The Protector and Guardian lines come from the earlier reel playbook, so re-check them on the site before using a number.
 
 ## Company (homepage)
 - Positioning: "India's Autonomous Fire Suppression Systems" · "Advanced Fire Protection Built for India" · "Five Systems. Every Fire Risk Covered." · "Built Different. Proven Different."
@@ -31,13 +31,26 @@ Source: `https://thefireknight.in/wp-content/uploads/2026/06/sentinael-brochure_
 - **Not in the brochure:** gas sensing, a camera or photo, a siren, an emergency light, ceiling mounting, a clean agent, other tank sizes. Do not show or say any of these for the Sentinel unless the client states it (see below).
 - **Client's statement, 3 Dec 2026** (feedback on the Restaurant Owners 2 reel, which had shown the Protector): "The Sentinel Clean Agent variant is suitable for electrical fire applications. Sentinel is available in both water-based and clean agent variants, with larger tank capacities. For fires involving kitchen stoves, the Sentinel Water-Based variant can be considered. Therefore, Sentinel offers greater versatility and is a more suitable option for restaurant fire suppression requirements." So for **restaurants the product is the Sentinel**: clean agent variant when the fire shown is electrical, water-based variant for a stove fire. The clean agent variant and the larger tanks rest on this statement alone; the client mentioned a brochure for them that never reached us, so ask for it before stating a tank size or naming the agent.
 
+## The Comodo (product page, read 5 Dec 2026)
+Source: `https://thefireknight.in/product/the-comodo` ("Compact Fire Safety for Enclosed & High-Value Spaces").
+- **What it is:** "Wall-mounted, self-contained, and manually operable." Three sizes, 0.5 / 1.0 / 1.8 L; black or white finish; "Auto + Manual"; IP rated (no rating number given); no plumbing or complex wiring.
+- **Where it goes:** "built for the spaces conventional protection overlooks — electrical cabinets, server rooms, battery enclosures, telecom shelters, and compact mobile structures, where fires often start unseen long before anyone notices". Applications listed: server rooms, UPS rooms, generator enclosures; caravans and motorhomes; boats; heritage buildings and museums; storage areas and compact enclosures. "The 0.5L suits very small enclosed spaces. The 1.0L covers medium confined areas. The 1.8L is recommended for larger or higher-risk compact environments."
+- **The page's own sequence:** it "monitors its zone, detects a threat early, verifies it with an integrated camera, alerts you instantly, and suppresses the fire — all without anyone present". A script line such as "monitor karta hai, threat detect karta hai, camera se verify karta hai, alert bhejta hai, aur automatic suppression initiate kar sakta hai" rests on this sentence. Keep the script's "kar sakta hai"; never turn it into a promise.
+- **Detection:** "infrared flame detection aligned with rate-of-rise temperature monitoring". The page lists no other sensing (no gas, no smoke).
+- **Camera:** "captures a still image when a threat is detected — supporting investigation, insurance documentation, and system review"; "visual confirmation before automatic activation". Show a still image, not a video feed.
+- **Alerts:** "Instant alerts via app, SMS, or email" (fire detection, low battery, system fault); the app or a desktop platform; optional 24-hour command centre.
+- **Activation:** automatic; manual (lift it off the bracket, aim it, press the button at the end of the cylinder); remote "via mobile app or desktop interface".
+- **Fittings:** wall bracket, a 90-degree pipe fitting for a downward spray, a 90-degree adjustable sensor bracket (outward or downward).
+- **Suppressant: water-based.** "Water-based suppressant is automatically deployed to control and suppress the fire and prevent its spread." The FAQ calls it "suitable for sensitive environments" and adds: "For specific applications, please confirm compatibility with The Fire Knight team before installation." The client's own rule is that water is never shown on or around anything electrical, so a discharge inside an electrical cabinet or near a rack is drawn as a fine white fog (no drops, nothing wet), captioned with the script's words only, and **flagged for the client to confirm every time**.
+- **Not on the page:** where the unit sits inside a cabinet (at the top is our drawing), a siren, a strobe, response times, the area one unit covers, dimensions ("contact our team").
+- The page's footer says "Patented technology"; the claims guard still applies ("patent application").
+
 ## Other products (earlier playbook; re-check before using numbers)
-- **Comodo** (server and UPS rooms, generator enclosures, electrical cabinets, battery enclosures, telecom shelters): 0.5 / 1.0 / 1.8 L, wall-mounted, no plumbing. IR flame plus rate-of-rise. A camera takes a still before activation. Automatic, manual or remote activation. App / SMS / email alerts.
 - **Protector** (homes, offices, shops, clinics, hotels): ceiling-mounted, 10 L or 15 L, up to 6 m × 6 m per unit. Flame, rate-of-rise and CO / CO₂ / methane sensing (multi-sensor agreement). Camera still, siren, emergency light. Water-based, non-toxic, biodegradable. No plumbing. **Not for restaurant reels:** the client moved those to the Sentinel on 3 Dec 2026.
 - **Guardian** (substations, towers, yards, farms, forests): 360° infrared detection, up to 60 m diameter per unit, 1,000 / 2,000 / 3,000 L tank, 2 or 4 nozzles, up to 12 min continuous discharge. Solar-supported. Water-based retardant.
 
 ## Claims guard
 - Call the products "fire suppression aids". Never say: extinguishes, puts out any fire, 100%, guaranteed, replaces your extinguisher, patented, DGMS/AIS/BIS/NFPA approved.
 - No response-time numbers or activation thresholds on screen.
-- Label conceptual sequences `Conceptual illustration`.
+- No "Conceptual illustration" / "Illustrative display" labels on screen: the client had them removed on 25 Nov 2026. Say what is illustrative in the hand-over note instead.
 - No named incidents, people, companies, competitors or third-party logos.
