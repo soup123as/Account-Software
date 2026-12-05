@@ -384,6 +384,13 @@ export const K6Stakes: React.FC = () => {
         </Shot>
       )}
       <TopFade to={880} />
+      {/* the door runs on from the scene before, so its caption does too: it leaves here, before "Ab" */}
+      {f < 8 && (
+        <Stack top={380}>
+          <TypeOn words={["Aur", "electrical", "room", "se"]} at={-60} out={0} color={C.fa} />
+          <Display words={[{ w: "SMOKE.", c: C.gold }]} at={-60} out={0} />
+        </Stack>
+      )}
       {shot === 0 && (
         <Stack top={380}>
           <TypeOn words={["Ab", "problem", "sirf"]} heard={ab} color={C.fa} />
