@@ -1,13 +1,22 @@
-"""Corporate Owners reel (the Comodo): the cue sheet BEFORE the client's voiceover exists.
+"""Corporate Owners reel (the Comodo): the cue sheet BEFORE the client's voiceover existed.
 
-Writes src/corp/timing.ts with one cue per caption word, timed at this client's speaking pace
-(about 2.6 words a second including pauses, measured on their last two ElevenLabs takes).
-When the recording arrives, a vo_corp_sync.py written from scripts/vo_resto2_sync.py replaces
-this file's output: the cue names stay the same, so re-syncing is a data edit plus a sound rerun.
+SUPERSEDED: the recording arrived on 7 Dec 2026 and src/corp/timing.ts is now written by
+scripts/vo_corp_sync.py from the word times of that take (run scripts/corp_vo.sh). This file is kept
+as the record of how the 70.5 s preview was timed, and as the template for the next pre-VO preview.
+Running it would replace the synced sheet with the estimate, so it refuses unless given --force.
 
-usage: python3 scripts/corp_estimate.py
+It writes src/corp/timing.ts with one cue per caption word, timed at this client's speaking pace
+(about 2.6 words a second including pauses, measured on their earlier ElevenLabs takes; the take for
+this reel came in at 3.15). The cue names are the ones the sync script uses, which is why re-syncing
+was a data edit plus a sound rerun.
+
+usage: python3 scripts/corp_estimate.py --force
 """
 import os
+import sys
+
+if "--force" not in sys.argv:
+    sys.exit("corp_estimate.py: src/corp/timing.ts is synced to the client's voiceover (scripts/vo_corp_sync.py). Pass --force to overwrite it with the estimate.")
 
 # word length: a fixed onset plus a share per syllable; the last word of a phrase is held a little
 BASE, PER_SYL, FINAL = 0.095, 0.10, 0.08
