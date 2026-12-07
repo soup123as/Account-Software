@@ -1,7 +1,7 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, interpolateColors, staticFile, useCurrentFrame } from "remotion";
 import { C, E, FONT, SAFE, TYPE, ip, noise1, prog } from "../fk/theme";
-import { Display, Label, Reticle, Stack, TypeOn } from "../fk/ui";
+import { Display, HIT_LEAD, Label, Reticle, Stack, TYPE_LEAD, TypeOn } from "../fk/ui";
 import { Cam, CamView, toScreen } from "../shop/fx";
 import { Phone } from "../shop/Phone";
 import { TopFade } from "../shop/scenes1";
@@ -21,7 +21,8 @@ const DOORC: Cam = { z: 1.08, cx: 590, cy: 1230, ay: 1270 };
 const WIDE: Cam = { z: 0.86, cx: 540, cy: 1200, ay: 1290 };
 const RACKC: Cam = { z: 0.92, cx: 330, cy: 1180, ay: 1300 };
 const INSIDE: Cam = { z: 1.9, cx: 760, cy: 905, ay: 1180 };
-const SYSTEM: Cam = { z: 2.5, cx: 735, cy: 850, ay: 1190 };
+// low enough that the cabinet's top edge clears the five-row caption list (it ends near y 790)
+const SYSTEM: Cam = { z: 2.5, cx: 735, cy: 850, ay: 1216 };
 // the loose connection, right of centre so its tag has clear plate on the left
 const MACRO: Cam = { z: 7, cx: LUG.x, cy: LUG.y - 4, ax: 700, ay: 1240 };
 
@@ -56,13 +57,68 @@ const Tag: React.FC<{ x: number; y: number; p: number; children: React.ReactNode
  */
 const ats = (scene: Parameters<typeof at>[0], ...cues: Parameters<typeof at>[1][]) => cues.map((c) => at(scene, c));
 
-/** A shot named by one Anton word, the rest of the line typed under it. */
-const role = (word: string, rest: string[], heard: number[]) => (
+/**
+ * The frame an old caption group starts to leave, so that it has gone (the exit takes 7 frames) as the next
+ * group's first word arrives. `hit`: that word is an Anton word, which starts rising 3 frames before it is
+ * heard; a typed word starts 1 frame before.
+ */
+const leave = (nextHeard: number, hit = false) => nextHeard - (hit ? HIT_LEAD : TYPE_LEAD) - 7;
+
+/*
+ * Three captions run on across a scene boundary with their shot (the tower, the desk, the smoking door).
+ * The scene they belong to types them; the next scene shows them complete and lets them leave just before
+ * its own first word. The voice gives these lines no pause of their own, so they cannot leave any earlier.
+ */
+const HookTitle: React.FC<{ line?: number[]; out?: number }> = ({ line, out }) => (
   <Stack top={380}>
-    <Display words={[{ w: word, c: C.gold }]} heard={heard.slice(0, 1)} />
-    <TypeOn words={rest} heard={heard.slice(1)} perLetter={0.8} color={C.fa} />
+    <Display words={[{ w: "CORPORATE", c: C.gold }]} at={-44} out={out} />
+    <Display words={["OWNERS,"]} at={-36} out={out} />
+    <TypeOn words={["this", "one", "is", "for", "you…"]} {...(line ? { heard: line } : { at: -200 })} out={out} color={C.fa} />
   </Stack>
 );
+
+const DeskLines: React.FC<{ heard?: number[][]; out?: number }> = ({ heard, out }) => {
+  const t = (i: number) => (heard ? { heard: heard[i] } : { at: -200 });
+  return (
+    <Stack top={380}>
+      <TypeOn words={["Laptop", { w: "on.", c: C.gold }]} {...t(0)} out={out} color={C.fa} size={64} />
+      <TypeOn words={["Wi-Fi", { w: "on.", c: C.gold }]} {...t(1)} out={out} color={C.fa} size={64} />
+      <TypeOn words={["Coffee", "bhi", { w: "aa", c: C.gold }, { w: "gayi.", c: C.gold }]} {...t(2)} out={out} color={C.fa} size={64} />
+    </Stack>
+  );
+};
+
+const SmokeLine: React.FC<{ heard?: number[][]; out?: number }> = ({ heard, out }) => (
+  <Stack top={380}>
+    <TypeOn words={["Aur", "electrical", "room", "se"]} {...(heard ? { heard: heard[0] } : { at: -200 })} out={out} color={C.fa} />
+    <Display words={[{ w: "SMOKE.", c: C.gold }]} {...(heard ? { heard: heard[1] } : { at: -200 })} out={out} />
+  </Stack>
+);
+
+/*
+ * A list that builds. Where the voice runs several short things into one another ("Client waiting. Team
+ * stuck. Operations stop." in under three seconds; the four things the unit does, a third of a second
+ * apart), a caption per item would be gone before it could be read. So the items are rows of one group:
+ * each arrives on its word and stays, and the viewer ends on the whole list. A row is an Anton word with
+ * its small typed words on the same baseline. The gold word is the one being said; a finished row gives
+ * the gold up and its small words fall back.
+ */
+const ROW_A = 84; // Anton
+const ROW_D = 40; // DM Sans: the small words that only carry the sentence ("karta hai,")
+const ROW_W = 52; // DM Sans: a word that carries meaning ("waiting.")
+const Row: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div style={{ display: "flex", alignItems: "flex-end", gap: Math.round(ROW_A * 0.22), height: Math.ceil(ROW_A * 1.02), marginBottom: 6 }}>{children}</div>
+);
+/**
+ * The typed words of a row, set at `size`: on the Anton baseline, and falling back by `dim` once the voice
+ * has moved on (`done`). With the boxes of a row bottom-aligned the typed words' baseline would sit above
+ * the Anton baseline (by the difference of the two fonts' descent at their line heights): `top` undoes it.
+ */
+const Small: React.FC<{ f: number; size?: number; done?: number; dim?: number; children: React.ReactNode }> = ({ f, size = ROW_D, done, dim = 0.45, children }) => (
+  <div style={{ position: "relative", top: 0.239 * size - 0.0864 * ROW_A, opacity: done === undefined ? 1 : 1 - dim * prog(f, done - 4, done + 4) }}>{children}</div>
+);
+/** Gold while its clause is being said, white once the voice has moved on to the next one. */
+const said = (f: number, done: number) => interpolateColors(f, [done - 4, done + 4], [C.gold, C.white]);
 
 /* ------------------------------------------------------------------ */
 /* 1 HOOK - "Corporate owners, this one is for you..."                   */
@@ -71,7 +127,6 @@ const role = (word: string, rest: string[], heard: number[]) => (
 export const K1Hook: React.FC = () => {
   const f = useCurrentFrame();
   const line = ats("hook", "thisW", "one", "isW", "forW", "you");
-  const LEN = Q_LEN.hook;
   const cam = lerpCam(HOTWIN, STREET, prog(f, 8, 64, E.cam));
   return (
     <AbsoluteFill style={{ background: C.black }}>
@@ -79,11 +134,8 @@ export const K1Hook: React.FC = () => {
         <Tower t={f} day={0} lit={0.17} hot={1} />
       </Shot>
       <TopFade to={860} />
-      <Stack top={380}>
-        <Display words={[{ w: "CORPORATE", c: C.gold }]} at={-44} out={LEN - 8} />
-        <Display words={["OWNERS,"]} at={-36} out={LEN - 8} />
-        <TypeOn words={["this", "one", "is", "for", "you…"]} heard={line} out={LEN - 8} color={C.fa} />
-      </Stack>
+      {/* the title runs on into the morning with the tower, and leaves there */}
+      <HookTitle line={line} />
     </AbsoluteFill>
   );
 };
@@ -127,20 +179,22 @@ export const K2Monday: React.FC = () => {
         </AbsoluteFill>
       )}
       <TopFade to={880} />
+      {f < im[0] && <HookTitle out={leave(im[0])} />}
       <Stack top={380}>
-        <TypeOn words={["Imagine"]} heard={im} out={a0 - 9} color={C.fa} />
-        <Display words={[{ w: "MONDAY", c: C.gold }, "MORNING."]} heard={mo} out={a0 - 9} />
+        <TypeOn words={["Imagine"]} heard={im} out={leave(a0)} color={C.fa} />
+        <Display words={[{ w: "MONDAY", c: C.gold }, "MORNING."]} heard={mo} out={leave(a0)} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Aaj", "company", "ki"]} heard={aaj} out={team[0] - 9} color={C.fa} />
-        <Display words={[{ w: "BIGGEST", c: C.gold }, "CLIENT"]} heard={big} out={team[0] - 9} />
-        <Display words={["PRESENTATION", "HAI."]} heard={pres} out={team[0] - 9} />
+        <TypeOn words={["Aaj", "company", "ki"]} heard={aaj} out={leave(team[0])} color={C.fa} />
+        <Display words={[{ w: "BIGGEST", c: C.gold }, "CLIENT"]} heard={big} out={leave(team[0])} />
+        <Display words={["PRESENTATION", "HAI."]} heard={pres} out={leave(team[0])} />
       </Stack>
+      {/* the last line leaves under the dip that closes the scene */}
       <Stack top={380}>
-        <TypeOn words={["Team", { w: "ready.", c: C.gold }]} heard={team} out={LEN - 8} color={C.fa} size={64} />
-        <TypeOn words={["Presentation", { w: "ready.", c: C.gold }]} heard={pr2} out={LEN - 8} color={C.fa} size={64} />
-        <TypeOn words={["Client", { w: "10", c: C.gold }, { w: "minutes", c: C.gold }, "mein"]} heard={cl2} out={LEN - 8} color={C.fa} size={64} />
-        <TypeOn words={["join", "karega."]} heard={jn} out={LEN - 8} color={C.fa} size={64} />
+        <TypeOn words={["Team", { w: "ready.", c: C.gold }]} heard={team} out={LEN - 5} color={C.fa} size={64} />
+        <TypeOn words={["Presentation", { w: "ready.", c: C.gold }]} heard={pr2} out={LEN - 5} color={C.fa} size={64} />
+        <TypeOn words={["Client", { w: "10", c: C.gold }, { w: "minutes", c: C.gold }, "mein"]} heard={cl2} out={LEN - 5} color={C.fa} size={64} />
+        <TypeOn words={["join", "karega."]} heard={jn} out={LEN - 5} color={C.fa} size={64} />
       </Stack>
     </AbsoluteFill>
   );
@@ -192,7 +246,9 @@ export const K3Problem: React.FC = () => {
         </Shot>
       )}
       {inside && <Spot x={l.x} y={l.y + 40} r={760} o={prog(f, co - 2, co + 22)} />}
-      <TopFade to={880} />
+      {/* the close-up's cables run up out of frame: the black field deepens with the move in, so the
+          caption's last line (it is four lines by then) stays on black and not on them */}
+      <TopFade to={880 + 110 * prog(f, co - 8, co + 22, E.cam)} />
       {inside && <Reticle x={c0.x - 16} y={c0.y - 16} w={c1.x - c0.x + 32} h={Math.min(c1.y, 1430) - c0.y + 16} p={rp} color={C.gold} len={36} thick={3} />}
       {inside && <Reticle x={l.x - 96} y={l.y - 112} w={192} h={212} p={lp} color={C.gold} len={28} thick={3} />}
       {inside && <div style={{ position: "absolute", left: 440, top: l.y - 113, width: (l.x - 96 - 440) * lp, height: 2, background: C.gold, opacity: lp }} />}
@@ -202,8 +258,8 @@ export const K3Problem: React.FC = () => {
         </Tag>
       )}
       <Stack top={380}>
-        <TypeOn words={["Bas", "ek"]} heard={bas} out={jo[0] - 9} color={C.fa} />
-        <Display words={[{ w: "PROBLEM", c: C.gold }, "HAI…"]} heard={prob} out={jo[0] - 9} />
+        <TypeOn words={["Bas", "ek"]} heard={bas} out={leave(jo[0])} color={C.fa} />
+        <Display words={[{ w: "PROBLEM", c: C.gold }, "HAI…"]} heard={prob} out={leave(jo[0])} />
       </Stack>
       {!inside && (
         <Stack top={380}>
@@ -211,16 +267,13 @@ export const K3Problem: React.FC = () => {
           <Display words={["PATA", { w: "NAHI.", c: C.gold }]} heard={pata} />
         </Stack>
       )}
+      {/* the voice says this sentence in one breath (a third of a second between "mein" and "ek"), so it is
+          one group that builds line by line: nothing has to leave while the next word is arriving */}
       {inside && (
         <Stack top={380}>
-          <TypeOn words={["Server", "room", "ke"]} heard={srv} out={ek[0] - 9} color={C.fa} />
-          <Display words={[{ w: "ELECTRICAL", c: C.gold }]} heard={elec} out={ek[0] - 9} />
-          <Display words={["CABINET", "MEIN"]} heard={cab} out={ek[0] - 9} />
-        </Stack>
-      )}
-      {inside && (
-        <Stack top={380}>
-          <TypeOn words={["ek", "connection", "raat", "se"]} heard={ek} color={C.fa} />
+          <TypeOn words={["Server", "room", "ke"]} heard={srv} color={C.fa} />
+          <Display words={["ELECTRICAL", "CABINET"]} heard={[elec[0], cab[0]]} />
+          <TypeOn words={["mein", "ek", "connection", "raat", "se"]} heard={[cab[1], ...ek]} color={C.fa} />
           <Display words={[{ w: "HEAT", c: C.gold }, "LE", "RAHA", "HAI."]} heard={heat} />
         </Stack>
       )}
@@ -233,6 +286,8 @@ export const K3Problem: React.FC = () => {
 /* The meeting room, all well; then one desk, where each thing answers on its word.               */
 /* ------------------------------------------------------------------ */
 const DESK_CUT = at("normal", "laptop") - 7;
+/** The desk's caption leaves in the next scene, before "PHIR" (a frame local to that scene; it can be just before it). */
+const DESK_OUT = leave(at("down", "phir"), true);
 /** The desk shot runs on into the next scene: one slow push, counted from its first frame. */
 const deskCam = (g: number): Cam => ({ ...DESKC, z: DESKC.z + prog(g, 0, 250) * 0.08 });
 
@@ -267,20 +322,14 @@ export const K4Normal: React.FC = () => {
           <Display words={["PERFECTLY", { w: "NORMAL.", c: C.gold }]} heard={pn} />
         </Stack>
       )}
-      {desk && (
-        <Stack top={380}>
-          <TypeOn words={["Laptop", { w: "on.", c: C.gold }]} heard={lap} out={LEN - 8} color={C.fa} size={64} />
-          <TypeOn words={["Wi-Fi", { w: "on.", c: C.gold }]} heard={wifi} out={LEN - 8} color={C.fa} size={64} />
-          <TypeOn words={["Coffee", "bhi", { w: "aa", c: C.gold }, { w: "gayi.", c: C.gold }]} heard={cof} out={LEN - 8} color={C.fa} size={64} />
-        </Stack>
-      )}
+      {desk && <DeskLines heard={[lap, wifi, cof]} out={LEN + DESK_OUT} />}
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
 /* 5 DOWN - "Phir suddenly... network down. Systems offline. Aur electrical room se smoke." */
-/* The same desk: the access point goes red and the laptop loses its connection on "network"; */
+/* The same desk: the access point goes red on "network" and the laptop loses its connection on "down"; */
 /* the racks go dark on "Systems"; the door on "electrical room", smoke on "smoke".           */
 /* ------------------------------------------------------------------ */
 const SMOKE_CUT = at("down", "aur") - 4;
@@ -303,7 +352,7 @@ export const K5Down: React.FC = () => {
     <AbsoluteFill style={{ background: C.black }}>
       {shot === 0 && (
         <Shot cam={deskCam(f + Q_LEN.normal - DESK_CUT)}>
-          <Desk t={f + Q_LEN.normal} laptop={1} wifi={1} coffee={1} down={prog(f, net[0] - 2, net[0] + 5)} />
+          <Desk t={f + Q_LEN.normal} laptop={1} wifi={1} coffee={1} down={prog(f, net[0] - 2, net[0] + 5)} lost={prog(f, net[1] - 2, net[1] + 5)} />
         </Shot>
       )}
       {shot === 1 && (
@@ -317,10 +366,11 @@ export const K5Down: React.FC = () => {
         </Shot>
       )}
       <TopFade to={880} />
+      {f < phir[0] && <DeskLines out={DESK_OUT} />}
       {shot === 0 && (
         <>
           <Stack top={380}>
-            <Display words={["PHIR", "SUDDENLY…"]} heard={phir} out={net[0] - 9} />
+            <Display words={["PHIR", "SUDDENLY…"]} heard={phir} out={leave(net[0], true)} />
           </Stack>
           <Stack top={380}>
             <Display words={["NETWORK", { w: "DOWN.", c: C.gold }]} heard={net} />
@@ -332,19 +382,14 @@ export const K5Down: React.FC = () => {
           <Display words={["SYSTEMS", { w: "OFFLINE.", c: C.gold }]} heard={sys} />
         </Stack>
       )}
-      {shot === 2 && (
-        <Stack top={380}>
-          <TypeOn words={["Aur", "electrical", "room", "se"]} heard={aur} color={C.fa} />
-          <Display words={[{ w: "SMOKE.", c: C.gold }]} heard={smk} />
-        </Stack>
-      )}
+      {shot === 2 && <SmokeLine heard={[aur, smk]} />}
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
 /* 6 STAKES - "Ab problem sirf IT issue nahi hai. Client waiting. Team stuck. Operations stop." */
-/* "IT ISSUE" is struck out on "nahi"; then three shots, each cut on its word.                  */
+/* "IT ISSUE" is struck out on "nahi"; then three shots, each cut on its word, under one list.  */
 /* ------------------------------------------------------------------ */
 export const K6Stakes: React.FC = () => {
   const f = useCurrentFrame();
@@ -385,12 +430,7 @@ export const K6Stakes: React.FC = () => {
       )}
       <TopFade to={880} />
       {/* the door runs on from the scene before, so its caption does too: it leaves here, before "Ab" */}
-      {f < 8 && (
-        <Stack top={380}>
-          <TypeOn words={["Aur", "electrical", "room", "se"]} at={-60} out={0} color={C.fa} />
-          <Display words={[{ w: "SMOKE.", c: C.gold }]} at={-60} out={0} />
-        </Stack>
-      )}
+      {f < ab[0] && <SmokeLine out={leave(ab[0])} />}
       {shot === 0 && (
         <Stack top={380}>
           <TypeOn words={["Ab", "problem", "sirf"]} heard={ab} color={C.fa} />
@@ -401,9 +441,30 @@ export const K6Stakes: React.FC = () => {
           <TypeOn words={["nahi", "hai."]} heard={nahi} color={C.fa} />
         </Stack>
       )}
-      {shot === 1 && role("CLIENT", ["waiting."], cli)}
-      {shot === 2 && role("TEAM", ["stuck."], team)}
-      {shot === 3 && role("OPERATIONS", ["stop."], ops)}
+      {/* three shots in under three seconds, each cut on its word: their captions build as one list over
+          them, so every line can still be read on the last shot */}
+      {shot > 0 && (
+        <Stack top={380}>
+          <Row>
+            <Display words={[{ w: "CLIENT", c: said(f, team[0]) }]} heard={cli.slice(0, 1)} out={LEN - 5} size={ROW_A} />
+            <Small f={f} size={ROW_W} done={team[0]} dim={0.25}>
+              <TypeOn words={["waiting."]} heard={cli.slice(1)} out={LEN - 5} color={C.fa} size={ROW_W} />
+            </Small>
+          </Row>
+          <Row>
+            <Display words={[{ w: "TEAM", c: said(f, ops[0]) }]} heard={team.slice(0, 1)} out={LEN - 5} size={ROW_A} />
+            <Small f={f} size={ROW_W} done={ops[0]} dim={0.25}>
+              <TypeOn words={["stuck."]} heard={team.slice(1)} out={LEN - 5} color={C.fa} size={ROW_W} />
+            </Small>
+          </Row>
+          <Row>
+            <Display words={[{ w: "OPERATIONS", c: C.gold }]} heard={ops.slice(0, 1)} out={LEN - 5} size={ROW_A} />
+            <Small f={f} size={ROW_W}>
+              <TypeOn words={["stop."]} heard={ops.slice(1)} out={LEN - 5} color={C.fa} size={ROW_W} />
+            </Small>
+          </Row>
+        </Stack>
+      )}
     </AbsoluteFill>
   );
 };
@@ -446,9 +507,9 @@ export const K7Fault: React.FC = () => {
       <Spot x={MACRO.ax ?? 540} y={(MACRO.ay ?? 960) + 40} r={760} o={swap} />
       <TopFade to={880} />
       <Stack top={380}>
-        <TypeOn words={["Aur", "sab", "ek", "aise"]} heard={aur} out={j0 - 9} color={C.fa} />
-        <Display words={[{ w: "FAULT", c: C.gold }]} heard={fault} out={j0 - 9} />
-        <TypeOn words={["ki", "wajah", "se…"]} heard={ki} out={j0 - 9} color={C.fa} />
+        <TypeOn words={["Aur", "sab", "ek", "aise"]} heard={aur} out={leave(j0)} color={C.fa} />
+        <Display words={[{ w: "FAULT", c: C.gold }]} heard={fault} out={leave(j0)} />
+        <TypeOn words={["ki", "wajah", "se…"]} heard={ki} out={leave(j0)} color={C.fa} />
       </Stack>
       <Stack top={380}>
         <TypeOn words={["jo", "cabinet", "ke", "andar"]} heard={jo} color={C.fa} />
@@ -523,12 +584,14 @@ export const K8Product: React.FC = () => {
 /* nozzles on "suppression". The site: infrared flame and rate-of-rise heat sensing, a still   */
 /* image before activation, alerts by app, SMS or email, automatic or manual activation.       */
 /* ------------------------------------------------------------------ */
+const LIST_OUT = Q_LEN.system - 7;
+
 const Still: React.FC<{ p: number; t0: number }> = ({ p, t0 }) => (
   <div
     style={{
       position: "absolute",
       left: 150,
-      top: 1128,
+      top: 1204, // under the unit's camera module, which it came from, and clear of it
       width: 300,
       opacity: p,
       translate: `${(1 - p) * 60}px ${(1 - p) * -90}px`,
@@ -612,34 +675,41 @@ export const K9System: React.FC = () => {
         </svg>
       )}
       <Stack top={380}>
-        <TypeOn words={["Comodo", "enclosed"]} heard={com} out={th - 9} color={C.fa} />
-        <TypeOn words={["electrical", "spaces", "ko"]} heard={spaces} out={th - 9} color={C.fa} />
-        <Display words={[{ w: "MONITOR", c: C.gold }]} heard={mon} out={th - 9} />
-        <TypeOn words={["karta", "hai,"]} heard={mk} out={th - 9} color={C.fa} />
+        <TypeOn words={["Comodo", "enclosed"]} heard={com} out={leave(th, true)} color={C.fa} />
+        <TypeOn words={["electrical", "spaces", "ko"]} heard={spaces} out={leave(th, true)} color={C.fa} />
+        <Display words={[{ w: "MONITOR", c: C.gold }]} heard={mon} out={leave(th, true)} />
+        <TypeOn words={["karta", "hai,"]} heard={mk} out={leave(th, true)} color={C.fa} />
       </Stack>
+      {/* The voice runs the four things the unit does into one another ("...karta hai, camera se..." is a
+          third of a second apart), so they are one list that builds row by row and stays: nothing has to
+          leave while the next clause is arriving, and the viewer ends on the whole list. The gold word is
+          the one being said; a finished row gives it up and its small words fall back. */}
       <Stack top={380}>
-        <Display words={["THREAT", { w: "DETECT", c: C.gold }]} heard={thr} out={cm - 9} />
-        <TypeOn words={["karta", "hai,"]} heard={dk} out={cm - 9} color={C.fa} />
-      </Stack>
-      <Stack top={380}>
-        <TypeOn words={["camera", "se"]} heard={camW} out={al - 9} color={C.fa} />
-        <Display words={[{ w: "VERIFY", c: C.gold }]} heard={ver} out={al - 9} />
-        <TypeOn words={["karta", "hai,"]} heard={vk} out={al - 9} color={C.fa} />
-      </Stack>
-      <Stack top={380}>
-        <Display words={[{ w: "ALERT", c: C.gold }]} heard={alert} out={a3 - 9} />
-        <TypeOn words={["bhejta", "hai,"]} heard={bh} out={a3 - 9} color={C.fa} />
-        <div style={{ marginTop: 18, opacity: prog(f, bh[0] - 2, bh[0] + 8) * (1 - prog(f, a3 - 9, a3 - 2)) }}>
-          <Label style={{ color: C.silver }}>
-            App <span style={{ color: C.gold }}>·</span> SMS <span style={{ color: C.gold }}>·</span> Email
-          </Label>
-        </div>
-      </Stack>
-      <Stack top={380}>
-        <TypeOn words={["aur"]} heard={aur} color={C.fa} />
-        <Display words={[{ w: "AUTOMATIC", c: C.gold }]} heard={auto} />
-        <Display words={["SUPPRESSION"]} heard={sup} />
-        <TypeOn words={["initiate", "kar", "sakta", "hai."]} heard={ini} perLetter={0.9} color={C.fa} />
+        <Row>
+          <Display words={["THREAT", { w: "DETECT", c: said(f, cm) }]} heard={thr} out={LIST_OUT} size={ROW_A} />
+          <Small f={f} done={cm}>
+            <TypeOn words={["karta", "hai,"]} heard={dk} out={LIST_OUT} color={C.fa} size={ROW_D} />
+          </Small>
+        </Row>
+        <Row>
+          <Small f={f} done={al}>
+            <TypeOn words={["camera", "se"]} heard={camW} out={LIST_OUT} color={C.fa} size={ROW_D} />
+          </Small>
+          <Display words={[{ w: "VERIFY", c: said(f, al) }]} heard={ver} out={LIST_OUT} size={ROW_A} />
+          <Small f={f} done={al}>
+            <TypeOn words={["karta", "hai,"]} heard={vk} out={LIST_OUT} color={C.fa} size={ROW_D} />
+          </Small>
+        </Row>
+        <Row>
+          <Display words={[{ w: "ALERT", c: said(f, auto[0]) }]} heard={alert} out={LIST_OUT} size={ROW_A} />
+          <Small f={f} done={auto[0]}>
+            <TypeOn words={["bhejta", "hai,", "aur"]} heard={[...bh, ...aur]} out={LIST_OUT} color={C.fa} size={ROW_D} />
+          </Small>
+        </Row>
+        <Row>
+          <Display words={[{ w: "AUTOMATIC", c: C.gold }, "SUPPRESSION"]} heard={[...auto, ...sup]} out={LIST_OUT} size={ROW_A} />
+        </Row>
+        <TypeOn words={["initiate", "kar", "sakta", "hai."]} heard={ini} out={LIST_OUT} color={C.fa} size={ROW_D} />
       </Stack>
     </AbsoluteFill>
   );
@@ -677,8 +747,8 @@ export const K10Sign: React.FC = () => {
         </div>
       )}
       <Stack top={380}>
-        <TypeOn words={["So", "problem", "ka", "first", "sign"]} heard={so} out={s0 - 9} color={C.fa} />
-        <Display words={["SMOKE", { w: "NAHI…", c: C.gold }]} heard={sm} out={s0 - 9} />
+        <TypeOn words={["So", "problem", "ka", "first", "sign"]} heard={so} out={leave(s0)} color={C.fa} />
+        <Display words={["SMOKE", { w: "NAHI…", c: C.gold }]} heard={sm} out={leave(s0)} />
       </Stack>
       <Stack top={380}>
         <TypeOn words={["system", "ka"]} heard={sys} color={C.fa} />
@@ -726,10 +796,10 @@ export const K11Business: React.FC = () => {
       )}
       <TopFade to={880} />
       <Stack top={380}>
-        <TypeOn words={["Because", "corporate"]} heard={bec} out={b0 - 9} color={C.fa} />
-        <TypeOn words={["fire", "safety", "sirf"]} heard={fire} out={b0 - 9} color={C.fa} />
-        <Display words={[{ w: "OFFICE", c: C.gold }]} heard={office} out={b0 - 9} />
-        <TypeOn words={["bachane", "ke", "liye", "nahi", "hai."]} heard={bach} out={b0 - 9} color={C.fa} />
+        <TypeOn words={["Because", "corporate"]} heard={bec} out={leave(b0, true)} color={C.fa} />
+        <TypeOn words={["fire", "safety", "sirf"]} heard={fire} out={leave(b0, true)} color={C.fa} />
+        <Display words={[{ w: "OFFICE", c: C.gold }]} heard={office} out={leave(b0, true)} />
+        <TypeOn words={["bachane", "ke", "liye", "nahi", "hai."]} heard={bach} out={leave(b0, true)} color={C.fa} />
       </Stack>
       <Stack top={380}>
         <Display words={[{ w: "BUSINESS", c: C.gold }, "KO"]} heard={biz} />

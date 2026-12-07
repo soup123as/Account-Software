@@ -366,11 +366,12 @@ export type DeskProps = {
   laptop?: number; // screen on
   wifi?: number; // access point up: LED and the three arcs
   coffee?: number; // the cup has arrived
-  down?: number; // the network has gone
+  down?: number; // the network has gone: the access point's light turns red and its arcs stop
+  lost?: number; // the laptop has noticed ("No connection"); follows `down` unless given
   client?: number; // 1 = the client's desk instead: warm lamp, their screen waiting for the host
 };
 
-export const Desk: React.FC<DeskProps> = ({ t, laptop = 1, wifi = 1, coffee = 1, down = 0, client = 0 }) => {
+export const Desk: React.FC<DeskProps> = ({ t, laptop = 1, wifi = 1, coffee = 1, down = 0, lost = down, client = 0 }) => {
   const L = LAPTOP;
   const ledC = down > 0.5 ? REAL.lampRed : "#3BEA6A";
   const ledO = down > 0.5 ? (Math.sin(t * 0.5) > 0 ? 1 : 0.25) : wifi;
@@ -461,7 +462,7 @@ export const Desk: React.FC<DeskProps> = ({ t, laptop = 1, wifi = 1, coffee = 1,
       <rect x={L.sx - 12} y={L.sy - 12} width={L.sw + 24} height={2.5} rx={1} fill="#fff" opacity={0.25} />
       <circle cx={L.x} cy={L.sy - 5} r={2.2} fill="#2a2f36" />
       <g transform={`translate(${L.sx} ${L.sy})`}>
-        <ScreenArt id="dkS" w={L.sw} h={L.sh} t={t} on={client ? 0 : laptop} lost={client ? 0 : down} wait={client ? laptop : 0} />
+        <ScreenArt id="dkS" w={L.sw} h={L.sh} t={t} on={client ? 0 : laptop} lost={client ? 0 : lost} wait={client ? laptop : 0} />
       </g>
       <rect x={L.x - 180} y={1340} width={360} height={9} fill="#1b1d21" />
       <polygon points={`${L.x - 236},1349 ${L.x + 236},1349 ${L.x + 268},1410 ${L.x - 268},1410`} fill="url(#dkAlu)" />
@@ -499,7 +500,7 @@ export const Desk: React.FC<DeskProps> = ({ t, laptop = 1, wifi = 1, coffee = 1,
       {/* light */}
       <rect x={-400} y={560} width={1880} height={1400} fill="url(#dkDark)" />
       <g style={{ mixBlendMode: "screen" }}>
-        <ellipse cx={L.x} cy={1250} rx={470} ry={330} fill="url(#dkScr)" opacity={0.55 * laptop * (1 - down * 0.5)} />
+        <ellipse cx={L.x} cy={1250} rx={470} ry={330} fill="url(#dkScr)" opacity={0.55 * laptop * (1 - lost * 0.5)} />
         {client < 0.5 && <ellipse cx={AP.x} cy={AP.y} rx={150} ry={150} fill="url(#dkLed)" opacity={ledO * 0.7} />}
         {client > 0.5 && <ellipse cx={1000} cy={1130} rx={640} ry={560} fill="url(#dkLamp)" opacity={0.75} />}
       </g>

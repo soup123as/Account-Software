@@ -9,12 +9,14 @@ import { Q_LEN } from "./timing";
 import { K1Hook, K2Monday, K3Problem, K4Normal, K5Down, K6Stakes, K7Fault, K8Product, K9System, K10Sign, K11Business, K12End } from "./scenes";
 
 export type CorpProps = { showSafe: boolean; audio: string | null };
-export const corpDefaults: CorpProps = { showSafe: false, audio: "audio/corp-mix.wav" };
+export const corpDefaults: CorpProps = { showSafe: false, audio: "audio/corp-mix-vo.wav" };
 
 /**
  * "Corporate owners" reel: a Monday-morning client presentation, a loose connection heating inside the
- * server room's electrical cabinet, the network going down - and the Comodo. Cut to the cue sheet in
- * src/corp/timing.ts (estimated at speaking pace until the client's voiceover arrives).
+ * server room's electrical cabinet, the network going down - and the Comodo. Cut word by word to the
+ * client's voiceover: the cue sheet in src/corp/timing.ts is written by scripts/vo_corp_sync.py and the
+ * mix (voice over the ducked bed) by scripts/corp_vo.sh. Every overlay below sits inside a pause in the
+ * voice, half before its cut and half after.
  */
 export const CorporateMonday: React.FC<CorpProps> = ({ showSafe, audio }) => {
   const S = TransitionSeries.Sequence;
@@ -60,7 +62,9 @@ export const CorporateMonday: React.FC<CorpProps> = ({ showSafe, audio }) => {
         <S name="8 product" durationInFrames={Q_LEN.product}>
           <K8Product />
         </S>
-        <O durationInFrames={8}>
+        {/* the voice runs straight on here ("...aata hai. Comodo enclosed..."), so the card holds through
+            "Comodo" and this cut lands on "enclosed": a short dip, not a pause */}
+        <O durationInFrames={6}>
           <Dip />
         </O>
         <S name="9 system" durationInFrames={Q_LEN.system}>

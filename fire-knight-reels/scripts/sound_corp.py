@@ -380,7 +380,7 @@ put(thud(58, 36, 0.4), Q["nahi"] - 0.04, 0.3)
 for k in ("client3", "team2", "operations"):
     cutto(Q[k] - F3, 1.0)
 put(beep(440, 0.22), Q["client3"] + 0.25, 0.035)  # the client's waiting tone
-put(beep(440, 0.22), Q["client3"] + 0.85, 0.035)
+put(beep(440, 0.22), Q["client3"] + 0.58, 0.035)  # both tones inside the client's shot (it is under a second long)
 put(murmur(Q["operations"] - Q["team2"]), Q["team2"] - F3, 0.05)
 for i in range(3):
     put(click(2400 - i * 300, 0.03), Q["operations"] + i * 0.2, 0.14, -0.3 + i * 0.3)  # three screens, one after another
