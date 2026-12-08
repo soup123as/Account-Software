@@ -7,23 +7,35 @@ steps), and it writes a space, with its own timestamp, at every word boundary.
   pip install sherpa-onnx soundfile numpy
   curl -LO https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2
   tar xf sherpa-onnx-omnilingual-asr-*.tar.bz2          (292 MB; keep it outside the repository)
-  python3 scripts/vo_corp_words.py <the unpacked folder> [--check]
+  python3 scripts/vo_corp_words.py <the unpacked folder> [--list] [--check]
 
-It prints a table (phrase, cue, what the model wrote, the boundary and character times, the time chosen
-and the rule that chose it), then the WORDS lines to paste into scripts/vo_corp_sync.py.
+For a new take, in this order:
+  1. --list prints every phrase of the recording with the model's words and characters and their indexes,
+     and flags each phrase whose word count differs from its cues in P. A new take pauses in different
+     places (the first take of this script had 31 phrases, the second 35), so P is written again from
+     this listing; then MAP is written for the flagged phrases.
+  2. Without a flag it prints a table (phrase, cue, what the model wrote, the boundary and character
+     times, the time chosen and the rule that chose it), then the WORDS lines to paste into
+     scripts/vo_corp_sync.py.
+  3. --check (below) is read by eye before anything is rendered.
 
 The rules, each found by listening to where the first cut put a word:
   * inside a phrase a word starts 0.03 s before its first character, or at the boundary the model marks
     before it if that is earlier (words that begin with s, n, m, r, w, y or h start 20 to 50 ms before
     their character is written), and never more than 0.07 s before the character;
-  * the first word of a phrase is NOT where silencedetect starts the phrase. This voice breathes in before
-    eleven of the 31 phrases and the breath is loud enough to count (up to 0.3 s early). The word is placed
-    where the level comes back up after the quietest spot before its first character;
+  * the first word of a phrase is NOT where silencedetect starts the phrase when the voice breathes in
+    first: the breath is loud enough to count (up to 0.3 s early). The first take did that before eleven
+    of its 31 phrases, the second before one of its 35, so it has to be found again in every take. The
+    word is placed where the level comes back up after the quietest spot before its first character;
   * a cue inside a word the model ran together (the "on" of "laptopon", the "se" of "rooms e") is placed
     0.03 s before its own character. MAP says which model word and which character each cue is; it counts
     from the end where the model's spelling of the start varies from run to run. The spelling of the END
     can vary too, so the run finishes by listing every cue that differs by more than a frame from the
-    checked time already in the sync script: look at those rows before pasting anything.
+    checked time already in the sync script: look at those rows before pasting anything;
+  * a word the model never writes (a soft closing "hai" that glides out of the word before it) is still
+    spoken and still needs its cue. Confirm it is there (the level steps down but does not stop, and the
+    first formant opens the way it does in a clear "hai" elsewhere in the take), then give it a time by
+    hand in MAP as ("at", seconds).
 
 --check cuts every phrase at each word time and transcribes both halves: the left half must end with the
 word before and the right half must begin with this word. Read the two columns by eye. The model writes
@@ -45,16 +57,16 @@ D = args[0]
 SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public/audio/vo-corp.mp3")
 BACK = 0.03  # a character's spike sits about this long after its sound begins
 
-# phrase -> cue names, in spoken order
+# phrase -> cue names, in spoken order (the take of 8 Dec 2026: 35 phrases)
 P = [
     ["corp", "owners"],
     ["thisW", "one", "isW", "forW", "you"],
     ["imagine", "monday", "morning"],
     ["aaj", "company", "ki", "biggest", "client", "presentation", "presHai"],
     ["team", "teamReady"],
-    ["pres2", "presReady", "client2", "ten", "minutes", "mein", "join", "karega"],
-    ["bas"],
-    ["basEk", "problem", "problemHai"],
+    ["pres2", "presReady"],
+    ["client2", "ten", "minutes", "mein", "join", "karega"],
+    ["bas", "basEk", "problem", "problemHai"],
     ["jo", "abhi", "kisi", "kisiKo", "pata", "pataNahi"],
     ["server", "room", "roomKe", "electrical", "cabinet", "cabMein", "ek", "connection", "raat", "raatSe", "heat", "heatLe", "raha", "rahaHai"],
     ["bahar"],
@@ -66,30 +78,39 @@ P = [
     ["systems", "offline"],
     ["aur", "elec2", "room2", "se", "smoke"],
     ["ab", "problem2", "sirf", "it", "issue", "nahi", "nahiHai"],
-    ["client3", "waiting", "team2", "stuck", "operations", "stop"],
-    ["aurSab", "sab", "sabEk", "aise", "fault", "faultKi", "wajah", "wajahSe", "jo2", "cabinet2", "cabKe", "andar"],
-    ["quietly", "build", "buildHo", "raha2", "tha"],
-    ["yahin", "the", "comodo", "ka", "role", "aata", "aataHai"],
-    ["comodo2", "enclosed", "elec3", "spaces", "spacesKo", "monitor", "monKarta", "monHai"],
-    ["threat", "detect", "detKarta", "detHai", "camera", "camSe", "verify", "verKarta", "verHai", "alert", "bhejta", "bhejHai", "aur3", "automatic", "suppression", "initiate", "kar", "sakta", "saktaHai"],
+    ["client3", "waiting"],
+    ["team2", "stuck"],
+    ["operations", "stop"],
+    ["aurSab", "sab", "sabEk", "aise", "fault", "faultKi", "wajah", "wajahSe"],
+    ["jo2", "cabinet2", "cabKe", "andar", "quietly", "build", "buildHo", "raha2", "tha"],
+    ["yahin", "the", "sentinel", "ka", "role", "aata", "aataHai"],
+    ["sentinel2", "senKa", "clean", "agent", "variant", "enclosed", "elec3", "spaces", "spacesKo", "monitor", "monKarta", "monHai"],
+    ["threat", "detect", "detKarta", "detHai"],
+    ["alert", "bhejta", "bhejHai"],
+    ["aur3", "automatic", "suppression", "initiate", "kar", "sakta", "saktaHai"],
     ["so", "problem3", "probKa", "first", "sign", "smoke2", "smokeNahi"],
     ["system", "sysKa", "alert2", "ho", "sakta2", "sakta2Hai"],
     ["because", "corporate2", "fire", "safety", "sirf2", "office", "bachane", "ke", "liye", "nahi2", "nahi2Hai"],
     ["business", "bizKo", "rukne", "rukneSe", "bachane2", "ke2", "liye2", "hai2"],
-    ["tp", "tpComodo"],
+    ["tp", "tpSentinel"],
     ["logo", "fireKnight"],
 ]
-# where the model's words do not match the cues one to one: phrase -> [(model word, character in it)] per cue
+# where the model's words do not match the cues one to one: phrase -> [(model word, character in it)] per cue.
+# Run with --list first: it prints every phrase's model words and characters with their indexes.
+# ("at", seconds) is a time set by hand, for a word the model does not write at all.
 MAP = {
-    6: [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0)],  # "kare ga" is one cue
-    13: [(0, 0), (0, -2), (1, 0), (2, 0)],  # "laptopon": the last o is "on"
-    14: [(0, 0), (1, 0), (2, 0), (2, -1)],  # "aa-ga"
-    18: [(0, 0), (1, 0), (2, 0), (2, -1), (-1, 0)],  # "rooms e": the s is "se"; smoke is the last word
+    1: [(0, 0), (-1, -4)],  # "copr donus": the d is the end of "Corporate"; "onus" is "owners"
+    7: [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)],  # "kare ga" is one cue
+    14: [(0, 0), (1, 0), (2, 0), (2, 1)],  # "aagayi": the g is "gayi"
     19: [(0, 0), (1, 0), (2, 0), (3, 0), (5, 0), (6, 0), (7, 0)],  # "I T" is one cue
-    22: [(0, 0), (-3, 0), (-2, 0), (-2, -2), (-1, 0)],  # "quiet ly", "hora"
-    28: [(0, 0), (1, 0), (2, 0), (3, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0)],  # "safe ty"
-    30: [(0, 0), (0, 2)],  # "dukkumodo": the first k is "Comodo"
-    31: [(0, 0), (1, 0)],  # by | The Fire Knight
+    21: [(0, 0), (0, -4)],  # "dimstak": the s is "stuck"
+    25: [(0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (3, -3), (4, 0)],  # "karolaata": k is "ka", r is "role", the aa is "aata"
+    32: [(0, 0), (1, 0), (2, 0), (3, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0)],  # "safe ty"
+    # the closing "hai" is spoken, but as a soft glide out of "liye" (about 8 dB under it, no h) and the model
+    # never writes it. Placed where the vowel starts to open (first formant 380 -> 460 Hz, on its way to the
+    # 600-700 Hz of the "hai" that ends phrase 32) and the level steps down.
+    33: [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), ("at", 63.90)],
+    35: [(0, 0), (1, 0)],  # by | The Fire Knight
 }
 
 
@@ -121,7 +142,9 @@ sr = 16000  # what the model takes
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", SRC, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True, check=True).stdout, dtype=np.int16).astype(np.float32) / 32768.0
 dur = len(x) / sr
 segs = phrases(silences(SRC), dur)
-assert len(segs) == len(P), (len(segs), len(P))
+LIST = "--list" in sys.argv
+# a new take has its own phrases: --list shows them whatever P says, everything else needs P to match
+assert LIST or len(segs) == len(P), "the recording has %d phrases and P lists %d: run --list and write P again" % (len(segs), len(P))
 rec = sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(model=D + "/model.int8.onnx", tokens=D + "/tokens.txt", num_threads=4)
 
 
@@ -182,6 +205,20 @@ def onset_from_level(tok, lo):
     return None
 
 
+if LIST:
+    # what the model writes for each phrase of the recording: word index, the word, each character and its time
+    for n, (a, b) in enumerate(segs, 1):
+        cues = P[n - 1] if n <= len(P) else []
+        toks, times = decode(a - 0.2, b + 0.2)
+        ws, sp = groups(toks, times)
+        flag = "" if len(ws) == len(cues) else "   <-- %d model words for %d cues: needs MAP" % (len(ws), len(cues))
+        print("%2d  %.2f-%.2f  cues: %s%s" % (n, a, b, " ".join(cues) or "(none in P)", flag))
+        for i, w in enumerate(ws):
+            print("      [%d] %-14s space %s   %s" % (i, "".join(c for c, _ in w), "%6.2f" % sp[i] if sp[i] is not None else "   -  ", "  ".join("%s %.2f" % (c, t) for c, t in w)))
+    if len(segs) != len(P):
+        print("\nthe recording has %d phrases and P lists %d: write P again from this listing" % (len(segs), len(P)))
+    sys.exit(0)
+
 out, rows, full = {}, [], {}
 for n, cues in enumerate(P, 1):
     a, b = segs[n - 1]
@@ -193,6 +230,10 @@ for n, cues in enumerate(P, 1):
     if n not in MAP:
         assert len(ws) == len(cues), "phrase %d: %d model words for %d cues: %s" % (n, len(ws), len(cues), " ".join("".join(c for c, _ in w) for w in ws))
     for k, (wi, ci) in zip(cues, m):
+        if wi == "at":
+            out[k] = [n, round(ci, 3)]
+            rows.append((n, k, "(by hand)", None, ci, ci, "hand"))
+            continue
         tok = ws[wi][ci][1]
         t = tok - BACK
         how = "char"

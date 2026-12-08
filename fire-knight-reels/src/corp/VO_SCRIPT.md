@@ -3,48 +3,60 @@
 This is the client's script as the video shows it: every caption on screen is one of these lines, word
 for word. `VO_ELEVENLABS.txt` is the same text (176 words), ready to paste into ElevenLabs.
 
-## What changed on 8 Dec 2026, and what it means for the voice
+## The voice in this cut: the second take (8 Dec 2026)
 
-The reel was built and recorded for the Comodo. The client's feedback on it: "Comodo is used for small
+The reel was built and first recorded for the Comodo. The client's feedback on it: "Comodo is used for small
 spaces and it has only water based variant. In this fire i.e. Electrical fire as said earlier clean agent
 model can be used which is sentinel or ranger. As sentinel is most versatile product you can use sentinel
-here." Three lines of the script changed; every other line is word for word as recorded.
+here." Three lines of the script changed; every other line is word for word as first recorded.
 
-| Was (in the recording) | Now (script and captions) |
+| Was (first take) | Now (script, captions and second take) |
 |---|---|
 | Yahin The Comodo ka role aata hai. | Yahin The Sentinel ka role aata hai. |
 | Comodo enclosed electrical spaces ko monitor karta hai, threat detect karta hai, camera se verify karta hai, alert bhejta hai... aur automatic suppression initiate kar sakta hai. | Sentinel ka clean agent variant enclosed electrical spaces ko monitor karta hai, threat detect karta hai, alert bhejta hai... aur automatic suppression initiate kar sakta hai. |
 | The Comodo... by The Fire Knight. | The Sentinel... by The Fire Knight. |
 
-- **Those three lines are silent in the current cut.** The recording (`public/audio/vo-corp.mp3`,
-  ElevenLabs, 67.5 s) still says the Comodo lines, and a voice must not name one product over pictures of
-  another, so phrases 23 to 25 and 30 are muted (`MUTE="23-25,30"` in `scripts/corp_vo.sh`) and keep their
-  time: 42.2 to 54.2 s and 65.5 to 66.1 s carry the music and effects only. "by The Fire Knight." is still
-  spoken. The captions show the new words through the silence.
-- **The new words sit on estimated cues.** In `scripts/vo_corp_sync.py` the words of the changed lines
-  are placed inside the old lines' time at speaking pace (the ten words from "alert" to "sakta hai" keep
-  their measured times). Everything outside those lines is measured on the recording, as before.
-- **When the new take arrives:** replace the mp3, list its phrases again (a new take pauses in different
-  places), measure `PHRASES` and `WORDS` word by word, set `MUTE=""`, run `scripts/corp_vo.sh`, render.
-- A short pause after "…ka role aata hai." and another after "variant" would help the picture: the product
-  card holds through "Sentinel ka clean agent variant" and the cut to the cabinet lands on "enclosed".
+- **Nothing is silent any more.** For one cut those three lines were muted, because the first take still
+  named the Comodo and a voice must not name one product over pictures of another. The client then sent a
+  second ElevenLabs take that says the Sentinel lines (`public/audio/vo-corp.mp3`, 66.77 s). It is used
+  whole, exactly as recorded; `MUTE=""` in `scripts/corp_vo.sh`.
+- **The take was measured from scratch.** It is the same script read with different pauses: 35 phrases
+  against the first take's 31 ("Presentation ready." and "Client ten minutes..." are now apart, "Bas ek
+  problem hai" is one phrase, "Client waiting. / Team stuck. / Operations stop." are three, the fault line
+  breaks after "wajah se"). 176 words, 52.8 s of speech (3.3 words a second while speaking) and 13.8 s of
+  pauses (0.22 to 0.68 s each).
+- **Every cue is measured on this recording.** `scripts/vo_corp_sync.py` holds 174 word cues, found with
+  `scripts/vo_corp_words.py` and each checked by cutting the phrase at that time and transcribing both
+  halves. One is placed by hand: the last "hai" of "...rukne se bachane ke liye hai." is a soft glide out
+  of "liye" that the aligner never writes; it is there (the vowel opens the way the clear "hai" one line
+  earlier does), and its cue sits where it starts. No estimate is left in the sheet.
+- **What moved.** Against the cut with the silent lines, every cue: up to 14 frames later through the
+  first half, up to 25 frames earlier by the end (this take is 0.7 s shorter). No cue changed scene and
+  no picture was redesigned; scenes, captions, cameras and transitions read the sheet and followed.
+- **The one place the voice runs on.** The reader pauses 0.47 s after "...ka role aata hai." and not at
+  all after "variant", so the product card holds through "Sentinel ka clean agent variant" and the cut to
+  the cabinet lands on the word "enclosed".
+- **If another take arrives:** replace the mp3; `scripts/vo_corp_words.py <model folder> --list` shows its
+  phrases (they will not be these 35); write `P` and `MAP` there and `PHRASES` and `WORDS` in the sync
+  script; read `--check`; measure the take's loudness and set `VG` in `scripts/corp_vo.sh` (this take
+  arrived at -18.9 LUFS, the first at -18.3); run `scripts/corp_vo.sh`; render.
 
-## How the reel is synced (unchanged)
+## How the reel is synced
 
 - The voice is used exactly as recorded: no pause shortened, nothing cut, no tempo change. Reel length
-  69.5 s (the voice plus the logo hold).
+  68.7 s (the voice plus the logo hold).
 - `scripts/vo_corp_sync.py` holds one cue for every word and writes `timing.ts`; `scripts/corp_vo.sh` runs
-  it, rebuilds the sound bed from the same sheet and mixes the voice over it (-14.3 LUFS with the three
-  lines silent). Every caption word arrives as it is said, every picture event sits on the word that names
-  it, and every cut sits in a pause.
-- The take is quick (a little over three words a second, pauses of 0.2 to 0.6 s). Where the voice leaves
-  no gap between two lines, a caption cannot leave before the next one arrives, so those lines build as
-  one group and stay (marked "builds" in the table below). Three captions also run on for a few frames
-  into the next scene with their shot, and leave just before its first word.
+  it, rebuilds the sound bed from the same sheet and mixes the voice over it (-14.1 LUFS, peak -1.2 dB).
+  Every caption word arrives as it is said, every picture event sits on the word that names it, and every
+  cut sits in a pause (except the one on "enclosed", above).
+- The take is quick. Where the voice leaves no gap between two lines, a caption cannot leave before the
+  next one arrives, so those lines build as one group and stay (marked "builds" in the table below). Three
+  captions also run on for a few frames into the next scene with their shot, and leave just before its
+  first word.
 - Spelt for the voice, shown differently on screen: "ten minutes" (screen: "10 minutes"), "I.T. issue"
   (screen: "IT ISSUE"). The emoji after "Coffee bhi aa gayi." is not spoken and not shown.
 - Pauses that help the picture most in any new take: after "Phir suddenly...", and between "Client
-  waiting." / "Team stuck." / "Operations stop." (each has its own shot, under a second long in this take).
+  waiting." / "Team stuck." / "Operations stop." (each has its own shot, about a second long in this take).
 
 ## Line by line: what is on screen as each line is said
 

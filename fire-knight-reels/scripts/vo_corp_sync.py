@@ -1,37 +1,41 @@
-"""Sync the Corporate Owners reel (the Sentinel) to the client's ElevenLabs voiceover.
+"""Sync the Corporate Owners reel (the Sentinel, clean agent variant) to the client's ElevenLabs voiceover.
 
-usage: python3 scripts/vo_corp_sync.py [--gscale 1] [--gmax 9] [--total 0] [--hold 1.9] [--mute 23-25,30] [--dry]
+usage: python3 scripts/vo_corp_sync.py [--gscale 1] [--gmax 9] [--total 0] [--hold 1.9] [--mute 25-26] [--dry]
 
-THE PRODUCT CHANGED AFTER THIS TAKE WAS RECORDED (client, 8 Dec 2026: the Comodo is water-based and for small
-spaces only; an electrical fire gets the clean agent model, the Sentinel). The take still says the three
-Comodo lines (phrases 23-25 and 30), so scripts/corp_vo.sh silences them with --mute until the new take
-arrives. PHRASES below stays what the RECORDING says. The cues of those silent phrases are placed where
-the NEW words are expected to fall (see WORDS, phrases 23-25 and 30): they are estimates at this voice's
-pace, there to drive the captions and the picture until they can be measured on the new take.
+THIS IS THE SECOND TAKE (8 Dec 2026, 66.8 s). The first one named the Comodo. The client then moved the reel
+to the Sentinel (the Comodo is water-based and for small spaces; an electrical fire gets the clean agent
+model), the three Comodo lines were silenced for one cut, and this take says the Sentinel lines: nothing is
+muted any more. It was read with different pauses (35 phrases against 31: "Presentation ready." and "Client
+ten minutes..." are now apart, "Bas ek problem hai" is one, "Client waiting. / Team stuck. / Operations
+stop." are three, the fault line breaks after "wajah se"), so PHRASES and every time in WORDS were measured
+again. Never carry a cue over from one take to the next.
 
   --gscale every pause between two phrases is shortened to this fraction of its length. 1 (the default)
-           keeps the recording exactly as it is: this take is 67.5 s, which is the length the reel was
+           keeps the recording exactly as it is: this take is 66.8 s, which is the length the reel was
            written for, so nothing is shortened. Only silence is ever shortened: no word is cut and the
            voice keeps its recorded speed.
   --gmax   an upper limit on any pause after scaling, in seconds.
   --total  if > 0, also change the tempo (pitch kept) so that the whole reel is exactly this many seconds.
   --hold   how long the logo holds after the last word.
   --mute   phrase numbers (from 1; ranges allowed) to silence in the voice track while keeping their time,
-           for lines the picture no longer matches. For this take: 23-25,30 (see above).
+           for lines the picture no longer matches. Not used for this take.
 
 It finds the pauses itself (ffmpeg silencedetect, -38 dB, 0.18 s), so the recording's phrases must be the
-31 listed in PHRASES, in order. Every caption word and picture event has its own cue (one per word). Their
+35 listed in PHRASES, in order. Every caption word and picture event has its own cue (one per word). Their
 times are in WORDS, in seconds of the ORIGINAL recording, so they survive any change to the pauses.
 
-How the word times were found (no forced aligner is installed here):
+How the word times were found (no forced aligner is installed here; scripts/vo_corp_words.py does it):
   * the sherpa-onnx Omnilingual CTC model (asr-models release on GitHub) writes one character at a time and
     gives each a timestamp; a word starts at the boundary the model marks before it, or 0.03 s before its
     first character, whichever is earlier (never more than 0.07 s before the character);
-  * this voice breathes in before eleven of the phrases, and silencedetect hears the breath as the start
-    of the phrase (up to 0.3 s early). So a phrase's first word is NOT the phrase start: it is placed where
+  * a phrase's first word is NOT the phrase start when the voice breathes in first, because silencedetect
+    hears the breath as the start of the phrase. The first take did that before eleven phrases; this one
+    does it once ("Client ten minutes...": the breath is 0.22 s before the word). The word is placed where
     the level comes up after the gap that follows the breath;
   * every time was checked by cutting the phrase there and transcribing both halves: the left half ends
-    with the word before, the right half begins with this word.
+    with the word before, the right half begins with this word;
+  * one time is set by hand: the closing "hai" of "...bachane ke liye hai." is a soft glide out of "liye"
+    that the model never writes (see MAP in scripts/vo_corp_words.py).
 
 Writes public/audio/vo-corp-sync.wav and src/corp/timing.ts, prints the cue sheet, and checks the written
 audio: the level curve of every phrase of the recording is looked for around the time the sheet gives it.
@@ -73,9 +77,9 @@ PHRASES = [
     ("monday", "Imagine Monday morning."),  # 3
     (None, "Aaj company ki biggest client presentation hai."),
     (None, "Team ready."),
-    (None, "Presentation ready. Client ten minutes mein join karega."),
-    ("problem", "Bas"),  # 7
-    (None, "ek problem hai..."),
+    (None, "Presentation ready."),
+    (None, "Client ten minutes mein join karega."),
+    ("problem", "Bas ek problem hai..."),  # 8
     (None, "jo abhi kisi ko pata nahi."),
     (None, "Server room ke electrical cabinet mein ek connection raat se heat le raha hai."),
     ("normal", "Bahar?"),  # 11
@@ -87,17 +91,21 @@ PHRASES = [
     (None, "Systems offline."),
     (None, "Aur electrical room se smoke."),
     ("stakes", "Ab problem sirf IT issue nahi hai."),  # 19
-    (None, "Client waiting. Team stuck. Operations stop."),
-    ("fault", "Aur sab ek aise fault ki wajah se... jo cabinet ke andar"),  # 21
-    (None, "quietly build ho raha tha."),
-    ("product", "Yahin The Comodo ka role aata hai."),  # 23
-    ("system", "Comodo enclosed electrical spaces ko monitor karta hai,"),  # 24
-    (None, "threat detect karta hai, camera se verify karta hai, alert bhejta hai... aur automatic suppression initiate kar sakta hai."),
-    ("sign", "So problem ka first sign smoke nahi..."),  # 26
+    (None, "Client waiting."),
+    (None, "Team stuck."),
+    (None, "Operations stop."),
+    ("fault", "Aur sab ek aise fault ki wajah se..."),  # 23
+    (None, "jo cabinet ke andar quietly build ho raha tha."),
+    ("product", "Yahin The Sentinel ka role aata hai."),  # 25
+    ("system", "Sentinel ka clean agent variant enclosed electrical spaces ko monitor karta hai,"),  # 26
+    (None, "threat detect karta hai,"),
+    (None, "alert bhejta hai..."),
+    (None, "aur automatic suppression initiate kar sakta hai."),
+    ("sign", "So problem ka first sign smoke nahi..."),  # 30
     (None, "system ka alert ho sakta hai."),
-    ("business", "Because corporate fire safety sirf office bachane ke liye nahi hai."),  # 28
+    ("business", "Because corporate fire safety sirf office bachane ke liye nahi hai."),  # 32
     (None, "Business ko rukne se bachane ke liye hai."),
-    ("end", "The Comodo..."),  # 30
+    ("end", "The Sentinel..."),  # 34
     (None, "by The Fire Knight."),
 ]
 
@@ -105,7 +113,7 @@ PHRASES = [
 # before and the first WORD of the phrase (this voice breathes in first, and the breath belongs to the pause).
 # One exception: the voice runs straight on
 # from the product line ("...ka role aata hai. Sentinel ka clean agent variant enclosed electrical spaces...")
-# with a third of a second between them, which would leave the studio card of the real product about two
+# with under half a second between them, which would leave the studio card of the real product about two
 # seconds on screen. So the card holds through "Sentinel ka clean agent variant" (the words that are about
 # the product itself, and its second caption) and the cut to the cabinet lands on "enclosed", the word that
 # names the new picture: scene -> (cue, frames before the cue).
@@ -116,216 +124,214 @@ CUT_ON = {"system": ("enclosed", 4)}
 # on screen from frame 0) and is set to 0 below.
 WORDS = {
     # 1
-    "corp": (1, 0.09),  # Corporate
-    "owners": (1, 0.39),  # owners,
+    "corp": (1, 0.07),  # Corporate
+    "owners": (1, 0.45),  # owners,
     # 2
-    "thisW": (2, 1.28),  # this
-    "one": (2, 1.58),  # one
-    "isW": (2, 1.86),  # is
-    "forW": (2, 2.04),  # for
-    "you": (2, 2.22),  # you…
+    "thisW": (2, 1.30),  # this
+    "one": (2, 1.61),  # one
+    "isW": (2, 1.89),  # is
+    "forW": (2, 2.07),  # for
+    "you": (2, 2.25),  # you…
     # 3
-    "imagine": (3, 3.25),  # Imagine
-    "monday": (3, 3.63),  # Monday
-    "morning": (3, 3.94),  # morning.
+    "imagine": (3, 3.28),  # Imagine
+    "monday": (3, 3.76),  # Monday
+    "morning": (3, 4.06),  # morning.
     # 4
-    "aaj": (4, 4.70),  # Aaj
-    "company": (4, 4.89),  # company
-    "ki": (4, 5.25),  # ki
-    "biggest": (4, 5.50),  # biggest
-    "client": (4, 5.93),  # client
-    "presentation": (4, 6.24),  # presentation
-    "presHai": (4, 6.79),  # hai.
+    "aaj": (4, 4.93),  # Aaj
+    "company": (4, 5.16),  # company
+    "ki": (4, 5.52),  # ki
+    "biggest": (4, 5.78),  # biggest
+    "client": (4, 6.20),  # client
+    "presentation": (4, 6.46),  # presentation
+    "presHai": (4, 7.00),  # hai.
     # 5
-    "team": (5, 7.36),  # Team
-    "teamReady": (5, 7.53),  # ready.
+    "team": (5, 7.57),  # Team
+    "teamReady": (5, 7.74),  # ready.
     # 6
-    "pres2": (6, 8.06),  # Presentation
-    "presReady": (6, 8.57),  # ready.
-    "client2": (6, 9.13),  # Client
-    "ten": (6, 9.59),  # ten
-    "minutes": (6, 9.83),  # minutes
-    "mein": (6, 10.07),  # mein
-    "join": (6, 10.17),  # join
-    "karega": (6, 10.41),  # karega.
+    "pres2": (6, 8.36),  # Presentation
+    "presReady": (6, 8.87),  # ready.
     # 7
-    "bas": (7, 11.32),  # Bas
+    "client2": (7, 9.58),  # Client
+    "ten": (7, 9.96),  # ten
+    "minutes": (7, 10.18),  # minutes
+    "mein": (7, 10.42),  # mein
+    "join": (7, 10.54),  # join
+    "karega": (7, 10.76),  # karega.
     # 8
-    "basEk": (8, 11.99),  # ek
-    "problem": (8, 12.19),  # problem
-    "problemHai": (8, 12.55),  # hai…
+    "bas": (8, 11.72),  # Bas
+    "basEk": (8, 12.23),  # ek
+    "problem": (8, 12.45),  # problem
+    "problemHai": (8, 12.81),  # hai…
     # 9
-    "jo": (9, 13.14),  # jo
-    "abhi": (9, 13.29),  # abhi
-    "kisi": (9, 13.59),  # kisi
-    "kisiKo": (9, 13.89),  # ko
-    "pata": (9, 14.01),  # pata
-    "pataNahi": (9, 14.23),  # nahi.
+    "jo": (9, 13.45),  # jo
+    "abhi": (9, 13.66),  # abhi
+    "kisi": (9, 14.04),  # kisi
+    "kisiKo": (9, 14.36),  # ko
+    "pata": (9, 14.48),  # pata
+    "pataNahi": (9, 14.70),  # nahi.
     # 10
-    "server": (10, 15.11),  # Server
-    "room": (10, 15.46),  # room
-    "roomKe": (10, 15.66),  # ke
-    "electrical": (10, 15.76),  # electrical
-    "cabinet": (10, 16.24),  # cabinet
-    "cabMein": (10, 16.66),  # mein
-    "ek": (10, 16.96),  # ek
-    "connection": (10, 17.12),  # connection
-    "raat": (10, 17.62),  # raat
-    "raatSe": (10, 17.96),  # se
-    "heat": (10, 18.14),  # heat
-    "heatLe": (10, 18.46),  # le
-    "raha": (10, 18.60),  # raha
-    "rahaHai": (10, 18.72),  # hai.
+    "server": (10, 15.48),  # Server
+    "room": (10, 15.85),  # room
+    "roomKe": (10, 16.03),  # ke
+    "electrical": (10, 16.15),  # electrical
+    "cabinet": (10, 16.61),  # cabinet
+    "cabMein": (10, 17.09),  # mein
+    "ek": (10, 17.35),  # ek
+    "connection": (10, 17.53),  # connection
+    "raat": (10, 18.05),  # raat
+    "raatSe": (10, 18.41),  # se
+    "heat": (10, 18.57),  # heat
+    "heatLe": (10, 18.85),  # le
+    "raha": (10, 18.97),  # raha
+    "rahaHai": (10, 19.13),  # hai.
     # 11
-    "bahar": (11, 19.38),  # Bahar?
+    "bahar": (11, 19.79),  # Bahar?
     # 12
-    "everything": (12, 20.24),  # Everything
-    "looks": (12, 20.58),  # looks
-    "perfectly": (12, 20.82),  # perfectly
-    "normal": (12, 21.24),  # normal.
+    "everything": (12, 20.62),  # Everything
+    "looks": (12, 20.99),  # looks
+    "perfectly": (12, 21.19),  # perfectly
+    "normal": (12, 21.63),  # normal.
     # 13
-    "laptop": (13, 22.03),  # Laptop
-    "laptopOn": (13, 22.48),  # on.
-    "wifi": (13, 22.84),  # Wi-Fi
-    "wifiOn": (13, 23.32),  # on.
+    "laptop": (13, 22.36),  # Laptop
+    "laptopOn": (13, 22.76),  # on.
+    "wifi": (13, 23.24),  # Wi-Fi
+    "wifiOn": (13, 23.68),  # on.
     # 14
-    "coffee": (14, 23.92),  # Coffee
-    "coffeeBhi": (14, 24.16),  # bhi
-    "aa": (14, 24.28),  # aa
-    "gayi": (14, 24.38),  # gayi.
+    "coffee": (14, 24.35),  # Coffee
+    "coffeeBhi": (14, 24.57),  # bhi
+    "aa": (14, 24.71),  # aa
+    "gayi": (14, 24.81),  # gayi.
     # 15
-    "phir": (15, 25.11),  # Phir
-    "suddenly": (15, 25.29),  # suddenly…
+    "phir": (15, 25.47),  # Phir
+    "suddenly": (15, 25.67),  # suddenly…
     # 16
-    "network": (16, 26.31),  # network
-    "down": (16, 26.80),  # down.
+    "network": (16, 26.62),  # network
+    "down": (16, 27.06),  # down.
     # 17
-    "systems": (17, 27.56),  # Systems
-    "offline": (17, 28.05),  # offline.
+    "systems": (17, 27.75),  # Systems
+    "offline": (17, 28.30),  # offline.
     # 18
-    "aur": (18, 29.01),  # Aur
-    "elec2": (18, 29.11),  # electrical
-    "room2": (18, 29.57),  # room
-    "se": (18, 29.83),  # se
-    "smoke": (18, 30.07),  # smoke.
+    "aur": (18, 29.21),  # Aur
+    "elec2": (18, 29.30),  # electrical
+    "room2": (18, 29.82),  # room
+    "se": (18, 30.06),  # se
+    "smoke": (18, 30.28),  # smoke.
     # 19
-    "ab": (19, 31.25),  # Ab
-    "problem2": (19, 31.40),  # problem
-    "sirf": (19, 31.84),  # sirf
-    "it": (19, 32.14),  # IT
-    "issue": (19, 32.46),  # issue
-    "nahi": (19, 32.68),  # nahi
-    "nahiHai": (19, 32.88),  # hai.
+    "ab": (19, 31.28),  # Ab
+    "problem2": (19, 31.44),  # problem
+    "sirf": (19, 31.92),  # sirf
+    "it": (19, 32.24),  # IT
+    "issue": (19, 32.56),  # issue
+    "nahi": (19, 32.80),  # nahi
+    "nahiHai": (19, 33.00),  # hai.
     # 20
-    "client3": (20, 33.49),  # Client
-    "waiting": (20, 33.85),  # waiting.
-    "team2": (20, 34.41),  # Team
-    "stuck": (20, 34.79),  # stuck.
-    "operations": (20, 35.33),  # Operations
-    "stop": (20, 35.91),  # stop.
+    "client3": (20, 33.61),  # Client
+    "waiting": (20, 33.97),  # waiting.
     # 21
-    "aurSab": (21, 36.75),  # Aur
-    "sab": (21, 36.94),  # sab
-    "sabEk": (21, 37.26),  # ek
-    "aise": (21, 37.54),  # aise
-    "fault": (21, 37.92),  # fault
-    "faultKi": (21, 38.20),  # ki
-    "wajah": (21, 38.30),  # wajah
-    "wajahSe": (21, 38.56),  # se…
-    "jo2": (21, 39.06),  # jo
-    "cabinet2": (21, 39.24),  # cabinet
-    "cabKe": (21, 39.70),  # ke
-    "andar": (21, 39.84),  # andar
+    "team2": (21, 34.63),  # Team
+    "stuck": (21, 34.87),  # stuck.
     # 22
-    "quietly": (22, 40.34),  # quietly
-    "build": (22, 40.95),  # build
-    "buildHo": (22, 41.25),  # ho
-    "raha2": (22, 41.37),  # raha
-    "tha": (22, 41.51),  # tha.
-    # 23 - SILENT in this cut. The recording says "Yahin The Comodo ka role aata hai."; the new line is
-    # "Yahin The Sentinel ka role aata hai.", which has the same rhythm, so the measured times are kept.
-    "yahin": (23, 42.43),  # Yahin
-    "the": (23, 42.76),  # The
-    "sentinel": (23, 42.94),  # Sentinel
-    "ka": (23, 43.38),  # ka
-    "role": (23, 43.48),  # role
-    "aata": (23, 43.68),  # aata
-    "aataHai": (23, 43.90),  # hai.
-    # 24 and 25 - SILENT in this cut. The recording says "Comodo enclosed electrical spaces ko monitor karta
-    # hai, threat detect karta hai, camera se verify karta hai, alert bhejta hai... aur automatic suppression
-    # initiate kar sakta hai." The new sentence is "Sentinel ka clean agent variant enclosed electrical spaces
-    # ko monitor karta hai, threat detect karta hai, alert bhejta hai... aur automatic suppression initiate
-    # kar sakta hai.": four words more at the start, five fewer in the middle, the same from "alert" on.
-    # ESTIMATES up to "detect karta hai," (each word given the length it has in this recording, or this
-    # voice's usual pace); from "alert" the measured times are kept. Measure them all again on the new take.
-    "sentinel2": (24, 44.59),  # Sentinel
-    "senKa": (24, 45.04),  # ka
-    "clean": (24, 45.16),  # clean
-    "agent": (24, 45.46),  # agent
-    "variant": (24, 45.84),  # variant
-    "enclosed": (24, 46.36),  # enclosed
-    "elec3": (24, 46.93),  # electrical
-    "spaces": (24, 47.36),  # spaces
-    "spacesKo": (25, 47.78),  # ko
-    "monitor": (25, 47.91),  # monitor
-    "monKarta": (25, 48.32),  # karta
-    "monHai": (25, 48.61),  # hai,
-    "threat": (25, 49.10),  # threat
-    "detect": (25, 49.32),  # detect
-    "detKarta": (25, 49.68),  # karta
-    "detHai": (25, 49.99),  # hai,
-    "alert": (25, 50.67),  # alert
-    "bhejta": (25, 51.05),  # bhejta
-    "bhejHai": (25, 51.44),  # hai,
-    "aur3": (25, 51.84),  # aur
-    "automatic": (25, 52.09),  # automatic
-    "suppression": (25, 52.63),  # suppression
-    "initiate": (25, 53.16),  # initiate
-    "kar": (25, 53.58),  # kar
-    "sakta": (25, 53.72),  # sakta
-    "saktaHai": (25, 53.99),  # hai.
+    "operations": (22, 35.48),  # Operations
+    "stop": (22, 36.12),  # stop.
+    # 23
+    "aurSab": (23, 36.97),  # Aur
+    "sab": (23, 37.15),  # sab
+    "sabEk": (23, 37.51),  # ek
+    "aise": (23, 37.77),  # aise
+    "fault": (23, 38.11),  # fault
+    "faultKi": (23, 38.39),  # ki
+    "wajah": (23, 38.51),  # wajah
+    "wajahSe": (23, 38.77),  # se…
+    # 24
+    "jo2": (24, 39.33),  # jo
+    "cabinet2": (24, 39.49),  # cabinet
+    "cabKe": (24, 39.95),  # ke
+    "andar": (24, 40.07),  # andar
+    "quietly": (24, 40.49),  # quietly
+    "build": (24, 41.09),  # build
+    "buildHo": (24, 41.39),  # ho
+    "raha2": (24, 41.49),  # raha
+    "tha": (24, 41.69),  # tha.
+    # 25
+    "yahin": (25, 42.42),  # Yahin
+    "the": (25, 42.77),  # The
+    "sentinel": (25, 42.99),  # Sentinel
+    "ka": (25, 43.47),  # ka
+    "role": (25, 43.57),  # role
+    "aata": (25, 43.79),  # aata
+    "aataHai": (25, 43.99),  # hai.
     # 26
-    "so": (26, 54.63),  # So
-    "problem3": (26, 54.74),  # problem
-    "probKa": (26, 55.10),  # ka
-    "first": (26, 55.30),  # first
-    "sign": (26, 55.66),  # sign
-    "smoke2": (26, 56.10),  # smoke
-    "smokeNahi": (26, 56.48),  # nahi…
+    "sentinel2": (26, 44.60),  # Sentinel
+    "senKa": (26, 45.07),  # ka
+    "clean": (26, 45.21),  # clean
+    "agent": (26, 45.49),  # agent
+    "variant": (26, 45.81),  # variant
+    "enclosed": (26, 46.33),  # enclosed
+    "elec3": (26, 46.91),  # electrical
+    "spaces": (26, 47.37),  # spaces
+    "spacesKo": (26, 47.79),  # ko
+    "monitor": (26, 47.95),  # monitor
+    "monKarta": (26, 48.37),  # karta
+    "monHai": (26, 48.65),  # hai,
     # 27
-    "system": (27, 57.16),  # system
-    "sysKa": (27, 57.59),  # ka
-    "alert2": (27, 57.85),  # alert
-    "ho": (27, 58.29),  # ho
-    "sakta2": (27, 58.41),  # sakta
-    "sakta2Hai": (27, 58.69),  # hai.
+    "threat": (27, 49.11),  # threat
+    "detect": (27, 49.31),  # detect
+    "detKarta": (27, 49.63),  # karta
+    "detHai": (27, 49.93),  # hai,
     # 28
-    "because": (28, 59.30),  # Because
-    "corporate2": (28, 59.56),  # corporate
-    "fire": (28, 59.98),  # fire
-    "safety": (28, 60.26),  # safety
-    "sirf2": (28, 60.72),  # sirf
-    "office": (28, 61.02),  # office
-    "bachane": (28, 61.38),  # bachane
-    "ke": (28, 61.72),  # ke
-    "liye": (28, 61.80),  # liye
-    "nahi2": (28, 61.92),  # nahi
-    "nahi2Hai": (28, 62.10),  # hai.
+    "alert": (28, 50.30),  # alert
+    "bhejta": (28, 50.60),  # bhejta
+    "bhejHai": (28, 50.96),  # hai…
     # 29
-    "business": (29, 62.79),  # Business
-    "bizKo": (29, 63.26),  # ko
-    "rukne": (29, 63.48),  # rukne
-    "rukneSe": (29, 63.90),  # se
-    "bachane2": (29, 64.02),  # bachane
-    "ke2": (29, 64.38),  # ke
-    "liye2": (29, 64.48),  # liye
-    "hai2": (29, 64.64),  # hai.
-    # 30 - SILENT in this cut: the recording says "The Comodo..."; the new line is "The Sentinel..."
-    "tp": (30, 65.37),  # The
-    "tpSentinel": (30, 65.47),  # Sentinel
+    "aur3": (29, 51.37),  # aur
+    "automatic": (29, 51.59),  # automatic
+    "suppression": (29, 52.15),  # suppression
+    "initiate": (29, 52.67),  # initiate
+    "kar": (29, 53.13),  # kar
+    "sakta": (29, 53.29),  # sakta
+    "saktaHai": (29, 53.59),  # hai.
+    # 30
+    "so": (30, 54.20),  # So
+    "problem3": (30, 54.32),  # problem
+    "probKa": (30, 54.70),  # ka
+    "first": (30, 54.86),  # first
+    "sign": (30, 55.22),  # sign
+    "smoke2": (30, 55.64),  # smoke
+    "smokeNahi": (30, 56.04),  # nahi…
     # 31
-    "logo": (31, 66.34),  # by
-    "fireKnight": (31, 66.52),  # The Fire Knight.
+    "system": (31, 56.62),  # system
+    "sysKa": (31, 57.07),  # ka
+    "alert2": (31, 57.31),  # alert
+    "ho": (31, 57.69),  # ho
+    "sakta2": (31, 57.81),  # sakta
+    "sakta2Hai": (31, 58.11),  # hai.
+    # 32
+    "because": (32, 58.68),  # Because
+    "corporate2": (32, 58.94),  # corporate
+    "fire": (32, 59.36),  # fire
+    "safety": (32, 59.66),  # safety
+    "sirf2": (32, 60.14),  # sirf
+    "office": (32, 60.40),  # office
+    "bachane": (32, 60.74),  # bachane
+    "ke": (32, 61.10),  # ke
+    "liye": (32, 61.20),  # liye
+    "nahi2": (32, 61.34),  # nahi
+    "nahi2Hai": (32, 61.52),  # hai.
+    # 33
+    "business": (33, 62.10),  # Business
+    "bizKo": (33, 62.55),  # ko
+    "rukne": (33, 62.75),  # rukne
+    "rukneSe": (33, 63.13),  # se
+    "bachane2": (33, 63.25),  # bachane
+    "ke2": (33, 63.63),  # ke
+    "liye2": (33, 63.73),  # liye
+    "hai2": (33, 63.90),  # hai.
+    # 34
+    "tp": (34, 64.55),  # The
+    "tpSentinel": (34, 64.69),  # Sentinel…
+    # 35
+    "logo": (35, 65.62),  # by
+    "fireKnight": (35, 65.80),  # The Fire Knight.
 }
 
 
@@ -427,9 +433,8 @@ muted = ""
 if MUTE:
     muted = (
         " * The lines marked [silent] below are what the recording says: the picture no longer matches them, so\n"
-        " * they are silenced in the voice track and keep their time. Their cues are where the NEW words (the\n"
-        " * Sentinel lines in VO_ELEVENLABS.txt) are expected to fall: estimates, until the new take is measured.\n"
-        " * Record the new take from VO_ELEVENLABS.txt, update PHRASES and WORDS, then drop --mute.\n"
+        " * they are silenced in the voice track and keep their time. Their cues are where the new words are\n"
+        " * expected to fall: estimates, until a new take is measured.\n"
     )
 
 sheet = (
