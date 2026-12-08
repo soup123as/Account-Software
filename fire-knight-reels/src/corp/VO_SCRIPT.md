@@ -46,7 +46,7 @@ here." Three lines of the script changed; every other line is word for word as f
 - The voice is used exactly as recorded: no pause shortened, nothing cut, no tempo change. Reel length
   68.7 s (the voice plus the logo hold).
 - `scripts/vo_corp_sync.py` holds one cue for every word and writes `timing.ts`; `scripts/corp_vo.sh` runs
-  it, rebuilds the sound bed from the same sheet and mixes the voice over it (-14.1 LUFS, peak -1.2 dB).
+  it, rebuilds the sound bed from the same sheet and mixes the voice over it (-14.2 LUFS, peak -1.4 dB).
   Every caption word arrives as it is said, every picture event sits on the word that names it, and every
   cut sits in a pause (except the one on "enclosed", above).
 - The take is quick. Where the voice leaves no gap between two lines, a caption cannot leave before the

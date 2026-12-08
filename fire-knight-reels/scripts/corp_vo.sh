@@ -25,9 +25,11 @@ python3 scripts/sound_corp.py public/audio/corp-raw.wav
 REEL=$(grep -oP 'finish: \K[0-9.]+' src/corp/timing.ts)
 VG=${VG:-5.3} # voice gain in dB: this take arrives at -18.9 LUFS (the first one was -18.3, gain 4.7)
 
-# bed 10 dB down and ducked by the voice; the voice padded to the reel length so the mix does not end with it
+# bed 10 dB down and ducked by the voice; the voice padded to the reel length so the mix does not end with it.
+# Limiter ceiling 0.84 (-1.5 dBFS): the AAC encode of the delivery file adds about 0.2 dB of overshoot, and with
+# the ceiling at 0.86 the encoded file measured exactly -1.0 dBTP. This keeps it under -1 with room to spare.
 ffmpeg -y -loglevel error -i public/audio/corp-raw.wav -i public/audio/vo-corp-sync.wav -filter_complex \
-  "[0:a]volume=-10dB[bed];[1:a]highpass=f=70,volume=${VG}dB,aformat=channel_layouts=stereo,aresample=48000,apad=whole_dur=${REEL},asplit=2[vo][sc];[bed][sc]sidechaincompress=threshold=0.03:ratio=3:attack=10:release=300:makeup=1[duck];[duck][vo]amix=inputs=2:normalize=0:duration=first,volume=-0.3dB,alimiter=limit=0.86:attack=4:release=80:level=disabled,atrim=0:${REEL}[out]" \
+  "[0:a]volume=-10dB[bed];[1:a]highpass=f=70,volume=${VG}dB,aformat=channel_layouts=stereo,aresample=48000,apad=whole_dur=${REEL},asplit=2[vo][sc];[bed][sc]sidechaincompress=threshold=0.03:ratio=3:attack=10:release=300:makeup=1[duck];[duck][vo]amix=inputs=2:normalize=0:duration=first,volume=-0.3dB,alimiter=limit=0.84:attack=4:release=80:level=disabled,atrim=0:${REEL}[out]" \
   -map "[out]" -c:a pcm_s16le -ar 48000 "$MIX"
 
 echo "$MIX  $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MIX") s (reel ${REEL} s)"
