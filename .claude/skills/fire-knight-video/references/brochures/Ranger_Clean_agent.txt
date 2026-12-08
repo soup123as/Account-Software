@@ -1,0 +1,560 @@
+thereknight.in
+1.0 SYSTEM OVERVIEW
+
+
+
+
+The RANGER
+         ™ 20 KG Clean Agent Fire Suppression System is a compact, autonomous re
+
+suppression system engineered for military ground vehicles, aircraft ground support equipment
+
+(GSE), tactical support vehicles, and mission -critical assets.
+
+
+
+The system utilizes a simplied suppression architecture consisting of a single service block, a
+
+single electrically actuated solenoid valve, and a single stainless steel discharge network
+
+designed to minimize maintenance requirements while maximizing operational reliability.
+
+
+
+The system supports both automatic detection and manual operator activation.
+
+
+
+System Architecture:Single service block / single solenoid / single-zone discharge network.
+
+
+
+
+ Key Features
+
+
+
+
+ •   20 KG FK-5 -1-12 Clean Agent Storage Cylinder
+
+     Standard high -tensile carbon steel with industrial UV-stabilized powder coating;
+
+     corrosion - resistant 304 stainless steel available as an optional upgrade.
+
+
+ •   Nitrogen pressurised at 45 Bar.
+
+
+ •   Single electrically actuated solenoid valve.
+
+
+ •   6 metre braided stainless steel discharge hose.
+
+
+ •   Two (2) directional clean agent discharge nozzles providing 180° discharge coverage.
+
+
+ •   Integrated detection and control system.
+
+
+ •   Automatic and manual activation.
+
+
+
+
+                                                                                                 Australia
+                                   thereknight.in                           Phone number: +61 1300 359 501
+2.0 TECHNICAL & PERFORMANCE SPECIFICATIONS
+
+         Parameter                                                   Specication
+
+
+System Capacity                          20 KG
+
+
+
+Agent                                    FK-5-1-12 Clean Agent
+
+
+
+Propellant                               Nitrogen
+
+
+
+Operating Pressure                       45 Bar
+
+
+
+Hydrostatic Test Pressure                67.5 Bar Minimum
+
+
+
+Cylinder Material                        High-Tensile Carbon Steel (Standard) / 304 Stainless Steel (Optional Upgrade)
+
+
+
+Cylinder Orientation                     Fixed Horizontal Mounting
+
+
+
+Design Life                              10 Years
+
+
+
+
+         Parameter                                                   Specication
+
+
+
+
+Power Supply                        9 – 24 VDC
+
+
+
+Activation                          Automatic / Manual
+
+
+
+Operating Temperature               -20°C to +60°C
+
+
+
+Enclosure Protection                IP65 Minimum
+
+
+
+System Weight (Full)                Approx. 80
+                                             –90 kg*
+
+
+
+System Weight (Empty)               Approx. 35
+                                             –40 kg*
+
+
+
+
+*Approximate system weights subject to nal pressure vessel specication and agent ll quantity .
+
+
+
+
+3.0 CYLINDER DIMENSIONS & INSTALLATION ENVELOPE
+
+                       Parameter                                Dimension
+
+
+Cylinder Diameter                                                 220 mm
+
+
+
+Cylinder Shell Length                                             650 mm
+
+
+
+Approximate Cylinder Overall Length                               730 mm
+
+
+
+Additional Length for Service Block & Solenoid                    200 mm
+
+
+
+Total Installed Length                                            930 mm
+
+
+
+Maximum Installed Height                                          250 mm
+
+
+
+Installed Width                                                   220 mm
+
+
+
+
+                                                                                                                          USA
+                                                                                                    Phone number: 800-673-0857
+                                             thereknight.in
+4.0 DISCHARGE NETWORK
+
+
+The RANGER™ 20 KG Clean Agent system utilizes a single -zone discharge architecture
+
+incorporating a 6 metre braided stainless steel discharge hose supplied from a single electrically
+
+actuated solenoid valve.
+
+
+
+
+Discharge Conguration
+
+
+     •    Single electrically actuated solenoid valve.
+
+     •    One (1) × 6 metre braided stainless steel discharge hose.
+
+     •    Two (2) directional clean agent discharge nozzles.
+
+     •    Nozzle Position 1: Located at 3 metres.
+
+     •    Nozzle Position 2: Located at 6 metres.
+
+     •    Coverage Conguration: Two directional 180° discharge coverage zones positioned at 3
+
+          metres and 6 metres along the discharge network.
+
+
+Note: Final nozzle sizing, discharge characteristics, distribution pattern, and suppression performance are subject to hydraulic validation testing
+
+and application -specic commissioning requirem ents.
+
+
+
+
+5.0 MOUNTING BRACKETS & CYLINDER PRESERVATION
+
+
+The system utilizes a heavy -duty mounting arrangement suitable for high-vibration environments
+
+designed to minimize transmission of vibration loads from vehicle and equipment structures.
+
+
+
+M ounting Specications
+
+
+         Parameter                          Specication
+
+
+Material                             Stainless Steel
+
+
+
+Thickness                            3 mm minimum
+
+
+
+Quantity                             2
+
+
+
+Bracket Centre Spacing               Approx. 450 mm
+
+
+
+Mounting Hole Diameter               10 mm
+
+
+
+Isolation                            Rubber Inserts
+
+
+
+Fastening                            Four (4) bolts per bracket
+
+
+
+
+                                                                                                                                           Canada
+                                                                                                               Phone number: 800-673-0857
+                                              thereknight.in
+Surface F inish & Environmental Protection
+
+
+
+Standard Variant:
+
+The standard high -tensile carbon steel pressure vessel undergoes a
+                                                                  - multi stage internal cleaning
+
+
+
+process to prevent agent contamination and is nished with an industrial UV -stabilized external
+
+powder coating designed for harsh operational and defense ight -line environments.
+
+
+
+Optional Upgrade:
+
+The optional 304 stainless steel pressure vessel conguration provides enhanced atmospheric
+
+corrosion resistance for marine, coastal, and extreme environmental operating conditions.
+
+
+
+
+6.0 DETECTION & CONTROL
+
+     Parameter                               Specication
+
+
+Thermal Monitoring         Single (1) PT100 temperature sensor channel
+
+
+
+Linear Heat Detection      Digital LHD cable supported
+
+
+
+Manual Control Point       Manual activation station via key switch or push button
+
+
+
+Processing Unit            ESP32
+                               -S3 based controller
+
+
+
+System Supply Input        9 –24 VDC
+
+
+
+Control Architecture       Closed
+                                -loop hardwired control platform
+
+
+
+
+ELECTROMAGNETIC COMPATIBILITY & CYBERSECURITY
+
+
+
+The system operates as a closed-loop hardwired control platform. Wireless functionality on the
+
+embedded ESP32 -S3 platform is disabled or omitted for mission-critical applications requiring
+
+closed-loop operation and reduced electromagnetic emissions.
+
+
+
+
+7.0 SYSTEM DIMENSIONS SUMMARY (20 Kilo)
+
+        Parameter                                           Specication
+
+
+Overall Installed Length      930 mm
+
+
+
+Cylinder Diameter             220 mm
+
+
+
+Overall Installed Height      250 mm
+
+
+
+Discharge Hose Length         6 metres
+
+
+
+
+                                                                                                            Asia
+                                     thereknight.in                                 Phone number: +91 9714269147
+        Parameter                                            Specication
+
+
+Number of Discharge Nozzles    2
+
+
+
+Nozzle Locations               3 metres and 6 metres
+
+
+
+Coverage Conguration          Two directional 180° discharge coverage zones
+
+
+
+Mounting Brackets              2
+
+
+
+Pressure Vessel Type           High-Tensile Carbon Steel (Standard) / 304 Stainless Steel (Optional Upgrade)
+
+
+
+System Architecture            Single service block / single solenoid
+
+
+
+
+AVAILABLE SYSTEM CONFIGURATIONS
+
+
+The RANGER™Clean Agent Fire Suppression System platform is available in nominal
+
+capacities ranging from 10 KG to 150 KG, depending on application requirements and hazard
+
+classication.
+
+
+System congurations may incorporate:
+
+
+- Pressure vessel capacities from 10 KG to 150 KG
+
+
+- Single or multiple electrically actuated solenoid valves
+
+
+- Single-zone or multi
+                    -zone discharge architectures
+
+
+- Braided stainless steel discharge hose lengths up to 15 metres
+
+
+- Single or multiple discharge hose networks
+
+
+- Variable clean agent nozzle quantities and discharge arrangements
+
+
+- Horizontal or vertical pressure vessel congurations, subject to system capacity and installation
+
+requirements
+
+
+
+
+Final system architecture, discharge network conguration, nozzle arrangement, operating
+
+pressure, and suppression performance characteristics are determined through application
+                                                                              -
+
+specic engineering design, hydraulic validation, and regulatory requirements.
+
+
+
+
+8.0 PRESSURE VESSEL STANDARDS
+
+
+The pressure vessel assembly and production conform to the following manufacturing standards:
+
+
+
+   •   PED 2014/68/EU
+
+   •   EN 13445
+
+   •   Applicable regional pressure vessel approval and certication requirements, subject to
+
+       customer jurisdiction
+
+
+
+
+                                                                                                       Europe
+                                   thereknight.in                                      info@thereknight.com
+9.0 CLEAN AGENT INFORMATION
+
+        Parameter                                       Specication
+
+
+Agent Type             FK-5-1-12
+
+
+
+Storage Pressure       45 Bar
+
+
+
+Discharge Duration
+                       Approximately 10 seconds, subject to nal nozzle sizing and hydraulic validation
+Target
+
+
+
+Storage Method         Pressurised
+
+
+
+Environmental Prole   Zero ODP (Ozone Depletion Potential), Low GWP (Global Warming Potential)
+
+
+
+Residue                None
+
+
+
+                       Developed in accordance with the principles of NFPA 2001 clean agent re suppression
+Design Basis
+                       systems
+
+
+
+
+10.0 RELIABILITY & MAINTAINABILITY
+
+
+The RANGER™architecture has been designed around a simplied maintenance philosophy
+
+utilizing:
+
+
+
+    •    Single service block architecture.
+
+    •    Single suppression valve architecture.
+
+    •    Field-serviceable components.
+
+    •    Replaceable hose assembly.
+
+    •    Replaceable discharge nozzles.
+
+    •    Replaceable detection devices.
+
+    •    Routine inspection as required by applicable standards.
+
+    •    Designed to minimize maintenance downtime.
+
+
+
+
+11.0 TARGET APPLICATIONS
+
+
+    •    Military ground vehicles.
+
+    •    Aircraft Ground Support Equipment (GSE).
+
+    •    Tactical support vehicles.
+
+    •    Mission-critical assets.
+
+    •    Generator systems.
+
+    •    Hydraulic power units.
+
+    •    Electrical enclosures.
+
+
+
+
+DESIGNED FOR MILITARY, GROUND SUPPORT EQUIPMENT AND MISSION - CRITICAL
+
+APPLICATIONS
+
+
+
+BUILT FOR RELIABILITY. DESIGNED FOR PERFORMANCE.
+
+
+
+RANGER™ PROTECTS WHAT MATTERS.
+
+
+
+
+                                                                                               Contact Us:
+
+
+                                     thereknight.in                                       info@thereknight.com
+

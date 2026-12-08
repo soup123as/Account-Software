@@ -1,13 +1,17 @@
 /**
  * "Corporate owners" reel (Monday-morning client presentation; a connection heating inside the
- * server room's electrical cabinet; the Comodo) - cue sheet in SECONDS,
+ * server room's electrical cabinet; the Sentinel, clean agent model) - cue sheet in SECONDS,
  * SYNCED TO THE CLIENT'S ELEVENLABS VOICEOVER (public/audio/vo-corp.mp3, 67.47 s, 177 words).
  * Written by scripts/vo_corp_sync.py: pauses untouched. No word is cut.
  * Voice track: public/audio/vo-corp-sync.wav (67.55 s). Reel = voice + 1.9 s logo hold = 69.47 s.
  * Every caption word and picture event has its own cue, measured on the recording (see the script for
  * how). Scenes read their beats with at(scene, cue) and ats(scene, ...cues); scripts/sound_corp.py parses
  * this file. Scene cuts sit in the middle of a pause in the voice, except the cut to the cabinet, which
- * lands on "enclosed" so the product card holds through the second "Comodo".
+ * lands on "enclosed" so the product card holds through "Sentinel ka clean agent variant".
+ * The lines marked [silent] below are what the recording says: the picture no longer matches them, so
+ * they are silenced in the voice track and keep their time. Their cues are where the NEW words (the
+ * Sentinel lines in VO_ELEVENLABS.txt) are expected to fall: estimates, until the new take is measured.
+ * Record the new take from VO_ELEVENLABS.txt, update PHRASES and WORDS, then drop --mute.
  *
  *   0.08- 1.05  Corporate owners,
  *   1.27- 2.58  this one is for you...
@@ -31,14 +35,14 @@
  *  33.58-36.41  Client waiting. Team stuck. Operations stop.
  *  36.65-40.22  Aur sab ek aise fault ki wajah se... jo cabinet ke andar
  *  40.42-41.81  quietly build ho raha tha.
- *  42.23-44.09  Yahin The Comodo ka role aata hai.
- *  44.45-47.61  Comodo enclosed electrical spaces ko monitor karta hai,
- *  47.80-54.18  threat detect karta hai, camera se verify karta hai, alert bhejta hai... aur automatic suppression initiate kar sakta hai.
+ *  42.23-44.09  Yahin The Comodo ka role aata hai.   [silent]
+ *  44.45-47.61  Comodo enclosed electrical spaces ko monitor karta hai,   [silent]
+ *  47.80-54.18  threat detect karta hai, camera se verify karta hai, alert bhejta hai... aur automatic suppression initiate kar sakta hai.   [silent]
  *  54.53-56.87  So problem ka first sign smoke nahi...
  *  57.22-58.90  system ka alert ho sakta hai.
  *  59.19-62.36  Because corporate fire safety sirf office bachane ke liye nahi hai.
  *  62.63-64.89  Business ko rukne se bachane ke liye hai.
- *  65.46-66.07  The Comodo...
+ *  65.46-66.07  The Comodo...   [silent]
  *  66.43-67.55  by The Fire Knight.
  */
 export const CUE = {
@@ -149,28 +153,27 @@ export const CUE = {
   tha: 41.59,
   yahin: 42.51,
   the: 42.84,
-  comodo: 43.02,
+  sentinel: 43.02,
   ka: 43.46,
   role: 43.56,
   aata: 43.76,
   aataHai: 43.98,
-  comodo2: 44.67,
-  enclosed: 45.06,
-  elec3: 45.63,
-  spaces: 46.06,
-  spacesKo: 46.48,
-  monitor: 46.61,
-  monKarta: 47.02,
-  monHai: 47.31,
-  threat: 47.81,
-  detect: 48.03,
-  detKarta: 48.39,
-  detHai: 48.7,
-  camera: 49.1,
-  camSe: 49.48,
-  verify: 49.61,
-  verKarta: 50.07,
-  verHai: 50.38,
+  sentinel2: 44.67,
+  senKa: 45.12,
+  clean: 45.24,
+  agent: 45.54,
+  variant: 45.92,
+  enclosed: 46.44,
+  elec3: 47.01,
+  spaces: 47.44,
+  spacesKo: 47.86,
+  monitor: 47.99,
+  monKarta: 48.4,
+  monHai: 48.69,
+  threat: 49.18,
+  detect: 49.4,
+  detKarta: 49.76,
+  detHai: 50.07,
   alert: 50.75,
   bhejta: 51.13,
   bhejHai: 51.52,
@@ -214,7 +217,7 @@ export const CUE = {
   liye2: 64.56,
   hai2: 64.72,
   tp: 65.45,
-  tpComodo: 65.55,
+  tpSentinel: 65.55,
   logo: 66.42,
   fireKnight: 66.6,
   dm: 67.62,
@@ -231,7 +234,7 @@ const CUTS = {
   stakes: 31.03,
   fault: 36.62,
   product: 42.16,
-  system: 44.9333,
+  system: 46.3,
   sign: 54.44,
   business: 59.14,
   end: 65.17,

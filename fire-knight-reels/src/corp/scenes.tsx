@@ -6,7 +6,7 @@ import { Cam, CamView, toScreen } from "../shop/fx";
 import { Phone } from "../shop/Phone";
 import { TopFade } from "../shop/scenes1";
 import { lerpCam } from "../server/scenes";
-import { ANT, CAB, ElecRoom, LUG } from "./Cabinet";
+import { CAB, ElecRoom, LUG, SCAP, SCYL } from "./Cabinet";
 import { Desk, ElecDoor, LAPTOP, Meeting, OpsFloor } from "./office";
 import { CONF, GLOW, Tower } from "./Tower";
 import { Q_LEN, at } from "./timing";
@@ -21,8 +21,9 @@ const DOORC: Cam = { z: 1.08, cx: 590, cy: 1230, ay: 1270 };
 const WIDE: Cam = { z: 0.86, cx: 540, cy: 1200, ay: 1290 };
 const RACKC: Cam = { z: 0.92, cx: 330, cy: 1180, ay: 1300 };
 const INSIDE: Cam = { z: 1.9, cx: 760, cy: 905, ay: 1180 };
-// low enough that the cabinet's top edge clears the five-row caption list (it ends near y 790)
-const SYSTEM: Cam = { z: 2.5, cx: 735, cy: 850, ay: 1216 };
+// the cabinet with the Sentinel on it: the cylinder's top edge is pinned under the caption list (four rows,
+// ending near y 705), so a push in only moves what is below it; the loose connection stays on x 540
+const FITTED: Cam = { z: 1.5, cx: LUG.x, cy: SCYL.y0, ay: 800 };
 // the loose connection, right of centre so its tag has clear plate on the left
 const MACRO: Cam = { z: 7, cx: LUG.x, cy: LUG.y - 4, ax: 700, ay: 1240 };
 
@@ -521,21 +522,29 @@ export const K7Fault: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 8 PRODUCT - "Yahin The Comodo ka role aata hai."                     */
+/* 8 PRODUCT - "Yahin The Sentinel ka role aata hai. Sentinel ka clean agent variant..." */
+/* The Sentinel as the client's brochure shows it (cylinder, braided hoses, four sensor modules) on a */
+/* studio card. The voice runs straight on into the next sentence, so the card holds through its first */
+/* five words, which are about the product itself: they are the card's second caption, and the cut to  */
+/* the cabinet lands on "enclosed".                                                                    */
 /* ------------------------------------------------------------------ */
 export const K8Product: React.FC = () => {
   const f = useCurrentFrame();
   const yahin = ats("product", "yahin");
-  const name = ats("product", "the", "comodo");
+  const name = ats("product", "the", "sentinel");
   const ka = ats("product", "ka", "role", "aata", "aataHai");
+  const sen = ats("product", "sentinel2", "senKa");
+  const clean = ats("product", "clean", "agent");
+  const variant = ats("product", "variant");
   const co = name[1];
+  const s2 = sen[0];
   const p = prog(f, -2, 10, E.out);
   const sweep = ip(f, [co, co + 30], [-30, 130], E.inOut);
   const CW = 840;
-  const CH = 600;
+  const CH = 560;
   const CT = 830;
-  const W = 800;
-  const Hh = (W * 1122) / 1402;
+  const W = 780;
+  const Hh = (W * 343) / 941;
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <div
@@ -555,76 +564,54 @@ export const K8Product: React.FC = () => {
           filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined,
         }}
       >
-        <Img src={staticFile("product/comodo.webp")} style={{ position: "absolute", left: (CW - W) / 2, top: (CH - Hh) / 2 - 6, width: W, height: Hh, scale: `${1 + prog(f, 0, Q_LEN.product) * 0.035}` }} />
+        <div style={{ position: "absolute", left: CW / 2 - 330, top: CH / 2 + 122, width: 660, height: 44, borderRadius: "50%", background: "rgba(0,0,0,0.3)", filter: "blur(22px)" }} />
+        <Img src={staticFile("product/sentinel-brochure.png")} style={{ position: "absolute", left: (CW - W) / 2, top: (CH - Hh) / 2 - 6, width: W, height: Hh, scale: `${1 + prog(f, 0, Q_LEN.product) * 0.035}` }} />
         {/* the render sits on white: grade the card to a studio light grey */}
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #e2e2e2 0%, #d2d2d2 60%, #bcbcbc 100%)", mixBlendMode: "multiply" }} />
-        <div style={{ position: "absolute", inset: 0, background: `linear-gradient(110deg, rgba(255,255,255,0) ${sweep - 10}%, rgba(255,255,255,0.3) ${sweep}%, rgba(255,255,255,0) ${sweep + 10}%)`, mixBlendMode: "screen" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #e4e4e4 0%, #d6d6d6 55%, #bdbdbd 100%)", mixBlendMode: "multiply" }} />
+        <div style={{ position: "absolute", inset: 0, background: `linear-gradient(110deg, rgba(255,255,255,0) ${sweep - 10}%, rgba(255,255,255,0.28) ${sweep}%, rgba(255,255,255,0) ${sweep + 10}%)`, mixBlendMode: "screen" }} />
       </div>
       <div style={{ position: "absolute", left: 120, top: CT + CH + 34, opacity: prog(f, co + 4, co + 14) }}>
         <Label style={{ color: C.silver }}>
-          The Comodo <span style={{ color: C.gold }}>·</span> fire suppression aid
+          The Sentinel <span style={{ color: C.gold }}>·</span> fire suppression aid
         </Label>
       </div>
       <Stack top={380}>
-        <TypeOn words={["Yahin"]} heard={yahin} color={C.fa} />
-        <Display words={["THE", { w: "COMODO", c: C.gold }]} heard={name} />
-        <TypeOn words={["ka", "role", "aata", "hai."]} heard={ka} color={C.fa} />
+        <TypeOn words={["Yahin"]} heard={yahin} out={leave(s2)} color={C.fa} />
+        <Display words={["THE", { w: "SENTINEL", c: C.gold }]} heard={name} out={leave(s2)} />
+        <TypeOn words={["ka", "role", "aata", "hai."]} heard={ka} out={leave(s2)} color={C.fa} />
+      </Stack>
+      <Stack top={380}>
+        <TypeOn words={["Sentinel", "ka"]} heard={sen} color={C.fa} />
+        <Display words={[{ w: "CLEAN", c: C.gold }, { w: "AGENT", c: C.gold }]} heard={clean} />
+        <TypeOn words={["variant"]} heard={variant} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* 9 SYSTEM - "Comodo enclosed electrical spaces ko monitor karta hai, threat detect karta hai, */
-/*             camera se verify karta hai, alert bhejta hai - aur automatic suppression        */
-/*             initiate kar sakta hai."                                                        */
-/* The same cabinet with the unit inside it. Word by word: sensing arcs on "monitor"; the      */
-/* connection flares and the viewfinder locks on "detect"; the lens flashes on "camera" and    */
-/* the still image lands on "verify"; the antenna sends on "alert"; the fog leaves the         */
-/* nozzles on "suppression". The site: infrared flame and rate-of-rise heat sensing, a still   */
-/* image before activation, alerts by app, SMS or email, automatic or manual activation.       */
+/* 9 SYSTEM - "(Sentinel ka clean agent variant) enclosed electrical spaces ko monitor karta hai, */
+/*             threat detect karta hai, alert bhejta hai - aur automatic suppression initiate     */
+/*             kar sakta hai."                                                                    */
+/* The same cabinet with the Sentinel fitted: the steel cylinder on the wall above it, one braided */
+/* hose in through the roof, one sensor module inside, top left, looking at the incomer. Word by  */
+/* word: sensing arcs from the module on "monitor"; the connection flares, the viewfinder locks   */
+/* on "detect" and the module's light turns red; the cylinder's end cap sends on "alert"; a white */
+/* clean agent vapour leaves the module's nozzle on "suppression".                                */
+/* The brochure: an IR flame sensor and rate-of-rise heat sensing in each module, alerts by SMS,  */
+/* email and app, automatic discharge from the module that triggered. The Sentinel has no camera, */
+/* so nothing is photographed here. That it is a clean agent is the client's statement.           */
 /* ------------------------------------------------------------------ */
 const LIST_OUT = Q_LEN.system - 7;
 
-const Still: React.FC<{ p: number; t0: number }> = ({ p, t0 }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: 150,
-      top: 1204, // under the unit's camera module, which it came from, and clear of it
-      width: 300,
-      opacity: p,
-      translate: `${(1 - p) * 60}px ${(1 - p) * -90}px`,
-      scale: `${0.55 + 0.45 * p}`,
-      rotate: "-3deg",
-      borderRadius: 14,
-      overflow: "hidden",
-      background: "#0b0c0e",
-      border: "5px solid #fafafa",
-      boxShadow: "0 30px 70px rgba(0,0,0,0.78)",
-    }}
-  >
-    <svg width={290} height={206} viewBox={`${LUG.x - 58} ${LUG.y - 50} 116 82.4`} style={{ display: "block" }}>
-      <ElecRoom id="still" t={t0} door={0} heat={1} char={0.75} flame={0.3} smoke={0.25} />
-    </svg>
-    <div style={{ padding: "9px 14px 8px", display: "flex", alignItems: "center", gap: 10 }}>
-      <div style={{ width: 10, height: 10, borderRadius: "50%", background: C.gold }} />
-      <Label style={{ fontSize: 18, color: C.fa }}>Still image</Label>
-    </div>
-  </div>
-);
-
 export const K9System: React.FC = () => {
   const f = useCurrentFrame();
-  const com = ats("system", "comodo2", "enclosed");
+  const enc = ats("system", "enclosed");
   const spaces = ats("system", "elec3", "spaces", "spacesKo");
   const mon = ats("system", "monitor");
   const mk = ats("system", "monKarta", "monHai");
   const thr = ats("system", "threat", "detect");
   const dk = ats("system", "detKarta", "detHai");
-  const camW = ats("system", "camera", "camSe");
-  const ver = ats("system", "verify");
-  const vk = ats("system", "verKarta", "verHai");
   const alert = ats("system", "alert");
   const bh = ats("system", "bhejta", "bhejHai");
   const aur = ats("system", "aur3");
@@ -634,70 +621,69 @@ export const K9System: React.FC = () => {
   const mo = mon[0];
   const th = thr[0];
   const de = thr[1];
-  const cm = camW[0];
-  const vf = ver[0];
   const al = alert[0];
   const a3 = aur[0];
   const su = sup[0];
   const LEN = Q_LEN.system;
-  const cam = lerpCam(INSIDE, SYSTEM, prog(f, 4, mo + 6, E.cam));
-  cam.z += prog(f, mo + 6, LEN) * 0.1;
+  const cam: Cam = { ...FITTED, z: 1.46 + 0.12 * prog(f, 0, mo + 6, E.out) + 0.06 * prog(f, mo + 6, LEN) };
   const out = prog(f, su + 6, su + 40, E.inOut); // the fire going out
   const heat = ip(f, [0, th - 8, th + 6], [0.5, 0.55, 1]) * (1 - 0.82 * out);
   const flame = ip(f, [th - 2, th + 10, su + 4], [0, 0.3, 0.38]) * (1 - out);
   const smoke = ip(f, [th, th + 20], [0, 0.3]) * (1 - 0.7 * out);
   const sense = prog(f, mo - 4, mo + 6) * (1 - prog(f, su - 6, su + 2));
-  const flash = f >= cm - 1 ? Math.max(0, 1 - (f - cm + 1) / 9) : 0;
   const fog = prog(f, su - 1, su + 44, E.out);
   const l = toScreen(cam, LUG.x, LUG.y);
   const lock = f >= de ? Math.max(0, 1 - (f - de) / 10) : 0;
-  const rp = prog(f, th - 3, de, E.out) * (1 - prog(f, cm - 2, cm + 6));
-  const still = prog(f, vf - 4, vf + 7, E.out) * (1 - prog(f, al - 10, al - 3, E.in));
-  const a = toScreen(cam, ANT.x, ANT.y);
+  const rp = prog(f, th - 3, de, E.out) * (1 - prog(f, al - 9, al - 2));
+  const a = toScreen(cam, SCAP.x, SCAP.y);
   const wave = prog(f, al - 2, al + 4) * (1 - prog(f, a3 - 8, a3 - 1));
+  // on the bare wall between the two strap brackets, clear of both and of the cabinet's roof
+  const tag = toScreen(cam, SCYL.x0 + 224, SCYL.y1 + 20);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam}>
-        <ElecRoom t={f + 2200} door={0} comodo={1} active={f >= de ? 1 : 0} heat={heat} char={ip(f, [0, th, th + 30], [0.3, 0.35, 0.8])} flame={flame} smoke={smoke} sense={sense} flash={flash} fog={fog} />
+        <ElecRoom t={f + 2200} door={0} sentinel={1} active={f >= de ? 1 : 0} heat={heat} char={ip(f, [0, th, th + 30], [0.3, 0.35, 0.8])} flame={flame} smoke={smoke} sense={sense} fog={fog} />
       </Shot>
-      <TopFade to={880} />
-      <Reticle x={l.x - 84 - lock * 14} y={l.y - 110 - lock * 14} w={168 + lock * 28} h={196 + lock * 28} p={rp} color={C.gold} len={28} thick={3 + lock * 2} />
-      {still > 0 && <Still p={still} t0={cm + 2200} />}
+      {/* The list is four rows and ends near y 705, and the trunking runs up the wall behind it: a top field that
+          is solid down to the last row and clear by the cylinder's top edge (y 800), so no object shows behind
+          a caption. The usual TopFade is still half clear at y 700. */}
+      <AbsoluteFill
+        style={{
+          background:
+            "linear-gradient(180deg, #000 0px, #000 708px, rgba(0,0,0,0.9) 728px, rgba(0,0,0,0.55) 756px, rgba(0,0,0,0.18) 782px, rgba(0,0,0,0) 800px)",
+        }}
+      />
+      <Reticle x={l.x - 64 - lock * 12} y={l.y - 96 - lock * 12} w={128 + lock * 24} h={150 + lock * 24} p={rp} color={C.gold} len={24} thick={3 + lock * 2} />
       {wave > 0 && (
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
           {[0, 1, 2].map((i) => {
             const ph = ((f - al) * 0.045 + i / 3 + 1) % 1;
-            const r = 26 + ph * 120;
-            const a0 = (205 * Math.PI) / 180;
-            const a1 = (335 * Math.PI) / 180;
+            const r = 26 + ph * 110;
+            const a0 = (188 * Math.PI) / 180;
+            const a1 = (292 * Math.PI) / 180;
             return <path key={i} d={`M${a.x + r * Math.cos(a0)} ${a.y + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${a.x + r * Math.cos(a1)} ${a.y + r * Math.sin(a1)}`} stroke={C.gold} strokeWidth={4} fill="none" strokeLinecap="round" opacity={wave * (1 - ph)} />;
           })}
         </svg>
       )}
+      {/* names what is leaving the nozzle: the point of the client's product change */}
+      <Tag x={tag.x} y={tag.y} p={prog(f, su - 2, su + 8, E.out)}>
+        Clean agent
+      </Tag>
       <Stack top={380}>
-        <TypeOn words={["Comodo", "enclosed"]} heard={com} out={leave(th, true)} color={C.fa} />
+        <TypeOn words={["enclosed"]} heard={enc} out={leave(th, true)} color={C.fa} />
         <TypeOn words={["electrical", "spaces", "ko"]} heard={spaces} out={leave(th, true)} color={C.fa} />
         <Display words={[{ w: "MONITOR", c: C.gold }]} heard={mon} out={leave(th, true)} />
         <TypeOn words={["karta", "hai,"]} heard={mk} out={leave(th, true)} color={C.fa} />
       </Stack>
-      {/* The voice runs the four things the unit does into one another ("...karta hai, camera se..." is a
-          third of a second apart), so they are one list that builds row by row and stays: nothing has to
-          leave while the next clause is arriving, and the viewer ends on the whole list. The gold word is
-          the one being said; a finished row gives it up and its small words fall back. */}
+      {/* The voice runs the three things the system does into one another, so they are one list that builds
+          row by row and stays: nothing has to leave while the next clause is arriving, and the viewer ends
+          on the whole list. The gold word is the one being said; a finished row gives it up and its small
+          words fall back. */}
       <Stack top={380}>
         <Row>
-          <Display words={["THREAT", { w: "DETECT", c: said(f, cm) }]} heard={thr} out={LIST_OUT} size={ROW_A} />
-          <Small f={f} done={cm}>
+          <Display words={["THREAT", { w: "DETECT", c: said(f, al) }]} heard={thr} out={LIST_OUT} size={ROW_A} />
+          <Small f={f} done={al}>
             <TypeOn words={["karta", "hai,"]} heard={dk} out={LIST_OUT} color={C.fa} size={ROW_D} />
-          </Small>
-        </Row>
-        <Row>
-          <Small f={f} done={al}>
-            <TypeOn words={["camera", "se"]} heard={camW} out={LIST_OUT} color={C.fa} size={ROW_D} />
-          </Small>
-          <Display words={[{ w: "VERIFY", c: said(f, al) }]} heard={ver} out={LIST_OUT} size={ROW_A} />
-          <Small f={f} done={al}>
-            <TypeOn words={["karta", "hai,"]} heard={vk} out={LIST_OUT} color={C.fa} size={ROW_D} />
           </Small>
         </Row>
         <Row>
@@ -743,7 +729,7 @@ export const K10Sign: React.FC = () => {
       <TopFade to={880} />
       {pp > 0 && (
         <div style={{ position: "absolute", left: 540 - 190, top: 880, opacity: pp, translate: `0 ${(1 - pp) * 70}px` }}>
-          <Phone mode="alert" t={f} note={note} day="Monday" time="9:48" app="COMODO" title="Alert: Server room" body="Threat detected · image attached" danger />
+          <Phone mode="alert" t={f} note={note} day="Monday" time="9:48" app="SENTINEL" title="Alert: Server room" body="Threat detected · electrical cabinet" danger />
         </div>
       )}
       <Stack top={380}>
@@ -811,7 +797,7 @@ export const K11Business: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 12 END - "The Comodo by The Fire Knight."                            */
+/* 12 END - "The Sentinel by The Fire Knight."                          */
 /* ------------------------------------------------------------------ */
 const EMBLEM_H = 300;
 const EMBLEM_W = Math.round((EMBLEM_H * 762) / 909);
@@ -839,7 +825,7 @@ export const K12End: React.FC = () => {
     <AbsoluteFill style={{ background: C.black }}>
       <div style={{ position: "absolute", left: SAFE.x0, width: SAFE.x1 - SAFE.x0, top: 330, textAlign: "center", opacity: tpP, translate: `0 ${(1 - tpP) * 20}px` }}>
         <div style={{ fontFamily: FONT.display, fontSize: 84, lineHeight: 1.02, letterSpacing: "0.01em", color: C.white }}>
-          THE <span style={{ color: C.gold }}>COMODO</span>
+          THE <span style={{ color: C.gold }}>SENTINEL</span>
         </div>
         <div style={{ marginTop: 10, fontFamily: FONT.sans, fontWeight: 600, fontSize: 24, letterSpacing: "0.18em", color: C.ash, opacity: prog(f, lg - 4, lg + 6) }}>BY</div>
       </div>

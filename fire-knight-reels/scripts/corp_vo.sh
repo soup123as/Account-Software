@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
-# Corporate owners (the Comodo) with the client's voiceover: voice track + cue sheet -> bed -> final mix.
+# Corporate owners (the Sentinel) with the client's voiceover: voice track + cue sheet -> bed -> final mix.
 #
 # usage: scripts/corp_vo.sh    -> public/audio/corp-mix-vo.wav   (the composition's default audio)
 #
 # The voice is used exactly as recorded (no pause shortened, nothing cut): the sync script only adds a short
 # lead, writes src/corp/timing.ts from the word times it holds, and the bed is then synthesised from that
 # same sheet, so every effect sits on the picture event it belongs to.
+#
+# MUTE: phrase numbers to silence in the voice track (they keep their time), for lines the picture no longer
+# matches. The take in public/audio/vo-corp.mp3 was recorded for the Comodo; on 8 Dec 2026 the client moved
+# this reel to the Sentinel, so the three lines that name or describe the Comodo are silent until the new
+# take arrives: 23 "Yahin The Comodo ka role aata hai.", 24-25 "Comodo enclosed electrical spaces ko monitor
+# karta hai, threat detect karta hai, camera se verify karta hai, alert bhejta hai... aur automatic
+# suppression initiate kar sakta hai." and 30 "The Comodo...". ("by The Fire Knight.", 31, stays.)
 # For a new take: replace public/audio/vo-corp.mp3, then update PHRASES and WORDS in
-# scripts/vo_corp_sync.py (one cue per word: see its docstring), and run this again before rendering.
+# scripts/vo_corp_sync.py (one cue per word: see its docstring), set MUTE="" and run this again before
+# rendering.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MIX=public/audio/corp-mix-vo.wav
+MUTE="23-25,30"
 
-python3 scripts/vo_corp_sync.py
+python3 scripts/vo_corp_sync.py ${MUTE:+--mute "$MUTE"}
 python3 scripts/sound_corp.py public/audio/corp-raw.wav
 
 REEL=$(grep -oP 'finish: \K[0-9.]+' src/corp/timing.ts)

@@ -13,7 +13,8 @@ export const corpDefaults: CorpProps = { showSafe: false, audio: "audio/corp-mix
 
 /**
  * "Corporate owners" reel: a Monday-morning client presentation, a loose connection heating inside the
- * server room's electrical cabinet, the network going down - and the Comodo. Cut word by word to the
+ * server room's electrical cabinet, the network going down - and the Sentinel (the clean agent model: the
+ * client's product for an electrical fire since 8 Dec 2026; the reel first showed the Comodo). Cut word by word to the
  * client's voiceover: the cue sheet in src/corp/timing.ts is written by scripts/vo_corp_sync.py and the
  * mix (voice over the ducked bed) by scripts/corp_vo.sh. Every overlay below sits inside a pause in the
  * voice, half before its cut and half after.
@@ -62,8 +63,8 @@ export const CorporateMonday: React.FC<CorpProps> = ({ showSafe, audio }) => {
         <S name="8 product" durationInFrames={Q_LEN.product}>
           <K8Product />
         </S>
-        {/* the voice runs straight on here ("...aata hai. Comodo enclosed..."), so the card holds through
-            "Comodo" and this cut lands on "enclosed": a short dip, not a pause */}
+        {/* the voice runs straight on here ("...aata hai. Sentinel ka clean agent variant enclosed..."), so
+            the card holds through "variant" and this cut lands on "enclosed": a short dip, not a pause */}
         <O durationInFrames={6}>
           <Dip />
         </O>

@@ -38,9 +38,9 @@ Aur sab ek aise fault ki wajah se...
 
 jo cabinet ke andar quietly build ho raha tha.
 
-Yahin The Comodo ka role aata hai.
+Yahin The Sentinel ka role aata hai.
 
-Comodo enclosed electrical spaces ko monitor karta hai, threat detect karta hai, camera se verify karta hai, alert bhejta hai... aur automatic suppression initiate kar sakta hai.
+Sentinel ka clean agent variant enclosed electrical spaces ko monitor karta hai, threat detect karta hai, alert bhejta hai... aur automatic suppression initiate kar sakta hai.
 
 So problem ka first sign smoke nahi...
 
@@ -50,4 +50,4 @@ Because corporate fire safety sirf office bachane ke liye nahi hai.
 
 Business ko rukne se bachane ke liye hai.
 
-The Comodo... by The Fire Knight.
+The Sentinel... by The Fire Knight.

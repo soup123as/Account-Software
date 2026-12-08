@@ -1,4 +1,4 @@
-"""Synthesise the Corporate Owners (Monday presentation; the Comodo) score + SFX, cued from src/corp/timing.ts.
+"""Synthesise the Corporate Owners (Monday presentation; the Sentinel) score + SFX, cued from src/corp/timing.ts.
 
 Every effect sits on the picture event it belongs to, and the picture events sit on the spoken words
 (the cue sheet has one cue per word). A hit under an Anton word lands 0.1 s before the word is heard,
@@ -403,10 +403,11 @@ put(riser(S("product") - Q["build"] - 0.05), Q["build"], 0.09)
 put(boom(1.6), S("product") - 0.12, 0.5)  # the heat flash
 put(whoosh(0.7, 150, 4000, 0.7), S("product") - 0.15, 0.26)
 hit("the", 0.48, 56, 34, 0.7, 0.1)
+hit("clean", 0.42)  # "CLEAN AGENT", the card's second caption
 
 # ---------------- 9 system ----------------
 put(buzzhum(S("sign") - S("system"), 50), S("system"), 0.04)
-put(whoosh(1.2, 100, 3000, 0.6), S("system") + 0.1, 0.16)  # in to the unit
+put(whoosh(1.2, 100, 3000, 0.6), S("system") + 0.1, 0.16)  # in to the cabinet and the Sentinel on it
 hit("monitor", 0.42)
 for i in range(3):
     put(beep(1320, 0.05), Q["monitor"] - 0.05 + i * 0.5, 0.045 - i * 0.008, -0.2)  # sensing
@@ -415,15 +416,11 @@ put(crackle(Q["suppression"] + 1.4 - Q["threat"], 26), Q["threat"], 0.06, 0.2)
 hit("threat", 0.42)
 put(beep(880, 0.07), Q["detect"], 0.07, 0.1)  # the viewfinder locks
 put(beep(1320, 0.1), Q["detect"] + 0.1, 0.07, 0.1)
-put(click(3800, 0.025), Q["camera"] - 1 / 30.0, 0.34, -0.2)  # the shutter, with the flash
-put(click(2600, 0.03), Q["camera"] + 0.05, 0.26, -0.2)
-hit("verify", 0.4)
-put(whoosh(0.3, 500, 5000, 0.7), Q["verify"] - 0.2, 0.12, -0.3)  # the still image lands
 hit("alert", 0.42)
 put(chime([1568.0, 2093.0], 0.45, 0.11), Q["alert"] - 0.04, 0.085, -0.3)  # sent
 hit("automatic", 0.44)
 hit("suppression", 0.46, 50, 32, 0.9, 0.0)
-put(hiss(min(2.6, S("sign") + 0.2 - Q["suppression"])), Q["suppression"] - 1 / 30.0, 0.2)  # the fog leaves the nozzles
+put(hiss(min(2.6, S("sign") + 0.2 - Q["suppression"])), Q["suppression"] - 1 / 30.0, 0.2)  # the clean agent leaves the module's nozzle
 
 # ---------------- 10 sign ----------------
 put(whoosh(0.8, 200, 5000, 0.5), S("sign") - 0.25, 0.16)

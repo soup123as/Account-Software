@@ -1,0 +1,348 @@
+    Welcome to The Fire Knight
+Your Trusted Fire Protection Company
+           Your safety is our priority
+
+
+
+
+             theﬁreknight.in
+The Sentinel
+ ADVANCED VEHICLE
+  FIRE SUPPRESSION
+  BYTHEFIREKNIGHT
+
+
+
+
+    Compact.
+    Reﬁllable.
+    Designed for
+    real-world
+    vehicles.
+
+      Introduction
+      The Sentinel is a compact,
+      high-performance ﬁre suppression
+      system designed to safeguard
+      vehicles in the most demanding
+      environments. Whether in race cars,
+      passenger cars, electric vehicles,
+      public transport, emergency
+      vehicles, heavy machinery, defence
+      ﬂeets, or marine craft — Sentinel
+      delivers rapid, targeted protection
+      without compromising space or
+      performance.
+
+
+
+
+            thereknight.in
+Key Features
+     Compact modules: Ø150 × 98 mm
+     (with brackets)
+
+     Reﬁllable stainless steel cylinder:
+     880 × 169 mm, 7.29 L capacity
+
+
+     Multi-zone protection: Up to four
+     independent sensor modules
+
+
+     Flexible logic modes: Race Mode
+     (all modules discharge) or Normal Mode
+     (only triggered modules discharge)
+
+
+     Reﬁned nozzle coverage:
+     Each nozzle provides a 1.5–2.0 m spray
+     radius in open compartments (≥0.9 m
+     standoff) and 0.8–1.0 m in conﬁned
+     engine bays or cabins (0.4–0.6 m
+     standoff). Coverage may vary with
+     installation angle and compartment
+     geometry.
+
+
+     Housing options: PEEK composite
+     (standard) or stainless steel (optional)
+
+
+     No chassis drilling: Supplied brackets
+     and vibration-damping mounts
+
+
+     Cylinder is reﬁllable and does not
+     require re-certiﬁcation after reﬁll.
+
+
+
+
+How It Works
+• Smart Detection: Each module houses           • Manual Activation: Dashboard
+  its own sensors — IR ﬂame detection             button for road use, dual FIA-style
+  and rate-of-rise temperature. Includes          buttons for race applications
+  a built-in PCB enclosure temperature            (internal + external).
+  sensor – triggers a failsafe alarm if
+  internal temperature exceeds 60 °C.
+                                                • Race vs Normal Mode: Choose
+                                                  between full simultaneous
+• Automatic Response: Each module                 discharge or selective activation
+  discharges suppression ﬂuid locally             to extend protection.
+  when a ﬁre is detected.
+
+
+                                 thereknight.in
+Electronics & Software
+      Electronics and sensor modules are        End-cap enclosure: Houses PCB,
+      designed to IP67 standard – sealed        SIM, antenna, and backup
+      against dust and capable of               battery
+      withstanding water ingress, washdown,
+      and marine environments.
+                                                Alerts: Instant SMS, email, and
+                                                app notiﬁcations for ﬁre events,
+      Connectivity: GSM/4G with SIM card        discharges, and low battery
+      + antenna. Supports multiple
+      Sentinel systems per account. Each
+      system can be linked to a vehicle         Integration: API, OTA ﬁrmware
+      registration number or ID.                updates, optional back-to-base
+                                                monitoring
+
+      Fleet management: Multiple Sentinel
+      systems per account, each assigned
+      to a vehicle registration or ID
+
+Multiple Sentinel systems can be linked
+and monitored under a single account.
+
+
+
+
+Applications
+   Race cars
+
+   Passenger vehicles
+
+   Electric vehicles
+   (engine, cabin, battery zones)
+
+   Public transport
+   (buses, coaches, ferries)
+
+   Emergency vehicles
+
+   Trucks and logistics ﬂeets
+
+   RVs and campervans
+
+   Heavy machinery and mining
+   equipment
+
+   Defence platforms
+
+   Marine craft
+   (ferries, water taxis, work boats, yachts)
+
+
+                                  thereknight.in
+Compliance & Materials
+
+  Pressure vessel standards: ASME BPVC VIII-1, EN 13445,
+  PD 5500, CE, tested by NATA-accredited labs
+  (ISO/IEC 17025)
+
+
+
+  Electronics standards: IEC 62368-1 (AS/NZS, EN, UL,
+  CSA deviations), ISO 26262, ECE R10
+
+
+
+  Materials: Cylinder SS316; modules PEEK (standard)
+  or stainless steel (optional); FKM O-rings; SS316
+  fasteners (passivated/electropolished); sapphire
+  glass sensor window
+
+
+  Operating Pressure: 12–15 bar.
+
+
+
+
+                                                     Maintenance & Service
+                                                          Cylinder reﬁllable with approved
+                                                          water-based suppression ﬂuid — no
+                                                          re-certiﬁcation required after reﬁll
+
+
+                                                          Backup battery: Replace every 12
+                                                          months (low-battery alert provided)
+
+
+                                                          Annual inspection recommended for
+                                                          battery and cylinder pressure
+
+
+                                                          Automated service reminders built into
+                                                          the Sentinel software platform
+
+                                                          Solenoids should be replaced during
+                                                          each major service (every 2 years).
+
+
+
+
+Disclaimer: All speciﬁcations, dimensions, weights, and performance ﬁgures are approximate and subject to
+change without notice. Variations may occur due to manufacturing tolerances, installation conditions, and
+regional approvals. Always conﬁrm ﬁnal speciﬁcations with The Fire Knight before ordering or installation.
+
+
+
+                                          thereknight.in
+                            The Fire Knight    SENTINELSERIES
+
+
+                     The Sentinel – Technical Speciﬁcations
+
+Section                     Speciﬁcation
+
+                            Compact, reﬁllable ﬁre suppression aid for vehicles: race cars, passenger
+Product Overview            vehicles, EVs, public transport, emergency vehicles, trucks, RVs, heavy
+                            machinery, defence, and marine craft.
+
+Cylinder                    880 × 169 mm, 7.29 L, Stainless Steel 316, reﬁllable
+
+Modules                     Ø150 × 98 mm (with brackets)
+
+Housing Options             PEEK composite (standard) / Stainless Steel (optional)
+
+Nozzle                      SS316, 120° full cone, ½” BSPT
+
+Operating Pressure          12–15 bar
+
+                            20 bar (1.33 × MAWP) → Hydrotest Pressure: 22.5 bar (1.5 × MAWP)
+Hydrotest Pressure          Hydrostatic pressure testing performed at 1.5 × MAWP by a NATA-accredited
+                            laboratory in accordance with ASME BPVC Section VIII.
+
+Suppression Fluid           Water-based, pressurised with nitrogen (preferred) or clean air
+
+                            Race Mode: 10–15 s (all modules)
+Discharge Duration
+                            Normal Mode: 30–40 s (only triggered modules)
+
+                            1.5–2.0 m spray radius in open compartments (≥0.9 m standoff); 0.8–1.0 m spray
+Coverage per Nozzle         radius in conﬁned engine bays or cabins (0.4–0.6 m standoff). Coverage may vary
+                            with installation angle and compartment geometry.
+
+Flow Rate                   ~6 LPM @ 12–15 bar (12 mm solenoid oriﬁce)
+
+Hose                        12 mm ID, 5 m supplied (extendable to 10 m)
+
+Sensors (per module)        IR ﬂame sensor (sapphire glass), RoR/NTC temperature
+
+                            Automatic (sensor-triggered)
+Activation                  Manual: dashboard button (road use)
+                            Dual FIA buttons (race: internal & external)
+
+                            Race Mode: all modules discharge
+Suppression Logic
+                            Normal Mode: only triggered modules discharge
+
+End-Cap Electronics         PCB, SIM slot, antenna, backup battery, module ports
+
+Electronics Protection      IP67 design
+
+PCB Protection              Conformal coated
+
+Ventilation                 IP67 ePTFE breather
+
+Connectors                  IP67 automotive grade
+
+Connectivity                GSM/4G (SIM + antenna)
+
+Alerts                      SMS, email, mobile app (ﬁre, discharge, low battery)
+
+Fleet Management            Multiple Sentinel systems per account
+  Section                                  Speciﬁcation
+
+  Vehicle Assignment                       Each system can be linked to registration or ID
+
+  Integration                              API connectivity, OTA ﬁrmware updates, optional back-to-base monitoring
+
+                                           Cylinder Reﬁll: Stainless steel, reﬁllable, no re-certiﬁcation needed after reﬁll. Must use
+                                           approved water-based ﬂuid.
+
+                                           Battery: Replace backup battery every 12 months. System provides low-battery alert.
+  Maintenance & Service                    Inspection Schedule: Annual inspections recommended for battery and pressure.
+                                           Follow ﬂuid manufacturer and local vessel regulations.
+
+                                           Service Reminders: Automated alerts for reﬁll, inspection, and battery replacement.
+                                           Fleet managers track service via Sentinel platform.
+
+                                           Bracket Mounting: Cylinder secured with dual stainless brackets, vibration-damping
+                                           inserts. No chassis drilling required.
+
+                                           Cylinder Placement:
+                                           • Passenger Vehicles & Race Cars: boot/trunk or behind seats
+  Installation Guidelines                  • Trucks & Heavy Machinery: chassis rails, behind cab, or underbody
+                                           • Buses & Coaches: rear engine compartment or underﬂoor luggage bay
+                                           • Marine Craft: engine room or service compartments (hoses up to 10 m)
+                                           Module Placement: Engine bays, cabins, battery compartments, service areas. Each
+                                           nozzle 1.5–2 m radius. Hoses 5 m (extendable to 10 m).
+
+                                           Passenger vehicles, race cars, EVs, public transport, emergency vehicles,
+  Applications
+                                           trucks, RVs/campervans, heavy machinery, defence vehicles, marine craft.
+
+                                           ASME BPVC VIII-1
+                                           EN 13445
+                                           PD 5500
+                                           NATA Accredited (ISO/IEC 17025)
+  Pressure Vessel Standards
+                                           CE – European Safety, Health & Environmental Compliance
+                                           Pressure vessel tested at 1.5 × MAWP with testing conducted by a NATA-accredited
+                                           laboratory (ISO/IEC 17025).
+
+                                           IEC 62368-1 (AS/NZS, EN, UL, CSA deviations)
+  Electronics Standards
+                                           ECE R10
+
+                                           Cylinder: SS316
+                                           Modules: PEEK / optional SS
+  Materials                                O-Rings: FKM (Viton)
+                                           Fasteners: SS316 (passivated/electropolished)
+                                           Sensor Window: Sapphire glass
+
+                                           Cylinder & Wetted Parts | –50 °C to +250 °C | +300 °C
+  Component | Operating Range |            Sensor Module Housing (PEEK) | –50 °C to +250 °C | +300 °C
+  Design Maximum                           Sensor Electronics (Internal) | –40 °C to +125 °C | +150 °C
+                                           Main PCB & Communications | –40 °C to +85 °C |
+
+  Electronics                              Operating –40 °C to +85 °C (higher with high-temp components)
+
+                                           •   Multi-zone ﬁre detection & discharge               •   Global standards alignment
+                                           •   Flexible logic modes (Race / Normal)               •   IP67 electronics design
+  System Advantages                                                                               •   Integrated GSM/4G monitoring
+                                           •   Reﬁllable SS316 cylinder
+                                           •   Compact modules                                    •   Automated service reminders
+
+
+
+
+                                                                                          Spray Cone 1200 (—1.99 m radius)
+                                                                                          IR FOV 110 (-1.64 m radius)
+                                                                                          Sensor/Mozzle
+
+
+The Sentinel module’s 120° spray cone and 110° infrared ﬁeld of view operate in alignment, providing synchronized detection and suppression
+across a 2.0 m coverage radius.
+Images are for illustrative purposes only and may not accurately represent ﬁnal product conﬁguration, proportions, or ﬁeld performance. Coverage
+data is based on controlled laboratory testing; actual results may vary depending on installation height, pressure, and environmental conditions.
+
+
+Disclaimer: All speciﬁcations, dimensions, weights, and performance ﬁgures are approximate and subject to change without notice. Variations
+may occur due to manufacturing tolerances, installation conditions, and regional approvals. Always conﬁrm ﬁnal speciﬁcations with The Fire
+Knight before ordering or installation.
+theﬁreknightworld   The Fire Knight   www.theﬁreknight.in
+

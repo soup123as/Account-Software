@@ -1,6 +1,13 @@
-"""Sync the Corporate Owners reel (the Comodo) to the client's ElevenLabs voiceover.
+"""Sync the Corporate Owners reel (the Sentinel) to the client's ElevenLabs voiceover.
 
-usage: python3 scripts/vo_corp_sync.py [--gscale 1] [--gmax 9] [--total 0] [--hold 1.9] [--mute 22-28] [--dry]
+usage: python3 scripts/vo_corp_sync.py [--gscale 1] [--gmax 9] [--total 0] [--hold 1.9] [--mute 23-25,30] [--dry]
+
+THE PRODUCT CHANGED AFTER THIS TAKE WAS RECORDED (client, 8 Dec 2026: the Comodo is water-based and for small
+spaces only; an electrical fire gets the clean agent model, the Sentinel). The take still says the three
+Comodo lines (phrases 23-25 and 30), so scripts/corp_vo.sh silences them with --mute until the new take
+arrives. PHRASES below stays what the RECORDING says. The cues of those silent phrases are placed where
+the NEW words are expected to fall (see WORDS, phrases 23-25 and 30): they are estimates at this voice's
+pace, there to drive the captions and the picture until they can be measured on the new take.
 
   --gscale every pause between two phrases is shortened to this fraction of its length. 1 (the default)
            keeps the recording exactly as it is: this take is 67.5 s, which is the length the reel was
@@ -10,10 +17,10 @@ usage: python3 scripts/vo_corp_sync.py [--gscale 1] [--gmax 9] [--total 0] [--ho
   --total  if > 0, also change the tempo (pitch kept) so that the whole reel is exactly this many seconds.
   --hold   how long the logo holds after the last word.
   --mute   phrase numbers (from 1; ranges allowed) to silence in the voice track while keeping their time,
-           for lines the picture no longer matches. Not needed for this take.
+           for lines the picture no longer matches. For this take: 23-25,30 (see above).
 
 It finds the pauses itself (ffmpeg silencedetect, -38 dB, 0.18 s), so the recording's phrases must be the
-31 listed in PHRASES, in order. Every caption word and picture event has its own cue (175 words). Their
+31 listed in PHRASES, in order. Every caption word and picture event has its own cue (one per word). Their
 times are in WORDS, in seconds of the ORIGINAL recording, so they survive any change to the pauses.
 
 How the word times were found (no forced aligner is installed here):
@@ -97,10 +104,11 @@ PHRASES = [
 # A scene cuts in the middle of the pause before its first phrase: halfway between the last word of the line
 # before and the first WORD of the phrase (this voice breathes in first, and the breath belongs to the pause).
 # One exception: the voice runs straight on
-# from the product line ("...ka role aata hai. Comodo enclosed electrical spaces...") with a third of a second
-# between them, which would leave the studio card of the real product about two seconds on screen. So the card
-# holds through the second "Comodo" (its name is on screen) and the cut to the cabinet lands on "enclosed",
-# the word that names the new picture: scene -> (cue, frames before the cue).
+# from the product line ("...ka role aata hai. Sentinel ka clean agent variant enclosed electrical spaces...")
+# with a third of a second between them, which would leave the studio card of the real product about two
+# seconds on screen. So the card holds through "Sentinel ka clean agent variant" (the words that are about
+# the product itself, and its second caption) and the cut to the cabinet lands on "enclosed", the word that
+# names the new picture: scene -> (cue, frames before the cue).
 CUT_ON = {"system": ("enclosed", 4)}
 
 # cue -> (phrase number from 1, time in the ORIGINAL recording or None for the start of the phrase).
@@ -234,33 +242,38 @@ WORDS = {
     "buildHo": (22, 41.25),  # ho
     "raha2": (22, 41.37),  # raha
     "tha": (22, 41.51),  # tha.
-    # 23
+    # 23 - SILENT in this cut. The recording says "Yahin The Comodo ka role aata hai."; the new line is
+    # "Yahin The Sentinel ka role aata hai.", which has the same rhythm, so the measured times are kept.
     "yahin": (23, 42.43),  # Yahin
     "the": (23, 42.76),  # The
-    "comodo": (23, 42.94),  # Comodo
+    "sentinel": (23, 42.94),  # Sentinel
     "ka": (23, 43.38),  # ka
     "role": (23, 43.48),  # role
     "aata": (23, 43.68),  # aata
     "aataHai": (23, 43.90),  # hai.
-    # 24
-    "comodo2": (24, 44.59),  # Comodo
-    "enclosed": (24, 44.98),  # enclosed
-    "elec3": (24, 45.55),  # electrical
-    "spaces": (24, 45.98),  # spaces
-    "spacesKo": (24, 46.40),  # ko
-    "monitor": (24, 46.53),  # monitor
-    "monKarta": (24, 46.94),  # karta
-    "monHai": (24, 47.23),  # hai,
-    # 25
-    "threat": (25, 47.73),  # threat
-    "detect": (25, 47.95),  # detect
-    "detKarta": (25, 48.31),  # karta
-    "detHai": (25, 48.62),  # hai,
-    "camera": (25, 49.02),  # camera
-    "camSe": (25, 49.40),  # se
-    "verify": (25, 49.53),  # verify
-    "verKarta": (25, 49.99),  # karta
-    "verHai": (25, 50.30),  # hai,
+    # 24 and 25 - SILENT in this cut. The recording says "Comodo enclosed electrical spaces ko monitor karta
+    # hai, threat detect karta hai, camera se verify karta hai, alert bhejta hai... aur automatic suppression
+    # initiate kar sakta hai." The new sentence is "Sentinel ka clean agent variant enclosed electrical spaces
+    # ko monitor karta hai, threat detect karta hai, alert bhejta hai... aur automatic suppression initiate
+    # kar sakta hai.": four words more at the start, five fewer in the middle, the same from "alert" on.
+    # ESTIMATES up to "detect karta hai," (each word given the length it has in this recording, or this
+    # voice's usual pace); from "alert" the measured times are kept. Measure them all again on the new take.
+    "sentinel2": (24, 44.59),  # Sentinel
+    "senKa": (24, 45.04),  # ka
+    "clean": (24, 45.16),  # clean
+    "agent": (24, 45.46),  # agent
+    "variant": (24, 45.84),  # variant
+    "enclosed": (24, 46.36),  # enclosed
+    "elec3": (24, 46.93),  # electrical
+    "spaces": (24, 47.36),  # spaces
+    "spacesKo": (25, 47.78),  # ko
+    "monitor": (25, 47.91),  # monitor
+    "monKarta": (25, 48.32),  # karta
+    "monHai": (25, 48.61),  # hai,
+    "threat": (25, 49.10),  # threat
+    "detect": (25, 49.32),  # detect
+    "detKarta": (25, 49.68),  # karta
+    "detHai": (25, 49.99),  # hai,
     "alert": (25, 50.67),  # alert
     "bhejta": (25, 51.05),  # bhejta
     "bhejHai": (25, 51.44),  # hai,
@@ -307,9 +320,9 @@ WORDS = {
     "ke2": (29, 64.38),  # ke
     "liye2": (29, 64.48),  # liye
     "hai2": (29, 64.64),  # hai.
-    # 30
+    # 30 - SILENT in this cut: the recording says "The Comodo..."; the new line is "The Sentinel..."
     "tp": (30, 65.37),  # The
-    "tpComodo": (30, 65.47),  # Comodo
+    "tpSentinel": (30, 65.47),  # Sentinel
     # 31
     "logo": (31, 66.34),  # by
     "fireKnight": (31, 66.52),  # The Fire Knight.
@@ -414,21 +427,22 @@ muted = ""
 if MUTE:
     muted = (
         " * The lines marked [silent] below are what the recording says: the picture no longer matches them, so\n"
-        " * they are silenced in the voice track and keep their time (see scenes.tsx). Record a new take from\n"
-        " * VO_ELEVENLABS_40s.txt, then drop --mute.\n"
+        " * they are silenced in the voice track and keep their time. Their cues are where the NEW words (the\n"
+        " * Sentinel lines in VO_ELEVENLABS.txt) are expected to fall: estimates, until the new take is measured.\n"
+        " * Record the new take from VO_ELEVENLABS.txt, update PHRASES and WORDS, then drop --mute.\n"
     )
 
 sheet = (
     """/**
  * "Corporate owners" reel (Monday-morning client presentation; a connection heating inside the
- * server room's electrical cabinet; the Comodo) - cue sheet in SECONDS,
+ * server room's electrical cabinet; the Sentinel, clean agent model) - cue sheet in SECONDS,
  * SYNCED TO THE CLIENT'S ELEVENLABS VOICEOVER (public/audio/vo-corp.mp3, %.2f s, %d words).
  * Written by scripts/vo_corp_sync.py: %s. No word is cut.
  * Voice track: public/audio/vo-corp-sync.wav (%.2f s). Reel = voice + %.1f s logo hold = %.2f s.
  * Every caption word and picture event has its own cue, measured on the recording (see the script for
  * how). Scenes read their beats with at(scene, cue) and ats(scene, ...cues); scripts/sound_corp.py parses
  * this file. Scene cuts sit in the middle of a pause in the voice, except the cut to the cabinet, which
- * lands on "enclosed" so the product card holds through the second "Comodo".
+ * lands on "enclosed" so the product card holds through "Sentinel ka clean agent variant".
 %s *
 %s
  */

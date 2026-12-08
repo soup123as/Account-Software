@@ -10,9 +10,16 @@ import { ComodoUnit, RACK, RackBody, RackLeds } from "../server/Room";
  * (CAB). The inside of the cabinet is drawn in millimetres: incomer cables R-Y-B-N from the top
  * glands down to a moulded-case breaker, busbars, three rows of breakers, wire ducts, terminals.
  * The centre-phase cable lug on the incomer is the loose connection (LUG): it is what warms, chars,
- * smokes and finally burns. The Comodo is mounted inside, top left (UNIT, drawn after the site render),
- * looking across the compartment at that connection. One drawing serves every zoom, from the room
- * (z 0.86) to the lug (z 7). Give two instances on screen at once different `id`s.
+ * smokes and finally burns. One drawing serves every zoom, from the room (z 0.86) to the lug (z 7).
+ * Give two instances on screen at once different `id`s.
+ *
+ * Two products can be fitted (never both):
+ * - `sentinel`: the Sentinel, the client's product for an electrical fire (clean agent model; client,
+ *   8 Dec 2026). The steel cylinder is strapped to the wall above the cabinet, one braided hose goes in
+ *   through the roof, and one sensor module sits inside, top left, turned to look at that connection.
+ * - `comodo`: the Comodo inside, top left (UNIT, drawn after the site render). Kept for the record: the
+ *   client's rule since 8 Dec 2026 is that the Comodo is water-based and for small spaces only, so it is
+ *   no longer shown on an electrical fire.
  */
 export const CAB = { x0: 560, x1: 960, y0: 700, y1: 1700 };
 const mm = (x: number, y: number) => ({ x: CAB.x0 + x / 2, y: CAB.y0 + y / 2 });
@@ -23,6 +30,32 @@ export const UNIT = mm(U0.x, U0.y);
 export const LENS = mm(U0.x - 4 * US, U0.y + 50 * US);
 export const ANT = mm(U0.x - 104.5 * US, U0.y - 90 * US);
 export const NOZ = [mm(U0.x - 58 * US, U0.y + 36 * US), mm(U0.x + 58 * US, U0.y + 36 * US)];
+
+/*
+ * The Sentinel, from the client's brochure (8 Dec 2026), at the set's scale:
+ * - SCYL: the refillable steel cylinder, 880 x 169 mm, on the wall above the cabinet. As in the brochure's
+ *   render: hose manifold under the left third (four outlets, one in use here), two band straps, the
+ *   shield, the pressure gauge at the right end. The left end cap houses the electronics (PCB, SIM,
+ *   antenna, backup battery): SCAP is where its alert is drawn leaving from.
+ * - one braided stainless hose from the manifold down through a gland in the cabinet's roof;
+ * - one sensor module, 150 mm across, on a drop bracket inside. SF is the centre of its face and SROT its
+ *   turn: the face looks 34 degrees below the horizontal, straight at the loose connection. The IR flame
+ *   sensor window (SSENS) and the nozzle (SNOZ) are both in that face, so it senses and discharges along
+ *   the same line.
+ * Fitting it to a building's cabinet is our drawing of the client's instruction, not a published
+ * installation; the brochure shows the same hardware in vehicles.
+ */
+export const SCYL = { x0: 604, x1: 1044, y0: 560, y1: 644.5 };
+const SF = { x: 234.6, y: 192.4 };
+const SROT = -55.6;
+const sloc = (lx: number, ly: number) => {
+  const a = (SROT * Math.PI) / 180;
+  return mm(SF.x + lx * Math.cos(a) - ly * Math.sin(a), SF.y + lx * Math.sin(a) + ly * Math.cos(a));
+};
+export const SNOZ = sloc(26, 6);
+export const SSENS = sloc(-36, 4);
+export const SCAP = { x: SCYL.x0 + 20, y: SCYL.y0 + 24 };
+const SHOSE_X = 284; // where the hose goes through the cabinet's roof, in the cabinet's millimetres
 export const RACKX = [-86, 232];
 const RS = 1000 / (RACK.bottom - RACK.top);
 const rackAt = (x: number) => `translate(${x} ${CAB.y1 - RACK.bottom * RS}) scale(${RS})`;
@@ -133,6 +166,205 @@ const Fog: React.FC<{ id: string; t: number; amount: number }> = ({ id, t, amoun
   );
 };
 
+/** A braided stainless hose along `d`: shadow, the braid's dark edge, its body, the weave, a highlight. */
+const Braid: React.FC<{ d: string; w: number }> = ({ d, w }) => (
+  <g fill="none" strokeLinecap="round">
+    <path d={d} stroke="#000" strokeWidth={w * 1.3} opacity={0.3} transform={`translate(${w * 0.25} ${w * 0.4})`} />
+    <path d={d} stroke="#4f555c" strokeWidth={w} />
+    <path d={d} stroke="#aab1b8" strokeWidth={w * 0.74} />
+    <path d={d} stroke="#6b727a" strokeWidth={w * 0.74} strokeDasharray={`${w * 0.26} ${w * 0.3}`} opacity={0.8} strokeLinecap="butt" />
+    <path d={d} stroke="#f4f6f8" strokeWidth={w * 0.18} opacity={0.65} transform={`translate(${-w * 0.2} ${-w * 0.12})`} />
+  </g>
+);
+
+/** The Sentinel's cylinder on the wall, and its hose down to the cabinet's roof (world coordinates). */
+const SentinelTank: React.FC<{ id: string }> = ({ id }) => {
+  const { x0, x1, y0, y1 } = SCYL;
+  const L = x1 - x0;
+  const H = y1 - y0;
+  const u = (n: string) => `url(#${id}${n})`;
+  const straps = [x0 + 0.47 * L, x0 + 0.85 * L];
+  const outs = [66, 92, 118, 144].map((d) => x0 + d);
+  const hx = CAB.x0 + SHOSE_X / 2;
+  const py = y0 + H * 0.42; // manifold plate
+  const ph = H * 0.36;
+  return (
+    <g>
+      <rect x={x0 + 10} y={y0 + 18} width={L} height={H} rx={30} fill="#000" opacity={0.5} filter={u("TkSh")} />
+      {/* the two strap brackets, bolted to the wall */}
+      {straps.map((sx) => (
+        <g key={sx}>
+          <rect x={sx - 14} y={y0 - 15} width={28} height={18} rx={2.5} fill="#7b828a" />
+          <rect x={sx - 14} y={y0 - 15} width={28} height={2} fill="#fff" opacity={0.4} />
+          <circle cx={sx} cy={y0 - 8} r={3.2} fill="#2b3036" />
+          <rect x={sx - 14} y={y1 - 3} width={28} height={18} rx={2.5} fill="#565c64" />
+          <circle cx={sx} cy={y1 + 8} r={3.2} fill="#1d2126" />
+        </g>
+      ))}
+      {/* the cylinder: brushed steel, domed ends */}
+      <rect x={x0} y={y0} width={L} height={H} rx={30} fill={u("Cyl")} stroke="#4a5057" strokeWidth={1.2} />
+      {Array.from({ length: 9 }).map((_, i) => (
+        <rect key={i} x={x0 + 22} y={y0 + 9 + i * 8.4 + rand(i * 3.1) * 3} width={L - 44} height={0.8} fill={i % 2 ? "#fff" : "#2b3036"} opacity={0.1} />
+      ))}
+      <rect x={x0 + 24} y={y0 + 10} width={L - 48} height={4.2} rx={2.1} fill="#fff" opacity={0.62} />
+      <rect x={x0 + 24} y={y1 - 9} width={L - 48} height={2.4} rx={1.2} fill="#dfe6ee" opacity={0.2} />
+      {[x0 + 36, x1 - 36].map((sx) => (
+        <path key={sx} d={`M${sx} ${y0 + 3} V${y1 - 3}`} stroke="#4f555c" strokeWidth={1.4} opacity={0.6} />
+      ))}
+      {/* the end cap that houses the electronics */}
+      <path d={`M${x0 + 58} ${y0 + 1.5} V${y1 - 1.5}`} stroke="#3a4046" strokeWidth={2} opacity={0.85} />
+      <path d={`M${x0 + 60.5} ${y0 + 2} V${y1 - 2}`} stroke="#fff" strokeWidth={1} opacity={0.3} />
+      {/* band straps and their clamp bolts */}
+      {straps.map((sx) => (
+        <g key={sx}>
+          <rect x={sx - 7} y={y0 - 2} width={14} height={H + 4} rx={2} fill={u("Strap")} />
+          <rect x={sx - 7} y={y0 - 2} width={2} height={H + 4} fill="#fff" opacity={0.3} />
+          <rect x={sx - 4} y={y1 + 1} width={8} height={9} fill="#9aa1a8" stroke="#3f454b" strokeWidth={0.8} />
+          <rect x={sx - 6.5} y={y1 + 9} width={13} height={5} rx={1.2} fill="#c3c9cf" stroke="#3f454b" strokeWidth={0.8} />
+        </g>
+      ))}
+      {/* the shield */}
+      <g transform={`translate(${x0 + 0.655 * L} ${y0 + H / 2 - 1}) scale(1.84)`}>
+        <path d="M-8 -9.5 H8 V1 C8 6.5 4 9.5 0 11 C-4 9.5 -8 6.5 -8 1 Z" fill="#17191c" stroke="#8d949b" strokeWidth={0.6} />
+        <path d="M0.4 -6.5 C3.6 -3.4 4.6 -0.6 3.4 2.6 C2.6 4.8 0.9 6 -0.4 6.6 C-3 5.4 -4.6 3 -3.8 0.2 C-3.3 -1.4 -2.2 -2.2 -1.8 -3.6 C-0.6 -2.6 -0.2 -1.4 -0.4 0 C0.9 -1.6 1.2 -4 0.4 -6.5 Z" fill="#e9ecef" />
+      </g>
+      {/* pressure gauge */}
+      <circle cx={x1 - 46} cy={y0 + H * 0.64} r={15.5} fill="#33383e" />
+      <circle cx={x1 - 46} cy={y0 + H * 0.64} r={12} fill="#f1f3f4" />
+      <path d={`M${x1 - 55} ${y0 + H * 0.64 + 6} A 11 11 0 0 1 ${x1 - 52} ${y0 + H * 0.64 - 8.6}`} stroke="#c8402c" strokeWidth={2.2} fill="none" />
+      <path d={`M${x1 - 51} ${y0 + H * 0.64 - 9.4} A 11 11 0 0 1 ${x1 - 37.6} ${y0 + H * 0.64 - 7}`} stroke="#3f9a3a" strokeWidth={2.2} fill="none" />
+      <path d={`M${x1 - 46} ${y0 + H * 0.64} l4.6 -8`} stroke="#17191c" strokeWidth={1.8} strokeLinecap="round" />
+      <circle cx={x1 - 46} cy={y0 + H * 0.64} r={2.2} fill="#17191c" />
+      <circle cx={x1 - 50} cy={y0 + H * 0.64 - 5} r={3} fill="#fff" opacity={0.55} />
+      {/* hose manifold: four outlets, one in use */}
+      <rect x={x0 + 55} y={py + 3} width={101} height={ph} rx={3} fill="#000" opacity={0.3} />
+      <rect x={x0 + 53} y={py} width={101} height={ph} rx={3} fill={u("Mani")} stroke="#3f454b" strokeWidth={1} />
+      <rect x={x0 + 53} y={py} width={101} height={2} rx={1} fill="#fff" opacity={0.6} />
+      {[x0 + 60, x0 + 104].map((sx) => (
+        <rect key={sx} x={sx} y={py + 7} width={4.5} height={ph - 16} rx={2} fill="#17191c" />
+      ))}
+      {outs.map((ox, i) => (
+        <g key={ox}>
+          <rect x={ox - 7} y={py + ph - 1} width={14} height={9} rx={1.5} fill="#c3c9cf" stroke="#3f454b" strokeWidth={0.8} />
+          <rect x={ox - 7} y={py + ph - 1} width={3} height={9} fill="#fff" opacity={0.45} />
+          {i === 1 ? <rect x={ox - 5.5} y={py + ph + 8} width={11} height={11} rx={1.5} fill="#8a9198" stroke="#3f454b" strokeWidth={0.8} /> : <rect x={ox - 4.5} y={py + ph + 8} width={9} height={5} rx={2} fill="#4a5058" />}
+        </g>
+      ))}
+      <Braid d={`M${outs[1]} ${py + ph + 17} C ${outs[1]} ${y1 + 30}, ${hx} ${y1 + 22}, ${hx} ${CAB.y0 + 6}`} w={10} />
+    </g>
+  );
+};
+
+/** The Sentinel's sensor module inside the cabinet, with the end of its hose (the cabinet's millimetres). */
+const SentinelModule: React.FC<{ id: string; t: number; active: number }> = ({ id, t, active }) => {
+  const u = (n: string) => `url(#${id}${n})`;
+  const ledC = active > 0 ? REAL.lampRed : "#3BEA6A";
+  const ledO = active > 0 ? 0.78 + 0.22 * Math.sin(t * 0.6) : 0.6 + 0.4 * Math.sin(t * 0.1);
+  const a = (SROT * Math.PI) / 180;
+  const at = (lx: number, ly: number) => [SF.x + lx * Math.cos(a) - ly * Math.sin(a), SF.y + lx * Math.sin(a) + ly * Math.cos(a)];
+  const port = at(66, -52); // the mouth of the valve body's hose port
+  const pivot = at(0, -70);
+  return (
+    <g>
+      {/* the gland where the hose comes through the roof */}
+      <rect x={SHOSE_X - 19} y={-15} width={38} height={17} rx={3} fill="#aab1b8" stroke="#3f454b" strokeWidth={1.6} />
+      <rect x={SHOSE_X - 19} y={-15} width={38} height={4} rx={2} fill="#fff" opacity={0.5} />
+      <rect x={SHOSE_X - 18} y={40} width={36} height={22} rx={3} fill="#9aa0a6" stroke="#3f454b" strokeWidth={1.6} />
+      <rect x={SHOSE_X - 18} y={40} width={36} height={5} rx={2} fill="#fff" opacity={0.4} />
+      {/* drop bracket from the roof: foot, strap, pivot */}
+      <rect x={pivot[0] - 30} y={40} width={60} height={12} rx={2} fill="#8a9198" stroke="#3f454b" strokeWidth={1.4} />
+      {[-19, 19].map((d) => (
+        <circle key={d} cx={pivot[0] + d} cy={46} r={3.6} fill="#2b3036" />
+      ))}
+      <rect x={pivot[0] - 9} y={51} width={26} height={pivot[1] - 38} rx={4} fill="#000" opacity={0.3} />
+      <rect x={pivot[0] - 13} y={50} width={26} height={pivot[1] - 38} rx={4} fill={u("Brk")} stroke="#3f454b" strokeWidth={1.4} />
+      <Braid d={`M${SHOSE_X} 58 C ${SHOSE_X} 96, ${port[0] + 20} ${port[1] - 30}, ${port[0]} ${port[1]}`} w={20} />
+      <g transform={`translate(${SF.x} ${SF.y}) rotate(${SROT})`}>
+        {/* the valve body behind the face plate, with the hose port on its side */}
+        <rect x={-34} y={-80} width={74} height={56} rx={6} fill="#000" opacity={0.35} />
+        <rect x={-38} y={-84} width={74} height={56} rx={6} fill={u("Valve")} stroke="#0e1012" strokeWidth={1.4} />
+        <rect x={-38} y={-84} width={74} height={4} rx={2} fill="#fff" opacity={0.16} />
+        <rect x={34} y={-65} width={30} height={26} rx={3} fill="#c3c9cf" stroke="#3f454b" strokeWidth={1.4} />
+        <rect x={34} y={-65} width={30} height={5} rx={2} fill="#fff" opacity={0.5} />
+        <rect x={40} y={-65} width={3} height={26} fill="#3f454b" opacity={0.5} />
+        <circle cx={0} cy={-70} r={9} fill="#c9ced3" stroke="#3f454b" strokeWidth={1.4} />
+        <polygon points={hex(0, -70, 5.6, 0.3)} fill="#8f959b" stroke="#3f454b" strokeWidth={0.8} />
+        {/* the module: a short steel drum, the face plate turned a little toward us */}
+        <rect x={-71} y={-36} width={150} height={56} rx={22} fill="#000" opacity={0.4} />
+        <rect x={-75} y={-42} width={150} height={40} rx={20} fill={u("Rim")} stroke="#3f454b" strokeWidth={1.2} />
+        <rect x={-75} y={-22} width={150} height={22} fill={u("Rim")} />
+        <rect x={-75} y={-20} width={150} height={40} rx={20} fill={u("Face")} stroke="#4a5057" strokeWidth={1.4} />
+        <rect x={-66} y={-16.5} width={132} height={3} rx={1.5} fill="#fff" opacity={0.7} />
+        {/* the nozzle */}
+        <ellipse cx={26} cy={2} rx={26} ry={11} fill="#7b828a" />
+        <ellipse cx={26} cy={3} rx={23} ry={9.6} fill="#08090a" />
+        <ellipse cx={27} cy={6} rx={15} ry={5.2} fill="#23272c" />
+        <ellipse cx={15} cy={-1.5} rx={7.5} ry={2.2} fill="#fff" opacity={0.3} />
+        {/* the IR flame sensor, behind its window */}
+        <ellipse cx={-36} cy={3} rx={12.5} ry={6} fill="#8d949b" stroke="#3f454b" strokeWidth={1.2} />
+        <ellipse cx={-36} cy={3.4} rx={8} ry={3.8} fill="#101216" />
+        <ellipse cx={-38.4} cy={2.2} rx={2.8} ry={1.2} fill="#bcd6ff" opacity={0.85} />
+        {/* status light */}
+        <circle cx={-60} cy={3} r={11} fill={ledC} opacity={ledO * 0.32} />
+        <circle cx={-60} cy={3} r={3.8} fill={ledC} opacity={ledO} />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * The clean agent leaving the module's nozzle: a white vapour jet straight at the connection, then a
+ * cloud that fills the top of the enclosure and thins. It is a gas: no drops, nothing gets wet.
+ */
+const Vapour: React.FC<{ id: string; t: number; amount: number }> = ({ id, t, amount }) => {
+  if (amount <= 0) return null;
+  const jet = Math.min(1, amount * 2.4);
+  const reach = Math.min(1, amount * 3.2);
+  const fill = cl(amount * 1.5 - 0.2);
+  const D = Math.hypot(LUG.x - SNOZ.x, LUG.y - SNOZ.y);
+  const ux = (LUG.x - SNOZ.x) / D;
+  const uy = (LUG.y - SNOZ.y) / D;
+  const along = (d: number, w: number) => `${(SNOZ.x + ux * d - uy * w).toFixed(1)},${(SNOZ.y + uy * d + ux * w).toFixed(1)}`;
+  const puffs: React.ReactNode[] = [];
+  for (let i = 0; i < 48; i++) {
+    const s = i * 1.71 + 3;
+    const sp = 0.7 + rand(s) * 0.7;
+    const age = (t * 0.07 * sp + rand(s + 1)) % 1;
+    const side = (rand(s + 2) - 0.5) * 2;
+    const d = 5 + age * (D + 54) * reach;
+    const w = side * (2 + 0.4 * d) * (0.35 + 0.65 * rand(s + 3)) + noise1(t * 0.06 + s, 5) * 7 * age;
+    const r = 4 + 21 * age * (0.7 + 0.6 * rand(s + 4));
+    puffs.push(<ellipse key={`j${i}`} cx={SNOZ.x + ux * d - uy * w} cy={SNOZ.y + uy * d + ux * w} rx={r} ry={r * 0.9} fill="#F4F8FB" opacity={0.3 * (1 - age * 0.5) * jet} />);
+  }
+  const cloud: React.ReactNode[] = [];
+  for (let i = 0; i < 44; i++) {
+    const s = i * 2.39 + 71;
+    const sp = 0.5 + rand(s) * 0.8;
+    const b = (t * 0.012 * sp + rand(s + 1)) % 1;
+    const px = 590 + rand(s + 2) * 340 + noise1(t * 0.03 + s, 5) * 16;
+    const py = 736 + rand(s + 3) * 250 + noise1(t * 0.025 + s, 9) * 12 - b * 18;
+    const r = 24 + 34 * rand(s + 4);
+    cloud.push(<ellipse key={`c${i}`} cx={px} cy={py} rx={r * 1.25} ry={r * 0.8} fill="#EEF4F8" opacity={0.17 * Math.sin(Math.PI * b) * fill} />);
+  }
+  const core = 118 * reach;
+  return (
+    <g clipPath={`url(#${id}In)`}>
+      <defs>
+        <linearGradient id={`${id}VapC`} gradientUnits="userSpaceOnUse" x1={SNOZ.x} y1={SNOZ.y} x2={SNOZ.x + ux * 118} y2={SNOZ.y + uy * 118}>
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.95" />
+          <stop offset="0.4" stopColor="#F4F8FB" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#F4F8FB" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <g filter={`url(#${id}FogB)`}>
+        {cloud}
+        {puffs}
+      </g>
+      <polygon points={`${along(0, -3)} ${along(0, 3)} ${along(core, 30)} ${along(core, -30)}`} fill={`url(#${id}VapC)`} filter={`url(#${id}VapB)`} opacity={0.85 * jet} />
+    </g>
+  );
+};
+
 export type ElecRoomProps = {
   t: number;
   id?: string;
@@ -143,18 +375,20 @@ export type ElecRoomProps = {
   smoke?: number; // inside the cabinet
   leak?: number; // out of the door's vents, into the room
   racks?: [number, number]; // LED health of the two racks, 1 = normal, 0 = dark
-  comodo?: number; // the unit is installed
-  active?: number; // its status light: 0 green, 1 red
+  sentinel?: number; // the Sentinel is fitted: cylinder above the cabinet, hose, sensor module inside
+  comodo?: number; // or the Comodo is, inside (see the note at the top)
+  active?: number; // the fitted product's status light: 0 green, 1 red
   sense?: number; // gold sensing arcs from its sensor
-  flash?: number; // its camera taking the still image
-  fog?: number; // its discharge
+  flash?: number; // the Comodo's camera taking its still image (the Sentinel has no camera)
+  fog?: number; // its discharge: the Sentinel's clean agent vapour, or the Comodo's fog
 };
 
-export const ElecRoom: React.FC<ElecRoomProps> = ({ t, id = "er", door = 1, heat = 0, char = 0, flame = 0, smoke = 0, leak = 0, racks = [1, 1], comodo = 0, active = 0, sense = 0, flash = 0, fog = 0 }) => {
+export const ElecRoom: React.FC<ElecRoomProps> = ({ t, id = "er", door = 1, heat = 0, char = 0, flame = 0, smoke = 0, leak = 0, racks = [1, 1], sentinel = 0, comodo = 0, active = 0, sense = 0, flash = 0, fog = 0 }) => {
   const flick = 0.82 + 0.18 * noise1(t * 0.45, 7);
   const g = cl((heat - 0.1) / 0.9);
   const fireLight = Math.max(heat * 0.22, flame * 0.9) * (0.85 + 0.15 * noise1(t * 0.7, 6));
   const okAvg = (racks[0] + racks[1]) / 2;
+  const trayEnd = sentinel > 0 ? 500 : 580;
   const ventGlow = cl(flame * 1.4) * door * flick;
   const u = (n: string) => `url(#${id}${n})`;
   return (
@@ -260,6 +494,49 @@ export const ElecRoom: React.FC<ElecRoomProps> = ({ t, id = "er", door = 1, heat
           <stop offset="0.4" stopColor="#F4F8FB" stopOpacity="0.5" />
           <stop offset="1" stopColor="#F4F8FB" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id={`${id}Cyl`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7d848b" />
+          <stop offset="0.13" stopColor="#f5f7f9" />
+          <stop offset="0.32" stopColor="#c6ccd2" />
+          <stop offset="0.6" stopColor="#8d949b" />
+          <stop offset="0.88" stopColor="#575e65" />
+          <stop offset="1" stopColor="#8a9198" />
+        </linearGradient>
+        <linearGradient id={`${id}Strap`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a5057" />
+          <stop offset="0.14" stopColor="#aab1b8" />
+          <stop offset="0.5" stopColor="#6b727a" />
+          <stop offset="1" stopColor="#3a4046" />
+        </linearGradient>
+        <linearGradient id={`${id}Mani`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d5dade" />
+          <stop offset="1" stopColor="#8d949b" />
+        </linearGradient>
+        <linearGradient id={`${id}Brk`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#c3c9cf" />
+          <stop offset="1" stopColor="#7b828a" />
+        </linearGradient>
+        <linearGradient id={`${id}Valve`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a3f45" />
+          <stop offset="1" stopColor="#17191c" />
+        </linearGradient>
+        <linearGradient id={`${id}Rim`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#4f555c" />
+          <stop offset="0.3" stopColor="#aab1b8" />
+          <stop offset="0.7" stopColor="#8d949b" />
+          <stop offset="1" stopColor="#4a5057" />
+        </linearGradient>
+        <linearGradient id={`${id}Face`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f1f3f5" />
+          <stop offset="0.5" stopColor="#c3c9cf" />
+          <stop offset="1" stopColor="#8d949b" />
+        </linearGradient>
+        <filter id={`${id}TkSh`} x="-20%" y="-60%" width="140%" height="220%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+        <filter id={`${id}VapB`} x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="2.6" />
+        </filter>
         <filter id={`${id}FogB`} x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="5" />
         </filter>
@@ -283,14 +560,19 @@ export const ElecRoom: React.FC<ElecRoomProps> = ({ t, id = "er", door = 1, heat
       <rect x={-400} y={1680} width={1880} height={20} fill="#14171a" />
       <rect x={-400} y={1680} width={1880} height={2.5} fill="#aab2ba" opacity={0.3} />
 
-      {/* ladder tray to the racks, steel trunking down into the cabinet */}
-      <rect x={-400} y={600} width={980} height={7} fill="#8a9096" />
-      <rect x={-400} y={634} width={980} height={7} fill="#6c7278" />
-      {Array.from({ length: 22 }).map((_, i) => (
-        <rect key={i} x={-390 + i * 44} y={607} width={6} height={27} fill="#7b8187" />
-      ))}
+      {/* ladder tray to the racks, steel trunking down into the cabinet. With the Sentinel's cylinder on the wall
+          the tray stops over the last rack: run on to x 580 it ends 24 px short of the cylinder's end cap, at
+          the same height, and reads as a cable into it. */}
+      <rect x={-400} y={600} width={trayEnd + 400} height={7} fill="#8a9096" />
+      <rect x={-400} y={634} width={trayEnd + 400} height={7} fill="#6c7278" />
+      {Array.from({ length: 22 })
+        .map((_, i) => -390 + i * 44)
+        .filter((x) => x + 6 <= trayEnd)
+        .map((x) => (
+          <rect key={x} x={x} y={607} width={6} height={27} fill="#7b8187" />
+        ))}
       {["#2F7BE0", "#d9dde1", "#E8C22A", "#2F7BE0", "#39424b"].map((c, i) => (
-        <rect key={i} x={-400} y={611 + i * 4.4} width={970} height={3.8} rx={1.9} fill={c} opacity={0.85} />
+        <rect key={i} x={-400} y={611 + i * 4.4} width={trayEnd + 390} height={3.8} rx={1.9} fill={c} opacity={0.85} />
       ))}
       {RACKX.map((rx, i) =>
         ["#2F7BE0", "#E8C22A", "#d9dde1"].map((c, j) => <path key={`${i}-${j}`} d={`M${rx + 120 + j * 22} 640 C ${rx + 120 + j * 22} 668, ${rx + 132 + j * 20} 684, ${rx + 132 + j * 20} 704`} stroke={c} strokeWidth={5} fill="none" opacity={0.85} />),
@@ -298,7 +580,8 @@ export const ElecRoom: React.FC<ElecRoomProps> = ({ t, id = "er", door = 1, heat
       <rect x={722} y={-400} width={76} height={1104} fill="#8b9197" />
       <rect x={722} y={-400} width={14} height={1104} fill="#fff" opacity={0.25} />
       <rect x={784} y={-400} width={14} height={1104} fill="#000" opacity={0.25} />
-      {[470, 640].map((y) => (
+      {/* the lower collar sits at the cylinder's bottom edge and would show as a dark lip under it */}
+      {(sentinel > 0 ? [470] : [470, 640]).map((y) => (
         <rect key={y} x={714} y={y} width={92} height={12} rx={3} fill="#5b6065" />
       ))}
 
@@ -308,6 +591,12 @@ export const ElecRoom: React.FC<ElecRoomProps> = ({ t, id = "er", door = 1, heat
         </g>
       ))}
       <polygon points={`${RACKX[0]},1700 ${RACKX[1] + 303},1700 ${RACKX[1] + 380},2020 ${RACKX[0] - 120},2020`} fill={u("Refl")} opacity={0.7 * okAvg} style={{ mixBlendMode: "screen" }} />
+
+      {sentinel > 0 && (
+        <g opacity={sentinel}>
+          <SentinelTank id={id} />
+        </g>
+      )}
 
       {/* the cabinet, in millimetres */}
       <g transform={`translate(${CAB.x0} ${CAB.y0}) scale(0.5)`}>
@@ -504,7 +793,14 @@ export const ElecRoom: React.FC<ElecRoomProps> = ({ t, id = "er", door = 1, heat
         <rect x={40} y={40} width={70} height={1840} fill={u("EdgeL")} />
         <rect x={690} y={40} width={70} height={1840} fill={u("EdgeL")} transform="translate(1450 0) scale(-1 1)" />
 
-        {/* the Comodo, on the mounting plate at the top */}
+        {/* the Sentinel's sensor module, top left, looking at the incomer */}
+        {sentinel > 0 && (
+          <g opacity={sentinel}>
+            <SentinelModule id={id} t={t} active={active} />
+          </g>
+        )}
+
+        {/* or the Comodo, on the mounting plate at the top */}
         {comodo > 0 && (
           <g opacity={comodo} transform={`translate(${U0.x} ${U0.y}) scale(${US}) translate(-800 -880)`}>
             <ComodoUnit t={t} active={active} />
@@ -593,16 +889,17 @@ export const ElecRoom: React.FC<ElecRoomProps> = ({ t, id = "er", door = 1, heat
       <Wisps id={`${id}Lk`} t={t} amount={leak * 1.5} from={{ x: 760, y: 766, w: 150, h: 44 }} rise={110} drift={-340} size={44} n={36} warm={ventGlow} />
       <Wisps id={`${id}Lu`} t={t + 31} amount={leak} from={{ x: 760, y: 706, w: 380 }} rise={150} drift={-90} size={50} n={22} tone="#8f9298" />
 
-      <Fog id={id} t={t} amount={fog} />
+      {sentinel > 0 ? <Vapour id={id} t={t} amount={fog} /> : <Fog id={id} t={t} amount={fog} />}
 
-      {/* sensing: gold arcs from the sensor module across the compartment */}
+      {/* sensing: gold arcs from the sensor across the compartment, toward the connection */}
       {sense > 0 &&
         [0, 1, 2, 3].map((i) => {
+          const o = sentinel > 0 ? SSENS : LENS;
           const ph = (t * 0.026 + i / 4) % 1;
           const r = 22 + ph * 168;
-          const a0 = (-20 * Math.PI) / 180;
-          const a1 = (62 * Math.PI) / 180;
-          return <path key={i} d={`M${LENS.x + r * Math.cos(a0)} ${LENS.y + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${LENS.x + r * Math.cos(a1)} ${LENS.y + r * Math.sin(a1)}`} stroke={C.gold} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={sense * Math.min(1, ph * 6) * (1 - ph)} />;
+          const a0 = ((sentinel > 0 ? -12 : -20) * Math.PI) / 180;
+          const a1 = ((sentinel > 0 ? 66 : 62) * Math.PI) / 180;
+          return <path key={i} d={`M${o.x + r * Math.cos(a0)} ${o.y + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${o.x + r * Math.cos(a1)} ${o.y + r * Math.sin(a1)}`} stroke={C.gold} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={sense * Math.min(1, ph * 6) * (1 - ph)} />;
         })}
       {flash > 0 && (
         <g style={{ mixBlendMode: "screen" }}>

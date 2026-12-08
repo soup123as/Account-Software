@@ -1,0 +1,508 @@
+thereknight.in
+    1.0 SYSTEM OVERVIEW
+
+
+    The RANGER™ Fire Suppression System is a compact, autonomous re suppression platform
+
+    designed to provide targeted suppression protection for vehicles, machinery, generators,
+
+    hydraulic systems, electrical equipment, industrial assets, mobile equipment, and general a sset
+
+    protection applications.
+
+
+
+    The system utilizes a simplied suppression architecture consisting of a service block,
+
+    electrically actuated solenoid valve conguration, and stainless steel discharge network designed
+
+    to maximize operational reliability while minimizing installation complexity and maintenance
+
+    requirements.
+
+
+
+    The system supports both automatic detection and manual operator activation.
+
+
+
+    System Architecture: Single service block with one or more electrically actuated solenoids
+
+    depending upon system capacity, discharge conguration, and application requirements.
+
+
+
+
+KeyFeatures
+•     Available capacities from 10 Litres to 150 Litres
+
+•     Water and foam agent compatibility
+
+•     Standard pressure vessel: Mild Steel with industrial UV - stabilized powder coating
+
+•     Optional pressure vessel upgrade: 304 Stainless Steel
+
+•     Nitrogen pressurised operation
+
+•     Operating pressure: 12 –15 Bar (standard systems), 12 –25 Bar (larger high-capacity
+
+      systems)
+
+
+•     Solenoid valve operating voltage: 12/24 VDC
+
+•     Electrically actuated suppression valve architecture
+
+•     Stainless steel discharge hose network (single -hose and multi -hose congurations)
+
+•     Hose lengths up to 15 metres on larger systems
+
+•     Targeted stainless steel discharge nozzles
+
+•     Integrated detection and contr
+                                 ol system with automatic and manual activation
+
+
+
+
+                                                                                                     Australia
+                                        thereknight.in                          Phone number: +61 1300 359 501
+2.0 TECHNICAL & PERFORMANCE SPECIFICATIONS
+
+          Parameter                                               Specication
+
+
+
+
+System Capacity Range              10 –150 Litres
+
+Agent Compatibility                Water / Foam
+
+Foam Compatibility                 Fluorine -Free Foam Compatible
+
+Propellant                         Nitrogen
+
+
+
+
+       Parameter                                                 Specication
+
+
+
+
+Operating Pressure                 12–15 Bar (standard systems); 12 – 25 Bar (larger systems)
+
+
+                                   Minimum 30 Bar or as required by nal pressure vessel certication and applicable
+Hydrostatic Test Pressure
+                                   standards
+
+
+Pressure Vessel Material           Mild Steel (Standard) / 304 Stainless Steel (Optional Upgrade)
+
+
+Cylinder Orientation               Fixed Horizontal Mounting
+
+
+Design Life                        10 Years
+
+
+Power Supply                       9 – 24 VDC
+
+
+Solenoid Operating
+                                   12/24 VDC
+Voltage
+
+
+Activation                         Automatic / Manual
+
+
+Operating Temperature              -20°C to +60°C
+
+
+Enclosure Protection               IP65 Minimum
+
+
+
+
+3.0 AVAILABLE SYSTEM SIZES & INSTALLATION ENVELOPE
+
+
+
+     Model              Capacity        Operating Pressure      Approximate System Weight (Full)
+
+
+RANGER 10             10 Litres       12 – 15 Bar              Approx. 20 – 22 kg
+
+
+
+RANGER 20             20 Litres       12 – 15 Bar              Approx. 42 – 45 kg
+
+
+
+RANGER 30             30 Litres       12 – 15 Bar              Approx. 60 – 64 kg
+
+
+
+RANGER 50             50 Litres       12 – 15 Bar              Approx. 90 – 95 kg
+
+
+
+RANGER 75             75 Litres       12 – 25 Bar              Approx. 125 –132 kg
+
+
+
+RANGER 100            100 Litres      12 – 25 Bar              Approx. 160 –170 kg
+
+
+
+RANGER 125            125 Litres      12 – 25 Bar              Approx. 195 – 205 kg
+
+
+
+RANGER 150            150 Litres      12 – 25 Bar              Approx. 230 – 240 kg
+
+
+
+
+                                                                                                                       USA
+                                                                                              Phone number: 800-673-0857
+                                              thereknight.in
+REFERENCE INSTALLATION ENVELOPE
+
+
+
+(Reference metrics based on 20 Litre horizontal installation conguration)
+
+
+
+
+                       Parameter                                  Reference Dimension
+
+
+Cylinder Diameter                                                      220 mm
+
+
+
+Cylinder Shell Length                                                  650 mm
+
+
+
+Approximate Cylinder Overall Length                                    730 mm
+
+
+
+Additional Length for Service Block & Solenoid                         200 mm
+
+
+
+Total Installed Length                                                 930 mm
+
+
+
+Maximum Installed Height                                               250 mm
+
+
+
+Installed Width                                                        220 mm
+
+
+
+
+Note: Final dimensions vary according to selected system capacity, pressure vessel specication, service block arrangement, dischar ge hose
+
+conguration, and application requiremen ts.
+
+
+
+
+4.0 DISCHARGE NETWORK
+
+
+
+The RANGER™system utilizes stainless steel discharge hose networks supplied from
+
+electrically actuated solenoid valve congurations.
+
+
+
+
+REFERENCE DISCHARGE CONFIGURATION
+
+
+
+    •    One (1) × 6 metre stainless steel discharge hose
+
+    •    Five (5) stainless steel discharge nozzles positioned at 1 metre centres along the discharge
+
+         hose
+
+    •    Hose commencement: Open connection to solenoid valve
+
+    •    Hose termination: Final discharge nozzle
+
+
+
+
+                                                                                                                                              Canada
+                                                                                                                 Phone number: 800-673-0857
+                                                   thereknight.in
+LARGER SYSTEM CONFIGURATIONS
+
+
+
+    •    One or more stainless steel discharge hose runs
+
+    •    One or more electrically actuated solenoid valves
+
+    •    Hose lengths up to 15 metres
+
+    •    Variable nozzle quantities
+
+    •    Single-zone or multi-zone suppression arrangements
+
+
+Note: Final nozzle geometry, hose lengths, ow rates, pressure proles, and suppression performance are subject to hydraulic validation testing
+
+ and application-specic commissioning requirem ents.
+
+
+
+
+5.0 MOUNTING BRACKETS & CYLINDER PRESERVATION
+
+
+The system utilizes a heavy-duty mounting arrangement suitable for vehicle, industrial,
+
+commercial, marine, and mobile equipment applications.
+
+
+
+M ounting Specications
+
+
+
+     •    Thickness: 3 mm minimum
+
+     •    Quantity: Two (2) or more depending on pressure vessel size and installation
+
+          requirements
+
+     •    Bracket Centre Spacing: Approx. 450 mm (20 Litre reference conguration)
+
+     •    Mounting Hole Diameter: 10 mm
+
+     •    Isolation: Rubber Inserts
+
+     •    Fastening: Four (4) bolts per bracket
+
+
+
+Surface Finish & Environmental Protection
+
+
+
+Standard Variant:
+
+The standard mild steel pressure vessel undergoes a multi - stage internal cleaning process and is
+
+protected by an industrial UV -stabilized powder coating designed for harsh operational
+
+environments.
+
+
+
+Optional Upgrade:
+
+The optional 304 stainless steel pressure vessel conguration provides enhanced atmospheric
+
+corrosion resistance for marine, coastal, and severe environmental applications.
+
+
+
+
+                                                                                                                                                  Asia
+                                                   thereknight.in                                               Phone number: +91 9714269147
+6.0 DETECTION & CONTROL
+
+     Parameter                            Specication
+
+
+
+  Thermal Monitoring       PT100 temperature sensor interface
+
+
+
+  Linear Heat Detection    Digital LHD cable supported
+
+
+
+  Manual Control Point     Manual activation station via key switch or push button
+
+
+
+  Processing Unit          ESP32 embedded processor architecture
+
+
+
+  System Supply Input      9 – 24 VDC
+
+
+
+  Control Architecture     Closed-loop hardwired control platform
+
+
+
+
+ELECTROMAGNETIC COMPATIBILITY & CYBERSECURITY
+
+
+
+The system operates as a closed-loop hardwired control platform. Wireless functionality on the
+
+embedded processor platform may be disabled or omitted for applications requiring reduced
+
+electromagnetic emissions and closed -loop operation.
+
+
+
+
+7.0 SYSTEM DIMENSIONS SUMMARY
+
+     Parameter                                      Specication
+
+
+Reference Conguration                     20 Litre Horizontal Installation
+
+
+
+Overall Installed Length                   930 mm
+
+
+
+Cylinder Diameter                          220 mm
+
+
+
+Overall Installed Height                   250 mm
+
+
+
+Reference Discharge Hose Length            6 metres
+
+
+
+Number of Reference Discharge Nozzles      5
+
+
+
+Nozzle Spacing                             1 metre centres
+
+
+
+Mounting Brackets                          2
+
+
+
+Pressure Vessel Type                       Mild Steel (Standard) / 304 Stainless Steel (Optional Upgrade)
+
+
+
+
+     Parameter                                      Specication
+
+
+
+
+System Architecture               Single service block / one or more solenoids
+
+
+
+
+                                                                                                        Europe
+                              thereknight.in                                          info@thereknight.com
+8.0 PRESSURE VESSEL STANDARDS
+
+
+The pressure vessel assembly and manufacture are designed to comply with applicable pressure
+
+vessel regulations and customer -specic approval requirements, including:
+
+
+
+    •   PED 2014/68/EU
+
+    •   Applicable regional pressure vessel approval and certication requirements
+
+
+
+
+9.0 RELIABILITY & MAINTAINABILITY
+
+
+The RANGER™architecture has been designed around a simplied maintenance philosophy
+
+utilizing:
+
+
+
+    •   Service block architecture
+
+    •   Single or multiple suppression valve congurations
+
+    •   Field-serviceable components
+
+    •   Replaceable hose assemblies
+
+    •   Replaceable discharge nozzles
+
+    •   Replaceable detection devices
+
+    •   Routine inspection as required by applicable standards
+
+    •   Reduced maintenance downtime philosophy
+
+
+
+
+10.0 TARGET APPLICATIONS
+
+
+    •   Vehicles, mobile equipment, and tactical support assets
+
+    •   Machinery and industrial equipment
+
+    •   Commercial equipment
+
+    •   Generators and electrical enclosures
+
+    •   Hydraulic systems
+
+    •   Marine assets
+
+    •   Plant, process, and remote/unmanned assets
+
+    •   General asset protection applications
+
+
+
+
+   AVAILABLE FROM 10 LITRES TO 150 LITRES
+
+
+
+   BUILT FOR RELIABILITY. DESIGNED FOR PERFORMANCE.
+
+
+
+   RANGER™ PROTECTS WHAT MATTERS.
+
+
+
+
+                                                                                     Contact Us:
+
+
+                                     thereknight.in                            info@thereknight.com
+
