@@ -66,7 +66,7 @@ export const Smoke: React.FC<{
 };
 
 /** A small real fire: layered tongues, flickering. Base centre (x, y), height h. */
-export const Flame: React.FC<{ id: string; x: number; y: number; h: number; t: number; w?: number }> = ({ id, x, y, h, t, w = 0.5 }) => {
+export const Flame: React.FC<{ id: string; x: number; y: number; h: number; t: number; w?: number; soft?: number }> = ({ id, x, y, h, t, w = 0.5, soft = 1 }) => {
   if (h <= 1) return null;
   const tongue = (k: number, scale: number, color: string, op: number) => {
     const hh = h * scale * (0.85 + 0.25 * noise1(t * 0.35 + k * 3, k));
@@ -84,7 +84,7 @@ export const Flame: React.FC<{ id: string; x: number; y: number; h: number; t: n
           <stop offset="1" stopColor={REAL.fireRed} stopOpacity="0" />
         </radialGradient>
         <filter id={`${id}Soft`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation={Math.max(1, h * 0.04)} />
+          <feGaussianBlur stdDeviation={Math.max(1, h * 0.04) * soft} />
         </filter>
       </defs>
       <ellipse cx={x} cy={y - h * 0.35} rx={h * 1.6} ry={h * 1.3} fill={`url(#${id}Glow)`} />
