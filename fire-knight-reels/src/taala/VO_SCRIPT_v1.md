@@ -1,6 +1,6 @@
 # "Do baar": engagement reel for The Fire Knight, script v1
 
-**Replaced on 10 Dec 2026 by v2 (`VO_SCRIPT.md`), which brings in The Protector. This version names no product and is kept in case it is wanted.**
+**Replaced on 10 Dec 2026 by v2 (`VO_SCRIPT_v2.md`), which brings in The Protector. This version names no product and is kept in case it is wanted.**
 
 **Nothing is built yet: no storyboard, no video.**
 
