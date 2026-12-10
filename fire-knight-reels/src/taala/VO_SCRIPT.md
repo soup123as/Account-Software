@@ -15,7 +15,8 @@ The two drafts written before it are kept and were not built: `VO_SCRIPT_v1.md` 
   second, pauses included; this sheet comes to 2.52). One pause was made longer by hand: 0.40 s after
   "…check karna chahiye ki", so the camera has time to go through the door viewer.
 - **Sound:** music and effects only (`scripts/sound_taala.py`, mastered to -14.0 LUFS, true peak -1.5 dB,
-  `public/audio/taala-mix.wav`). Every effect sits on the frame of its picture event.
+  `public/audio/taala-mix.wav`; the delivered MP4 measures -14.1 LUFS, true peak -1.2 dB after the AAC
+  encode). Every effect sits on the frame of its picture event.
 - **Final only when the client says "final".**
 
 ## Line by line: what is on screen as each line is said
@@ -84,8 +85,9 @@ word is marked with *asterisks*.
    automatically activate ho sakta hai" is shown as the unit acting (status light, siren, emergency light,
    nozzles) and then the locked door with that light under it. Ways to change this if the discharge should
    be seen:
-   - the heat from the board sets the curtain over the sofa alight, and the mist lands on the curtain
-     only, with the board out of frame;
+   - the heat from the board lights the curtain behind the sofa, the fire travels along the curtain away
+     from the board, and the mist lands only on that far end, with the board out of frame (the way the
+     restaurant reel kept the mist off the switchboard);
    - name a different product for a home's electrical points, if there is one;
    - change the line.
 2. **"Gas".** The reel opens on "Gas band ki thi na?" (cooking gas) and later says the Protector monitors
