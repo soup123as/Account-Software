@@ -1,10 +1,16 @@
 """Synthesise the "Do baar" (client script, the Protector) score + SFX, cued from src/taala/timing.ts.
 
 usage: python3 scripts/sound_taala.py public/audio/taala-raw.wav
-Then master to -14 LUFS (see the commands in the reel's hand-over notes / SKILL.md section 7).
+With the client's voiceover, scripts/taala_vo.sh runs this and mixes the voice over it.
 
-Every effect sits on the frame of its picture event (the lock's two pulls, the switch, the alert
-banner, the camera flash, the unit's siren); a hit under an Anton word goes 0.1 s before the word.
+The offsets below are the ones the scene files use (src/taala/scenes1.tsx and scenes2.tsx): when a picture
+event moves there, move it here.
+
+Every effect sits on the frame of its picture event (the lock's two pulls, the switch, the camera
+flash, the unit's siren); a hit under an Anton word goes 0.1 s before the word.
+A thing that appears on a word (the four tiles, the four question marks, the three chips, the alert
+banner) starts two frames before the word is heard (ON_LEAD in src/taala/kit.tsx), so that it is
+readable as the word starts. Its sound stays on the word itself: it marks the landing.
 The instruments are the ones of scripts/sound_bed.py.
 """
 import re
@@ -249,10 +255,10 @@ def ping(at, gain=0.035):
 
 
 # cut points inside scenes (frames, as the scene files compute them)
-gasB = Q["wapas"] - 6 * FR  # back up in the lift
-gasC = Q["check"] - 9 * FR  # the kitchen, the tube light
-chk1 = Q["lights"] - 4 * FR
-chk2 = Q["charger"] - 4 * FR
+gasB = Q["wapas"] - 8 * FR  # back up in the lift
+gasC = Q["check"] - 4 * FR  # the kitchen, the tube light
+chk1 = Q["lights"] - 2 * FR
+chk2 = Q["charger"] - 2 * FR
 roomC = Q["fire"] - 10 * FR  # the whole room comes back
 cutDoor = Q["activate"] + 9 * FR  # outside: the door is still locked
 diveA = Q["andar"] - 12 * FR
@@ -272,13 +278,20 @@ pad = norm(band(pad, 40, 1800))
 tt = np.arange(N) / SR
 pts = [
     (0, 0.14), (1.0, 0.26), (S("lift"), 0.26), (S("gas") - 0.05, 0.22), (S("gas") + 0.05, 0.04), (Q["wapas"] - 0.2, 0.05), (Q["wapas"] + 0.4, 0.26),
-    (S("checks"), 0.3), (S("leave"), 0.34), (Q["nikle"] + 0.5, 0.2), (S("still"), 0.14), (S("board"), 0.2), (Q["usko"], 0.26),
+    (S("checks"), 0.3), (S("leave"), 0.34), (Q["nikle"] + 0.2, 0.2), (S("still"), 0.14), (S("board"), 0.2), (Q["usko"], 0.26),
     (Q["problem"] - 0.5, 0.26), (Q["problem"] - 0.2, 0.0), (Q["yahi"], 0.0), (Q["hum"], 0.34), (Q["yaad"], 0.36), (Q["fire"] - 0.3, 0.28), (Q["wahi"], 0.2),
     (S("empty"), 0.18), (Q["khaali"] + 0.3, 0.04), (Q["smoke"], 0.07), (Q["ext"], 0.1), (S("product") - 0.5, 0.0), (S("product") + 0.1, 0.0),
     (Q["protector"], 0.5), (S("monitor"), 0.42), (S("respond"), 0.4), (Q["suppression"], 0.46), (cutDoor, 0.2), (S("lock"), 0.22), (Q["shayad"], 0.28),
     (Q["kiW"] + 0.2, 0.02), (Q["dekh"], 0.02), (Q["dekh"] + 0.4, 0.4), (S("end") - 0.2, 0.34), (Q["tp"], 0.45), (Q["logo"], 0.7), (DUR, 0.0),
 ]
-pad_g = np.interp(tt, [p[0] for p in pts], [p[1] for p in pts])
+def curve(points):
+    """A gain curve through (seconds, gain) points, which must be in time order (np.interp does not check)."""
+    xs = [p[0] for p in points]
+    assert all(b > a for a, b in zip(xs, xs[1:])), "gain points out of order: %s" % [round(x, 2) for x in xs]
+    return np.interp(tt, xs, [p[1] for p in points])
+
+
+pad_g = curve(pts)
 if not SFX_ONLY:
     L += pad * pad_g * 0.32
     R += pad * pad_g * 0.32
@@ -289,7 +302,7 @@ dpts = [
     (Q["hum"], 0.12), (Q["fire"], 0.2), (S("empty"), 0.26), (Q["khaali"], 0.34), (S("product") - 0.3, 0.3), (S("product"), 0.08), (S("monitor"), 0.14),
     (S("respond"), 0.2), (Q["confirm2"], 0.28), (cutDoor, 0.2), (S("lock"), 0.14), (Q["kiW"], 0.2), (diveB, 0.34), (Q["yaNahi"], 0.2), (S("end"), 0.1), (Q["logo"], 0.1), (DUR, 0.0),
 ]
-drone_g = np.interp(tt, [p[0] for p in dpts], [p[1] for p in dpts])
+drone_g = curve(dpts)
 if not SFX_ONLY:
     L += drone * drone_g
     R += drone * drone_g
@@ -305,7 +318,7 @@ put(thud(58, 36, 0.5), Q["doW"] - 0.1, 0.36)
 d_l = S("gas") - S("lift")
 put(buzzhum(d_l, 100) * adsr(int(d_l * SR), 0.3, 0.05), S("lift"), 0.035, -0.1)
 put(norm(band(rng.standard_normal(int(d_l * SR)), 300, 1400)) * adsr(int(d_l * SR), 0.4, 0.05), S("lift"), 0.012)
-for fr_ in (27, at_thought := round((Q["thought"] - S("lift")) * 30) + 11):
+for fr_ in (round((Q["jaate"] - S("lift")) * 30) + 3, round((Q["thought"] - S("lift")) * 30) + 11):
     put(tick(1500, 0.05), loc("lift", fr_), 0.1, 0.0)
     put(beep(660, 0.05), loc("lift", fr_) + 0.01, 0.035)
 put(thud(56, 34, 0.6), Q["ek"] - 0.1, 0.42)
@@ -319,30 +332,30 @@ d_u = gasC - gasB
 put(buzzhum(d_u, 110) * adsr(int(d_u * SR), 0.1, 0.05), gasB, 0.04)
 put(tick(1500, 0.05), gasB + d_u * 0.5, 0.09)
 put(click(2600, 0.03), gasC, 0.35)  # the switch, and a tube light that never comes on at once
-put(click(4200, 0.02), gasC + 2 * FR, 0.2)
-put(click(4200, 0.02), gasC + 5 * FR, 0.22)
+put(click(4200, 0.02), gasC + 3 * FR, 0.2)
+put(click(4200, 0.02), gasC + 6 * FR, 0.22)
 put(buzzhum(0.5, 100), gasC + 0.05, 0.03)
 put(thud(58, 36, 0.5), Q["check"] - 0.1, 0.42)
-blip(1397)(Q["check"] + 3 * FR)
+blip(1397)(Q["check"] + 2 * FR)
 
 # ---------------- 4 checks: three looks, a tick each ----------------
 for cut in (S("checks"), chk1, chk2):
     put(whoosh(0.28, 500, 6000, 0.7), cut - 0.1, 0.13)
     put(thud(64, 40, 0.3), cut, 0.3)
-put(click(2200, 0.035), Q["off"] + 1 * FR, 0.45)  # the last rocker goes off
-put(thud(110, 70, 0.12, 0.5), Q["off"] + 1 * FR, 0.2)
-blip(1568)(Q["unplugged"] + 6 * FR)
-blip(1760)(Q["off"] + 6 * FR)
-blip(1976)(Q["nikala"] + 6 * FR)
+put(click(2200, 0.035), Q["off"] - 1 * FR, 0.45)  # the last rocker goes off
+put(thud(110, 70, 0.12, 0.5), Q["off"] - 1 * FR, 0.2)
+blip(1568)(Q["unplugged"] + 4 * FR)
+blip(1760)(Q["off"] + 3 * FR)
+blip(1976)(Q["nikala"] + 4 * FR)
 
 # ---------------- 5 leave: the bolt, the lock, two pulls, the door falls behind ----------------
 put(click(1700, 0.05), loc("leave", 2), 0.4)
 put(clank(), loc("leave", 2), 0.1)
-t1 = Q["karke"] + 2 * FR
+t1 = Q["confirm"] + 2 * FR
 lockpull(t1, 0.28)
 lockpull(t1 + 7 * FR, 0.28)
 put(thud(56, 34, 0.7), Q["finally"] - 0.1, 0.46)
-put(whoosh(1.5, 100, 2600, 0.4), Q["finally"] + 0.05, 0.2)
+put(whoosh(1.2, 100, 2600, 0.4), Q["finally"], 0.2)
 
 # ---------------- 6 still on: each thing found by its own light ----------------
 d_s = S("problem") - S("still")
@@ -351,19 +364,19 @@ d_f = Q["wifi"] - Q["fridge"] + 0.4
 put(buzzhum(d_f, 50) * adsr(int(d_f * SR), 0.25, 0.5), Q["fridge"] - 0.3, 0.06, -0.3)  # the compressor
 put(thud(90, 55, 0.2, 0.4), Q["fridge"] - 0.3, 0.16, -0.3)
 put(thud(56, 34, 0.6), Q["fridge"] - 0.1, 0.44)
-put(whoosh(0.9, 150, 3000, 0.5), Q["wifi"] - 14 * FR - 0.05, 0.18)
+put(whoosh(0.7, 150, 3000, 0.5), Q["wifi"] - 10 * FR - 0.05, 0.18)
 put(thud(56, 34, 0.6), Q["wifi"] - 0.1, 0.42)
-for i, dt in enumerate((0.0, 0.11, 0.19, 0.42, 0.5, 0.71, 0.93, 1.02, 1.3)):
+for i, dt in enumerate((0.0, 0.11, 0.19, 0.42, 0.5, 0.71, 0.93)):
     put(tick(4300 + 300 * (i % 3), 0.02), Q["router"] + dt, 0.035, 0.25)  # the router's lights
-put(whoosh(0.9, 150, 3000, 0.5), Q["inverter"] - 14 * FR - 0.05, 0.18)
+put(whoosh(0.65, 150, 3000, 0.5), Q["inverter"] - 8 * FR - 0.05, 0.18)
 d_i = S("board") + 0.9 - Q["inverter"]
 put(buzzhum(d_i, 100) * adsr(int(d_i * SR), 0.2, 0.7), Q["inverter"] - 0.2, 0.05, 0.2)  # the inverter's transformer
 put(thud(56, 34, 0.6), Q["inverter"] - 0.1, 0.44)
 put(click(1900, 0.04), Q["connected"], 0.22, 0.2)
 
 # ---------------- 7 board: behind the sofa ----------------
-put(whoosh(1.3, 100, 2400, 0.5), S("board"), 0.18)
-put(riser(0.9), Q["sofa"], 0.05)  # the sofa turns to a ghost
+put(whoosh(1.1, 100, 2400, 0.5), S("board"), 0.18)
+put(riser(0.75), Q["sofa"] + 2 * FR, 0.05)  # the sofa turns to a ghost
 put(thud(54, 32, 0.7), Q["chhupa"] - 0.1, 0.46)
 put(whoosh(1.2, 120, 2800, 0.6), Q["usko"] - 12 * FR, 0.2)
 put(thud(50, 30, 0.9, 0.15), Q["last"] - 0.1, 0.5)
@@ -386,19 +399,19 @@ for i, k in enumerate(("fire", "risk", "zaroori", "wahi")):
 put(thud(52, 32, 0.9, 0.15), Q["wahi"] - 0.1, 0.5)
 
 # ---------------- 9 empty: nobody home ----------------
-put(whoosh(1.5, 90, 2000, 0.5), S("empty"), 0.16)
+put(whoosh(1.1, 90, 2000, 0.5), S("empty"), 0.16)
 put(boom(1.6), Q["khaali"] - 0.1, 0.4)
 d_e = S("product") - 0.3 - Q["khaali"]
 put(buzzhum(d_e, 100) * adsr(int(d_e * SR), 1.5, 0.3), Q["khaali"], 0.04, 0.2)
 put(crackle(d_e, 9) * adsr(int(d_e * SR), 2.0, 0.3), Q["khaali"], 0.03, 0.2)
-put(whoosh(0.9, 150, 3000, 0.5), Q["smoke"] - 12 * FR - 0.05, 0.18)
+put(whoosh(0.8, 150, 3000, 0.5), Q["smoke"] - 10 * FR - 0.05, 0.18)
 ring0 = Q["alarm"] - 1 * FR
 d_a = S("product") - 0.25 - ring0
 al = alarm_t3(d_a)
-far = np.interp(np.arange(len(al)) / SR + ring0, [ring0, Q["ext"] - 0.5, Q["ext"] + 0.4, S("product") - 0.25], [1.0, 1.0, 0.4, 0.32])  # further off once the camera leaves it
+far = np.interp(np.arange(len(al)) / SR + ring0, [ring0, Q["ext"] - 0.3, Q["ext"] + 0.43, S("product") - 0.25], [1.0, 1.0, 0.4, 0.32])  # further off once the camera leaves it
 put(band(al, 2400, 4200) * far * adsr(len(al), 0.005, 0.25), ring0, 0.085, -0.2)
 put(thud(54, 32, 0.8), Q["sunega"] - 0.1, 0.46)
-put(whoosh(0.9, 150, 3000, 0.5), Q["ext"] - 14 * FR - 0.05, 0.18)
+put(whoosh(0.75, 150, 3000, 0.5), Q["ext"] - 9 * FR - 0.05, 0.18)
 put(thud(52, 32, 0.9, 0.15), Q["use"] - 0.1, 0.5)
 put(boom(1.4), Q["kaun2"], 0.36)
 
@@ -429,20 +442,20 @@ put(crackle(d_r, 8) * adsr(int(d_r * SR), 0.8, 0.05), S("respond"), 0.03, 0.2)
 put(thud(54, 32, 0.8), Q["threat"] - 0.1, 0.46)
 put(beep(880), Q["confirm2"] + 2 * FR, 0.11)  # the viewfinder locks
 put(beep(1320), Q["confirm2"] + 2 * FR + 0.13, 0.11)
-put(whoosh(0.6, 200, 3000, 0.6), Q["alert"] - 12 * FR - 0.05, 0.18)
+put(whoosh(0.45, 200, 3000, 0.6), Q["alert"] - 8 * FR - 0.05, 0.18)  # the phone comes up
 bz = t_(0.22)
 buzz = band(rng.standard_normal(len(bz)), 120, 300) * adsr(len(bz), 0.01, 0.05)
 put(norm(buzz), Q["alert"], 0.22)  # the banner drops on "alert"
 put(norm(buzz), Q["alert"] + 0.3, 0.22)
 put(beep(1568, 0.09), Q["alert"] + 0.02, 0.09, 0.1)
 put(beep(2093, 0.14), Q["alert"] + 0.14, 0.09, 0.1)
-put(thud(56, 34, 0.6), Q["aapke"] - 0.1, 0.42)
+put(thud(56, 34, 0.6), Q["alert"] - 0.1, 0.42)
 sh = Q["photo"] - 1 * FR  # the flash
 put(click(2600, 0.025), sh, 0.5)
 put(click(1700, 0.035), sh + 0.055, 0.4)
 put(thud(100, 60, 0.14, 0.5), sh, 0.2)
 put(thud(56, 34, 0.6), Q["photo"] - 0.1, 0.36)
-put(whoosh(1.0, 150, 3200, 0.6), Q["aur4"] - 12 * FR, 0.2)
+put(whoosh(0.7, 150, 3200, 0.6), Q["aur4"] - 8 * FR, 0.2)  # up to the unit
 act = Q["suppression"] - 3 * FR  # the unit acts: status light, siren, emergency light
 put(click(1500, 0.05), act, 0.4)
 put(thud(52, 32, 0.8, 0.1), act, 0.4)
@@ -458,12 +471,11 @@ put(norm(far_s) * adsr(int(d_o * SR), 0.01, 0.5), cutDoor, 0.07)
 put(thud(46, 30, 0.9, 0.1), cutDoor, 0.46)
 
 # ---------------- 13 lock: the lock, the viewer, and through it ----------------
-put(whoosh(1.5, 100, 2600, 0.6), S("lock") + 0.1, 0.18)
+put(whoosh(1.1, 100, 2600, 0.6), S("lock") + 0.1, 0.18)
 lockpull(Q["taala2"] - 1 * FR, 0.3)
 lockpull(Q["taala2"] + 7 * FR, 0.3)
 put(thud(56, 34, 0.6), Q["taala2"] - 0.1, 0.4)
 put(whoosh(1.3, 120, 3000, 0.55), Q["shayad"] - 8 * FR, 0.2)
-put(thud(56, 34, 0.7), Q["check4"] - 0.1, 0.44)
 put(riser(diveB - diveA), diveA, 0.1)
 put(whoosh(diveB - diveA + 0.1, 200, 6000, 0.9), diveA, 0.22)
 put(boom(2.2), diveB, 0.6)

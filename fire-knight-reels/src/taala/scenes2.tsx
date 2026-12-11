@@ -10,9 +10,9 @@ import { BOARD_C, ChargerShot, IronShot, KNOB, Stove, SwitchShot } from "./Check
 import { Door } from "./Door";
 import { FRIDGE, GLOW, INV, Living, PLUGS, ROUTER } from "./Living";
 import { ALARM_C, ALL_C, BOARD_CAM, DOOR_LOW, EXT_C, INSIDE_C, LOCK_MID, MON_C, PEEP_C, RESP_C, ROOM_C, SOFA_C, UNIT_C, mixCam, move, push } from "./cams";
-import { Ask, Shot, Spot, Tick, ats, leave } from "./kit";
+import { Ask, ON_LEAD, ROW_A, ROW_D, Row, Shot, Small, Spot, Tick, ats, early, leave, said } from "./kit";
 import { LastTime, pull, sway } from "./scenes1";
-import { D_LEN, D_START } from "./timing";
+import { D_LEN, D_START, at } from "./timing";
 
 /* ------------------------------------------------------------------ */
 /* Captions that run on with their shot into the next scene             */
@@ -34,6 +34,19 @@ const AutoLine: React.FC<{ heard?: number[][]; out?: number }> = ({ heard, out }
       <TypeOn words={["aur", "suppression"]} {...t(0)} out={out} color={C.fa} />
       <Display words={[{ w: "AUTOMATICALLY", c: C.gold }]} {...t(1)} out={out} />
       <TypeOn words={["activate", "ho", "sakta", "hai."]} {...t(2)} out={out} color={C.fa} />
+    </Stack>
+  );
+};
+
+/** "Ceiling se [Flame · Heat · Gas] MONITOR karta rehta hai." */
+const MonLines: React.FC<{ f: number; heard?: number[][]; out: number }> = ({ f, heard, out }) => {
+  const t = (i: number) => (heard ? { heard: heard[i] } : { at: -200 });
+  return (
+    <Stack top={380}>
+      <TypeOn words={["Ceiling", "se"]} {...t(0)} out={out} color={C.fa} />
+      <Chips names={["Flame", "Heat", "Gas"]} on={heard ? early(...heard[1]) : [-200, -200, -200]} f={f} out={out} />
+      <Display words={[{ w: "MONITOR", c: C.gold }]} {...t(2)} out={out} />
+      <TypeOn words={["karta", "rehta", "hai."]} {...t(3)} out={out} color={C.fa} />
     </Stack>
   );
 };
@@ -129,19 +142,19 @@ export const D8Problem: React.FC = () => {
   const outB = leave(fr[0]); // and comes back, whole
   const roomA = 1 - prog(f, outA, outA + 8);
   const roomC = prog(f, outB - 2, outB + 9);
-  const camA = move({ ...BOARD_CAM, z: BOARD_CAM.z * 1.03 }, SOFA_C, f, 2, 48);
+  const camA = move({ ...BOARD_CAM, z: BOARD_CAM.z * 1.03 }, SOFA_C, f, 0, 30);
   const camC = push(ALL_C, f, outB - 2, LEN, 0.03);
   const b = toScreen(camA, PLUGS.x, PLUGS.y);
-  const tileOn = [l1[0], l1[2], l1[4], l2[1]];
+  const tileOn = early(l1[0], l1[2], l1[4], l2[1]); // "hum", "se", "waqt", "cheezon"
   const t = f + D_START.problem;
   return (
     <AbsoluteFill style={{ background: C.black }}>
       {roomA > 0 && (
         <AbsoluteFill style={{ opacity: roomA }}>
           <Shot cam={camA}>
-            <Living t={t} xray={1 - prog(f, 8, 32, E.inOut)} boardHeat={0.32 - 0.07 * prog(f, 0, 40)} lit={{ sofa: 0.5 }} />
+            <Living t={t} xray={1 - prog(f, 4, 26, E.inOut)} boardHeat={0.32 - 0.07 * prog(f, 0, 30)} lit={{ sofa: 0.5 }} />
           </Shot>
-          <Spot x={b.x} y={b.y} r={860} o={0.9 * (1 - prog(f, 0, 26))} />
+          <Spot x={b.x} y={b.y} r={860} o={0.9 * (1 - prog(f, 0, 20))} />
         </AbsoluteFill>
       )}
       {roomC > 0 && (
@@ -158,7 +171,7 @@ export const D8Problem: React.FC = () => {
         <TypeOn words={["yahi", "hai."]} heard={yh} out={outA} color={C.fa} />
       </Stack>
       {CHECKS.map((c, i) => (
-        <CheckTile key={c.label} x={c.x} y={c.y} f={f} on={tileOn[i]} tick={l2[3] + i * 5} out={outB - 4} label={c.label} cam={c.cam}>
+        <CheckTile key={c.label} x={c.x} y={c.y} f={f} on={tileOn[i]} tick={l2[3] - ON_LEAD + i * 5} out={outB - 2} label={c.label} cam={c.cam}>
           {c.set(t)}
         </CheckTile>
       ))}
@@ -168,8 +181,8 @@ export const D8Problem: React.FC = () => {
         <TypeOn words={["karte", "hain", "jo", "humein"]} heard={l3} out={outB} color={C.fa} />
         <Display words={[{ w: "YAAD", c: C.gold }, "AATI", "HAIN."]} heard={l4} out={outB} />
       </Stack>
-      {roomC > 0 && <Pins cam={camC} f={f} on={[fr[0], fr[1], fr[2], wh[0]]} />}
-      <RiskLine heard={[fr, wh]} />
+      {roomC > 0 && <Pins cam={camC} f={f} on={early(fr[0], fr[1], fr[2], wh[0])} />}
+      <RiskLine heard={[fr, wh]} out={leave(at("problem", "aur2"))} />
     </AbsoluteFill>
   );
 };
@@ -192,25 +205,25 @@ export const D9Empty: React.FC = () => {
   const us = ats("empty", "use", "karega", "kaun2");
   const LEN = D_LEN.empty;
   const start: Cam = { ...ALL_C, z: ALL_C.z * 1.03 };
-  let cam = move(start, ROOM_C, f, 0, 46);
-  cam = move(cam, ALARM_C, f, s1[0] - 12, s1[0] + 16);
-  cam = push(cam, f, s1[0] + 16, e1[0] - 14, 0.04);
-  cam = move(cam, EXT_C, f, e1[0] - 14, e1[0] + 14);
-  cam = push(cam, f, e1[0] + 14, LEN, 0.03);
-  const fall = 1 - prog(f, 0, 40);
+  let cam = move(start, ROOM_C, f, 0, 30);
+  cam = move(cam, ALARM_C, f, s1[0] - 10, s1[0] + 14);
+  cam = push(cam, f, s1[0] + 14, e1[0] - 9, 0.04);
+  cam = move(cam, EXT_C, f, e1[0] - 9, e1[0] + 13);
+  cam = push(cam, f, e1[0] + 13, LEN, 0.03);
+  const fall = 1 - prog(f, 0, 30);
   const ring = prog(f, s1[1] - 1, s1[1] + 2);
   const out1 = leave(s1[0]);
   const out2 = leave(e1[0]);
-  const out3 = LEN - 9;
+  const out3 = LEN - 7;
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam}>
         <Living
           t={f + D_START.empty}
-          boardHeat={ip(f, [0, 60, 170], [0.6, 0.8, 0.95])}
-          smoke={ip(f, [20, s1[1], 200], [0, 0.5, 0.85])}
+          boardHeat={ip(f, [0, 50, LEN - 20], [0.6, 0.8, 0.95])}
+          smoke={ip(f, [14, s1[1], LEN], [0, 0.5, 0.85])}
           alarm={ring}
-          lit={{ fridge: 0.2 + 0.5 * fall, router: 0.2 + 0.5 * fall, inv: 0.2 + 0.5 * fall, sofa: 0.3, ext: prog(f, e1[0] - 10, e1[0] + 8, E.out) }}
+          lit={{ fridge: 0.2 + 0.5 * fall, router: 0.2 + 0.5 * fall, inv: 0.2 + 0.5 * fall, sofa: 0.3, ext: prog(f, e1[0] - 9, e1[0] + 9, E.out) }}
         />
       </Shot>
       <TopFade to={820} />
@@ -245,14 +258,14 @@ export const D10Product: React.FC = () => {
   const dc = ats("product", "difference", "create");
   const kh = ats("product", "karta", "kartaHai");
   const LEN = D_LEN.product;
-  const p = prog(f, 0, 20, E.out);
+  const p = prog(f, 0, 16, E.out);
   const sweep = ip(f, [tp[1], tp[1] + 34], [-30, 130], E.inOut);
   const CW = 820; // the safe width
   const CH = 560;
   const CT = 820;
   const W = 900;
   const Hh = (W * 1920) / 2560;
-  const out = LEN - 9;
+  const out = LEN - 5; // the dip into the next scene takes it
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <div
@@ -294,6 +307,7 @@ export const D10Product: React.FC = () => {
 /* ------------------------------------------------------------------ */
 /* 11 MONITOR - "Ceiling se flame, heat aur gas monitor karta rehta hai." */
 /* The same room, calm, with the unit on the ceiling and its arcs.      */
+/* The caption finishes leaving in the next scene: the shot runs on.    */
 /* ------------------------------------------------------------------ */
 export const D11Monitor: React.FC = () => {
   const f = useCurrentFrame();
@@ -302,19 +316,13 @@ export const D11Monitor: React.FC = () => {
   const mo = ats("monitor", "monitor");
   const kr = ats("monitor", "monKarta", "rehta", "rehtaHai");
   const LEN = D_LEN.monitor;
-  const out = LEN - 7;
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={push(MON_C, f, 0, LEN, 0.05)}>
         <Living t={f + D_START.monitor} protector={1} sense={prog(f, fl - 4, fl + 8)} boardHeat={0.2} lit={{ sofa: 0.35, fridge: 0.2, router: 0.2, inv: 0.2 }} />
       </Shot>
       <TopFade to={800} />
-      <Stack top={380}>
-        <TypeOn words={["Ceiling", "se"]} heard={ce} out={out} color={C.fa} />
-        <Chips names={["Flame", "Heat", "Gas"]} on={[fl, ht, gs]} f={f} out={out} />
-        <Display words={[{ w: "MONITOR", c: C.gold }]} heard={mo} out={out} />
-        <TypeOn words={["karta", "rehta", "hai."]} heard={kr} out={out} color={C.fa} />
-      </Stack>
+      <MonLines f={f} heard={[ce, [fl, ht, gs], mo, kr]} out={leave(at("monitor", "threat"), true)} />
     </AbsoluteFill>
   );
 };
@@ -326,14 +334,16 @@ export const D11Monitor: React.FC = () => {
 /* The board warms, the viewfinder locks; the phone; the photo; the     */
 /* unit's light and siren; then the door from outside, still locked.    */
 /* No flame and no spray are drawn: the thing warming is electrical.    */
+/* The voice runs "…confirm ho toh" straight into "alert" (three frames) */
+/* and on into "photo", so the three things are rows of one list that   */
+/* builds and stays; it leaves in the one pause, before "aur".          */
 /* ------------------------------------------------------------------ */
 export const D12Respond: React.FC = () => {
   const f = useCurrentFrame();
   const th = ats("respond", "threat", "confirm2");
   const ht = ats("respond", "confHo", "confToh");
   const al = ats("respond", "alert");
-  const ap = ats("respond", "aapke", "phone", "par");
-  const aa = ats("respond", "aa", "sakta", "saktaHai");
+  const ap = ats("respond", "aapke", "phone", "par", "aa", "sakta", "saktaHai");
   const ph = ats("respond", "photo", "capture");
   const hh = ats("respond", "hoti", "hotiHai");
   const su = ats("respond", "aur4", "suppression");
@@ -341,30 +351,31 @@ export const D12Respond: React.FC = () => {
   const ac = ats("respond", "activate", "actHo", "sakta2", "sakta2Hai");
   const LEN = D_LEN.respond;
   const cutDoor = ac[0] + 9; // outside: the door is still locked
-  const toUnit = [su[0] - 12, su[1] + 6];
-  let cam = move({ ...MON_C, z: MON_C.z * 1.05 }, RESP_C, f, 0, 30);
-  cam = push(cam, f, 30, toUnit[0], 0.03);
+  const toUnit = [su[0] - 8, su[1] + 8];
+  let cam = move({ ...MON_C, z: MON_C.z * 1.05 }, RESP_C, f, 0, 22);
+  cam = push(cam, f, 22, toUnit[0], 0.03);
   cam = move(cam, UNIT_C, f, toUnit[0], toUnit[1]);
   cam = push(cam, f, toUnit[1], cutDoor, 0.04);
   const t = f + D_START.respond;
-  const heat = ip(f, [0, 24], [0.2, 1], E.inOut);
-  const lock = prog(f, th[1] - 3, th[1] + 7, E.out) * (1 - prog(f, al[0] - 11, al[0] - 5));
+  const heat = ip(f, [0, 16], [0.2, 1], E.inOut);
+  const lock = prog(f, th[1] - 3, th[1] + 7, E.out) * (1 - prog(f, al[0] - 9, al[0] - 3));
   const g = toScreen(cam, GLOW.x, GLOW.y - 14);
-  const back = prog(f, al[0] - 10, al[0] + 2, E.inOut) * (1 - prog(f, ph[0] - 12, ph[0] - 3, E.inOut));
-  const phP = prog(f, al[0] - 12, al[0] + 2, E.out);
+  const back = prog(f, al[0] - 8, al[0] + 2, E.inOut) * (1 - prog(f, ph[0] - 12, ph[0] - 3, E.inOut));
+  const phP = prog(f, al[0] - 8, al[0] + 4, E.out);
   const phO = prog(f, ph[0] - 12, ph[0] - 4, E.in);
-  const note = prog(f, al[0], al[0] + 11, E.out);
+  const note = prog(f, al[0] - ON_LEAD, al[0] + 9, E.out); // the banner is down as "alert" starts
   const flash = ip(f, [ph[0] - 1, ph[0] + 1, ph[0] + 8], [0, 0.6, 0]);
   const card = prog(f, ph[0] + 1, ph[0] + 12, E.out);
-  const cardO = prog(f, su[0] - 10, su[0] - 3, E.in);
+  const cardO = prog(f, su[0] - 8, su[0] - 1, E.in); // leaves with its caption (the list's own exit frames)
   const act = prog(f, su[1] - 3, su[1] + 5);
   const outside = f >= cutDoor;
+  const listOut = leave(su[0]);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       {!outside && (
         <AbsoluteFill style={{ filter: back > 0 ? `blur(${(back * 9).toFixed(2)}px)` : undefined, opacity: 1 - back * 0.5 }}>
           <Shot cam={cam}>
-            <Living t={t} protector={1} sense={1 - act} act={act} boardHeat={heat} smoke={ip(f, [6, 40, cutDoor], [0, 0.45, 0.6])} lit={{ sofa: 0.35, fridge: 0.2, router: 0.2, inv: 0.2 }} />
+            <Living t={t} protector={1} sense={1 - act} act={act} boardHeat={heat} smoke={ip(f, [4, 30, cutDoor], [0, 0.45, 0.6])} lit={{ sofa: 0.35, fridge: 0.2, router: 0.2, inv: 0.2 }} />
           </Shot>
         </AbsoluteFill>
       )}
@@ -411,20 +422,28 @@ export const D12Respond: React.FC = () => {
         </div>
       )}
       {flash > 0 && <AbsoluteFill style={{ background: "#fff", opacity: flash }} />}
+      {f < th[0] && <MonLines f={f} out={leave(th[0], true)} />}
       <Stack top={380}>
-        <Display words={["THREAT", { w: "CONFIRM", c: C.gold }]} heard={th} out={leave(al[0])} />
-        <TypeOn words={["ho", "toh"]} heard={ht} out={leave(al[0])} color={C.fa} />
+        <Row>
+          <Display words={["THREAT", { w: "CONFIRM", c: said(f, al[0]) }]} heard={th} out={listOut} size={ROW_A} />
+          <Small f={f} done={al[0]}>
+            <TypeOn words={["ho", "toh"]} heard={ht} out={listOut} color={C.fa} size={ROW_D} />
+          </Small>
+        </Row>
+        <Row>
+          <Display words={[{ w: "ALERT", c: said(f, ph[0]) }]} heard={al} out={listOut} size={ROW_A} />
+          <Small f={f} done={ph[0]}>
+            <TypeOn words={["aapke", "phone", "par", "aa", "sakta", "hai,"]} heard={ap} out={listOut} color={C.fa} size={ROW_D} />
+          </Small>
+        </Row>
+        <Row>
+          <Display words={[{ w: "PHOTO", c: C.gold }, "CAPTURE"]} heard={ph} out={listOut} size={ROW_A} />
+          <Small f={f}>
+            <TypeOn words={["hoti", "hai—"]} heard={hh} out={listOut} color={C.fa} size={ROW_D} />
+          </Small>
+        </Row>
       </Stack>
-      <Stack top={380}>
-        <TypeOn words={["alert"]} heard={al} out={leave(ph[0], true)} color={C.fa} />
-        <Display words={["AAPKE", { w: "PHONE", c: C.gold }, "PAR"]} heard={ap} out={leave(ph[0], true)} />
-        <TypeOn words={["aa", "sakta", "hai,"]} heard={aa} out={leave(ph[0], true)} color={C.fa} />
-      </Stack>
-      <Stack top={380}>
-        <Display words={[{ w: "PHOTO", c: C.gold }, "CAPTURE"]} heard={ph} out={leave(su[0])} />
-        <TypeOn words={["hoti", "hai—"]} heard={hh} out={leave(su[0])} color={C.fa} />
-      </Stack>
-      <AutoLine heard={[su, au, ac]} />
+      <AutoLine heard={[su, au, ac]} out={leave(at("respond", "ghar3"))} />
     </AbsoluteFill>
   );
 };
@@ -434,6 +453,9 @@ export const D12Respond: React.FC = () => {
 /*   ab yeh bhi check karna chahiye ki andar koi dekh raha hai ya nahi." */
 /* The lock again, pulled twice. Up the door to the viewer, through it, */
 /* and into the dark room: the unit on the ceiling, awake.              */
+/* The second sentence has no pause in it (five frames between "ki" and */
+/* "andar"), so it is one stack of four lines that builds, with its one */
+/* Anton line on "dekh raha hai".                                       */
 /* ------------------------------------------------------------------ */
 const GLASS_R = 5; // the door viewer's glass, in set pixels
 
@@ -442,18 +464,16 @@ export const D13Lock: React.FC = () => {
   const g1 = ats("lock", "ghar3", "se2", "nikalte2", "waqt2", "hum2");
   const tc = ats("lock", "taala2", "check3");
   const kh = ats("lock", "karte2", "hain2");
-  const sh = ats("lock", "shayad", "ab", "yeh", "bhi2");
-  const ck = ats("lock", "check4", "karna");
-  const cq = ats("lock", "chahiye", "kiW");
-  const an = ats("lock", "andar", "koi");
+  const sh = ats("lock", "shayad", "ab", "yeh", "bhi2", "check4", "karna");
+  const cq = ats("lock", "chahiye", "kiW", "andar", "koi");
   const dk = ats("lock", "dekh", "raha", "rahaHai");
   const yn = ats("lock", "ya", "yaNahi");
   const LEN = D_LEN.lock;
   const t = f + D_START.lock;
   const t1 = tc[0];
   const tug = Math.max(pull(f, t1 - 1), pull(f, t1 + 7));
-  const rise = [sh[0] - 8, ck[0] + 4]; // up the door to the viewer
-  const dive = [an[0] - 12, dk[0] + 2]; // and through it
+  const rise = [sh[0] - 8, sh[4] + 4]; // up the door to the viewer, from "Shayad" to "check"
+  const dive = [cq[2] - 12, dk[0] + 2]; // and through it, from "andar" to "dekh"
   const rp = prog(f, rise[0], rise[1], E.inOut);
   const dp = prog(f, dive[0], dive[1], E.in);
   let cam = move({ ...DOOR_LOW, z: DOOR_LOW.z * 1.015 }, LOCK_MID, f, 4, t1 - 2);
@@ -470,8 +490,7 @@ export const D13Lock: React.FC = () => {
   const inP = prog(f, dive[0] + 4, dive[0] + 15);
   const inCam = push(move({ ...INSIDE_C, z: 1.5 }, INSIDE_C, f, dive[0] + 4, dive[1] + 16, E.out), f, dive[1] + 16, LEN, 0.03);
   const out1 = leave(sh[0]);
-  const out2 = leave(an[0]);
-  const out3 = LEN - 9;
+  const out2 = LEN - 7;
   return (
     <AbsoluteFill style={{ background: C.black }}>
       {!through && (
@@ -496,14 +515,10 @@ export const D13Lock: React.FC = () => {
         <TypeOn words={["karte", "hain."]} heard={kh} out={out1} color={C.fa} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Shayad", "ab", "yeh", "bhi"]} heard={sh} out={out2} color={C.fa} />
-        <Display words={[{ w: "CHECK", c: C.gold }, "KARNA"]} heard={ck} out={out2} />
-        <TypeOn words={["chahiye", "ki"]} heard={cq} out={out2} color={C.fa} />
-      </Stack>
-      <Stack top={380}>
-        <TypeOn words={["andar", "koi"]} heard={an} out={out3} color={C.fa} />
-        <Display words={[{ w: "DEKH", c: C.gold }, "RAHA", "HAI"]} heard={dk} out={out3} />
-        <TypeOn words={["ya", "nahi."]} heard={yn} out={out3} color={C.fa} />
+        <TypeOn words={["Shayad", "ab", "yeh", "bhi", "check", "karna"]} heard={sh} out={out2} color={C.fa} />
+        <TypeOn words={["chahiye", "ki", "andar", "koi"]} heard={cq} out={out2} color={C.fa} />
+        <Display words={[{ w: "DEKH", c: C.gold }, "RAHA", "HAI"]} heard={dk} out={out2} />
+        <TypeOn words={["ya", "nahi."]} heard={yn} out={out2} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );
