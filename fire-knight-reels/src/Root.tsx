@@ -46,6 +46,9 @@ import { O_TOTAL } from "./seller/timing";
 import { DoBaar, doBaarDefaults } from "./taala/DoBaar";
 import { D_TOTAL } from "./taala/timing";
 import { DoBaarThumbnail } from "./taala/DoBaarThumbnail";
+import { ComodoDemo, comodoDemoDefaults } from "./demo/ComodoDemo";
+import { ComodoDemoThumbnail } from "./demo/ComodoDemoThumbnail";
+import { M_TOTAL } from "./demo/timing";
 import { FPS, H, SCENES, TOTAL, W } from "./fk/theme";
 import { Grain, SafeGuide, Vignette } from "./fk/ui";
 
@@ -115,6 +118,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="OnlineSellers" component={OnlineSellers} durationInFrames={O_TOTAL} fps={FPS} width={W} height={H} defaultProps={sellerDefaults} />
     <Composition id="DoBaar" component={DoBaar} durationInFrames={D_TOTAL} fps={FPS} width={W} height={H} defaultProps={doBaarDefaults} />
     <Still id="DoBaarThumbnail" component={DoBaarThumbnail} width={W} height={H} defaultProps={{ t: 34 }} />
+    <Composition id="ComodoDemo" component={ComodoDemo} durationInFrames={M_TOTAL} fps={FPS} width={W} height={H} defaultProps={comodoDemoDefaults} />
+    <Still id="ComodoDemoThumbnail" component={ComodoDemoThumbnail} width={W} height={H} defaultProps={{ t: 7 }} />
     <Folder name="TruckOwners-Scenes">
       <Composition id="T1-Hook" component={t1} durationInFrames={110} fps={FPS} width={W} height={H} defaultProps={{ showSafe: false }} />
     </Folder>
