@@ -76,6 +76,8 @@ Sources: the client's brochure of 8 Dec 2026 ("Compact. Powerful. Reliable."; th
   - **A thin wire runs to the unit in both clips. Whether it activated by itself was asked on 17 Dec 2026 and is not answered.** Until it is, label the footage "REAL DEMO" and "REAL TIME" only, never "automatic activation", and keep "kar sakta hai" in any line spoken over it.
   - The footage shows a fire and a discharge. It does not show sensing, verifying or an alert: draw none of those over it.
   - Ask for the camera's own files before a final: these copies are enlarged 1.3 to 1.9 times in the reel.
+  - **The story round the footage (user, 21 Dec 2026: "Rewrite MCB lines").** The client's script opened and closed on a tripped MCB and "cabinet ke andar", an electrical fault, which is against the rule at the top of this section. Asked whether to keep that or to rewrite those lines for a small enclosed space that is not electrical, the user chose the rewrite. The current cut frames a shop's small store room where a mosquito coil smoulders against bubble wrap: nothing electrical is drawn, and no product and no discharge is drawn in that room. The five rewritten lines are the build's wording (`fire-knight-reels/src/demo/VO_SCRIPT.md` has old and new side by side) and the client has not read them back yet.
+  - The new hook is a burning smell that the owner ignored. **The Comodo does not sense a smell or smoke** (see Sensing above): never show or say that it does, and keep the point open with the client until they have read the hook.
 
 ## The Protector
 Source: the client's brochure of 8 Dec 2026 (Protector Series overview; "Technical Specifications – PROTECTOR 15L").

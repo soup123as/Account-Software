@@ -1,12 +1,14 @@
 import React from "react";
 import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { C, E, FONT, SAFE, TYPE, ip, noise1, prog } from "../fk/theme";
+import { Threads, Wisps } from "../corp/smoke";
+import { C, E, FONT, REAL, SAFE, TYPE, ip, noise1, prog } from "../fk/theme";
 import { Display, Label, Reticle, Stack, TypeOn } from "../fk/ui";
+import { SHEET, StockRoom, TIP, emberAt } from "../seller/StockRoom";
 import { Cam, toScreen } from "../shop/fx";
 import { move, push } from "../taala/cams";
-import { Shot, Spot, Tick, leave } from "../taala/kit";
-import { Board, DOOR_C, HOT, TRIP } from "./Board";
+import { Shot, Tag, Tick, leave } from "../taala/kit";
 import { Caption, Footage, TopBlack, WIN, WinTag, Window, ats } from "./kit";
+import { StoreDoor } from "./StoreDoor";
 import { M_LEN, M_START, at } from "./timing";
 
 type Scene = Parameters<typeof at>[0];
@@ -20,151 +22,220 @@ const inAct =
   (scene: Scene, ...cues: CueName[]) =>
     cues.map((c) => at(scene, c) + M_START[scene] - M_START[first]);
 
-/* The board, from the room. */
-const HOOK0: Cam = { z: 3.3, cx: TRIP.x, cy: 1090, ay: 1100 }; // nine breakers across the frame, the one that tripped in the middle
-const HOOK1: Cam = { z: 4.6, cx: TRIP.x, cy: 1068, ay: 1130 }; // its lever and the mark on the plate above it
-const WIDE: Cam = { z: 0.95, cx: 540, cy: 1100, ay: 1090 }; // the whole box inside the safe width, its top edge at y 805
-const XRAY_B: Cam = { z: 2.3, cx: HOT.x, cy: 1012, ay: 1200 }; // the wiring, the loose terminal low in the frame
-const LEVER_C: Cam = { z: 4.2, cx: TRIP.x, cy: 1076, ay: 1150 };
-const TERM_C: Cam = { z: 3.0, cx: HOT.x, cy: 1012, ay: 1250 };
-const MOD_W = 35; // one breaker's width on the board (MOD in Board.tsx)
+/* The store room's door from the shop, and the room behind it (both in the stock room set's coordinates). */
+const POSTER: Cam = { z: 0.76, cx: 565, cy: 1200, ay: 1128 }; // the door from its name plate down; the sill at y 1447
+const MID: Cam = { z: 1.1, cx: 545, cy: 1075, ay: 1150 }; // the plate, the bolt, and the edge the haze came out of
+const LOW: Cam = { z: 1.0, cx: 545, cy: 1330, ay: 1150 }; // the bolted door from the bolt down to the sill (y 1440)
+const COIL_C: Cam = { z: 3.2, cx: 404, cy: 1528, ay: 1196 }; // inside: the coil on the floor at the foot of the parcels
+const FLAME_C: Cam = { z: 3.0, cx: 424, cy: 1516, ay: 1262 }; // the same corner, once the wrap has caught
+const FIELD = 840; // where the caption field ends: the hook is five lines deep
+const AJAR = 29; // degrees: a hand's width of dark at the latch side
+const COIL_BOX = { x0: 316, x1: 428, y0: 1496, y1: 1582 }; // the coil and the corner of the wrap that lies across it
 
-/** A tube light never comes on at once: `on` is the frame its starter fires. */
-const tube = (f: number, on: number) => (f < on ? 0 : f < on + 1 ? 0.5 : f < on + 3 ? 0.12 : f < on + 5 ? 0.8 : f < on + 6 ? 0.3 : 1);
-/** The knock a lever or a door leaves in the box: `amp` px, gone in a third of a second. */
+/** The knock a door or a bolt leaves in the leaf: `amp` px, gone in a third of a second. */
 const knock = (f: number, t0: number, amp: number) => (f < t0 ? 0 : amp * Math.cos((f - t0) * 1.9) * Math.exp(-(f - t0) / 3.2));
 
 /**
- * The light on the board. While the room's breaker is off it is a hand-held torch: a tight pool that
- * drifts a little. Once the tube light is back (`lit` 0..1) it is still a pool, wider and softer (`rl`): the
- * board is a pale object, and lit evenly it turns into a flat card that fills the frame.
+ * The light on the door: one soft pool from a lamp off screen, everything round it falling off to dark.
+ * A wall lit evenly is a flat card that fills the frame, and the haze only shows where it crosses the dark.
  */
-const Light: React.FC<{ f: number; x: number; y: number; lit: number; r?: number; rl?: number }> = ({ f, x, y, lit, r = 520, rl = 700 }) => {
-  const tx = x + 16 * noise1(f * 0.045, 3) + 5 * noise1(f * 0.21, 4);
-  const ty = y + 11 * noise1(f * 0.05, 7) + 4 * noise1(f * 0.19, 8);
-  const torch = 1 - lit;
+export const Pool: React.FC<{ x: number; y: number; r?: number; o?: number }> = ({ x, y, r = 600, o = 1 }) => {
+  if (o <= 0) return null;
+  const at = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
   return (
     <>
-      <Spot x={tx} y={ty} r={r} o={torch} edge={0.95} />
-      {torch > 0 && (
-        <AbsoluteFill
-          style={{
-            background: `radial-gradient(circle at ${tx.toFixed(1)}px ${ty.toFixed(1)}px, rgba(255,236,200,0.2) 0px, rgba(255,236,200,0.06) ${(r * 0.36).toFixed(0)}px, rgba(255,236,200,0) ${(r * 0.62).toFixed(0)}px)`,
-            mixBlendMode: "screen",
-            opacity: torch,
-          }}
-        />
-      )}
-      <Spot x={540 + (x - 540) * 0.5} y={y + 24} r={rl} o={lit * 0.95} edge={0.93} />
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(ellipse ${(r * 0.9).toFixed(0)}px ${(r * 1.12).toFixed(0)}px at ${at}, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0.28) 50%, rgba(0,0,0,0.66) 72%, rgba(0,0,0,0.9) 90%, rgba(0,0,0,0.96) 100%)`,
+          opacity: o,
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(circle at ${at}, rgba(255,232,196,0.15) 0px, rgba(255,232,196,0.05) ${(r * 0.38).toFixed(0)}px, rgba(255,232,196,0) ${(r * 0.66).toFixed(0)}px)`,
+          mixBlendMode: "screen",
+          opacity: o,
+        }}
+      />
     </>
   );
 };
 
 /**
- * The gold viewfinder that locks on the hot terminal: `x`, `y` is the terminal's screw on screen and `u` the
- * width of one breaker there. The frame takes in the terminal and the browned wire above it, and stops
- * short of the rating labels of the breakers either side, so it never looks as if it marks those.
+ * The gold viewfinder on a thing in the set: `box` is a rectangle of the set, shown where the camera puts
+ * it, so it can close while the camera is still on its way. It is the film pointing, not the unit sensing:
+ * no Comodo is drawn in this room. `tag` names the thing, on the frame's top left corner.
  */
-const Lock: React.FC<{ x: number; y: number; p: number; u: number }> = ({ x, y, p, u }) => {
+const Finder: React.FC<{ cam: Cam; box: { x0: number; x1: number; y0: number; y1: number }; p: number; tag?: string }> = ({ cam, box, p, tag }) => {
   if (p <= 0) return null;
+  const a = toScreen(cam, box.x0, box.y0);
+  const b = toScreen(cam, box.x1, box.y1);
   const k = 1 + (1 - p) * 0.5;
-  const w = u * 1.86 * k;
-  const h = u * 2.46 * k;
-  return <Reticle x={x - w / 2} y={y - u * 0.56 - h / 2} w={w} h={h} color={C.gold} p={p} len={Math.round(u * 0.42)} thick={4} />;
+  const w = (b.x - a.x) * k;
+  const h = (b.y - a.y) * k;
+  const x = (a.x + b.x) / 2 - w / 2;
+  const y = (a.y + b.y) / 2 - h / 2;
+  return (
+    <>
+      <Reticle x={x} y={y} w={w} h={h} color={C.gold} p={p} len={Math.round(Math.min(w, h) * 0.2)} thick={4} />
+      {tag && (
+        <Tag x={x} y={y - 58} p={prog(p, 0.5, 1)}>
+          {tag}
+        </Tag>
+      )}
+    </>
+  );
+};
+
+/**
+ * What the ember does once it is under the wrap, before anything flames (`p` 0..1): the corner browns, the
+ * glow under it widens, and the one thread of smoke becomes several. Drawn over the room, in its coordinates.
+ * The coil's own thread is drawn here too (`at` is the ember), finer than the set's, which is made for a
+ * wider view.
+ */
+export const Smoulder: React.FC<{ t: number; p: number; at: { x: number; y: number }; o?: number }> = ({ t, p, at, o = 1 }) => (
+  <g opacity={o}>
+    <defs>
+      <radialGradient id="dmSmW">
+        <stop offset="0" stopColor={REAL.fireYellow} stopOpacity="0.75" />
+        <stop offset="0.35" stopColor={REAL.fireOrange} stopOpacity="0.45" />
+        <stop offset="1" stopColor={REAL.fireRed} stopOpacity="0" />
+      </radialGradient>
+      <filter id="dmSmB" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="1.6" />
+      </filter>
+    </defs>
+    {p > 0 && <ellipse cx={TIP.x + 6} cy={TIP.y - 0.5} rx={4 + 10 * p} ry={2 + 3.6 * p} fill="#241507" opacity={0.75 * p} filter="url(#dmSmB)" />}
+    {p > 0 && <circle cx={TIP.x + 1} cy={TIP.y} r={9 + 22 * p} fill="url(#dmSmW)" opacity={(0.45 + 0.55 * p) * (0.82 + 0.18 * noise1(t * 0.3, 5))} style={{ mixBlendMode: "screen" }} />}
+    <Threads id="dmSmT" t={t} amount={0.95} from={{ x: at.x + 1.5, y: at.y - 2, w: 1.5 }} rise={150} drift={7} width={3.6} n={2} sway={0.45} />
+    <Threads id="dmSmS" t={t + 60} amount={1.1 * p} from={{ x: TIP.x + 7, y: TIP.y - 3, w: 12 }} rise={175} drift={12} width={7} n={5} sway={0.6} />
+  </g>
+);
+
+/**
+ * The room's floor falls off to dark towards the camera, so its front edge (the wall the camera came
+ * through) never shows as a line across a close-up.
+ */
+const Fore: React.FC<{ o: number }> = ({ o }) =>
+  o <= 0 ? null : (
+    <g opacity={o}>
+      <defs>
+        <linearGradient id="dmFore" gradientUnits="userSpaceOnUse" x1={0} y1={1574} x2={0} y2={1622}>
+          <stop offset="0" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="1" />
+        </linearGradient>
+      </defs>
+      <rect x={-700} y={1574} width={2500} height={520} fill="url(#dmFore)" />
+    </g>
+  );
+
+/** Where the stock room set puts its first flame, on the sheet that lies on the floor (`burn` up to 0.25). */
+const flameAt = (burn: number) => {
+  const k = Math.min(1, burn / 0.25);
+  return { x: ip(k, [0, 1], [TIP.x + 4, (SHEET.x0 + SHEET.x1) / 2]), y: ip(k, [0, 1], [TIP.y, SHEET.foot + 6]), h: ip(Math.min(1, burn * 1.7), [0, 1], [16, 128]) };
 };
 
 /* ------------------------------------------------------------------ */
-/* ACT 1 - THE BOARD: one shot, four lines                              */
-/*  hook    "MCB trip hui, aapne reset ki… par trip hui kyun,           */
-/*           kabhi socha?"                                              */
-/*  solved  "Power wapas aa gayi, toh lagta hai problem solve ho gayi." */
-/*  inside  "But agar issue cabinet ke andar abhi bhi build ho raha ho  */
-/*           toh?"                                                      */
+/* ACT 1 - THE STORE ROOM DOOR: one shot, four lines                    */
+/*  hook    "Jalne ki smell aayi, aapne ignore ki… par smell aayi       */
+/*           kahan se, kabhi socha?"                                    */
+/*  solved  "Smell chali gayi, toh lagta hai problem solve ho gayi."    */
+/*  inside  "But agar issue store room ke andar abhi bhi build ho raha  */
+/*           ho toh?"                                                   */
 /*  talk    "Aur isi liye aaj hum sirf baat nahi karenge."              */
-/* Frame 0 is the poster: the whole question over a torch-lit row of    */
-/* breakers, one lever down, a heat mark on the plate above it.         */
-/* The lever goes up on "reset" and the room's light comes back; the    */
-/* camera pulls back and the door is swung shut on "solve"; on "cabinet */
-/* ke andar" the door and the cover turn to glass and the camera goes   */
-/* to the one terminal that is still heating. Nothing burns here, and   */
-/* no product and no water is drawn at the board.                       */
+/* Frame 0 is the poster: the whole question over a store room door     */
+/* that stands ajar, thin smoke leaving the gap.                        */
+/* The door is pushed shut on "ignore"; the last thread of smoke goes   */
+/* on "Smell chali gayi" and the bolt is shot on "solve"; on "ke andar" */
+/* the wall and the door turn to glass and the camera goes through to   */
+/* what the smell came from: a mosquito coil on the floor, its ember    */
+/* under the corner of a sheet of bubble wrap. It glows and smokes more */
+/* and more; nothing flames here.                                       */
+/* The room holds nothing electrical (the Comodo is water-based), and   */
+/* no product and no discharge is drawn: the real footage shows that.   */
 /* ------------------------------------------------------------------ */
 export const LEN_A = M_LEN.hook + M_LEN.solved + M_LEN.inside + M_LEN.talk;
 
-export const ActBoard: React.FC = () => {
+export const ActDoor: React.FC = () => {
   const f = useCurrentFrame();
   const A = inAct("hook");
-  const [reset, par, kyun] = A("hook", "reset", "par", "kyun");
-  const pw = A("solved", "power", "wapas", "aa", "gayi");
+  const [ig, par] = A("hook", "ignore", "par");
+  const sm = A("solved", "smell3", "chali", "gayi");
   const tl = A("solved", "toh", "lagta", "lagtaHai");
   const ps = A("solved", "problem", "solve");
   const hg = A("solved", "solveHo", "solveGayi");
-  const ba = A("inside", "but", "agar", "issue");
-  const ck = A("inside", "cabinet", "ke", "andar");
+  const ba = A("inside", "but", "agar", "issue", "store", "room");
+  const ka = A("inside", "ke", "andar");
   const ab = A("inside", "abhi", "bhi", "build");
   const hr = A("inside", "buildHo", "raha", "rahaHo", "rahaToh");
   const ai = A("talk", "aur", "isi", "liye", "aaj", "hum");
   const sb = A("talk", "sirf", "baat", "nahi");
   const kr = A("talk", "karenge");
-  const sol = M_LEN.hook; // where "Power wapas aa gayi" starts
 
-  // the lever goes up on "reset", and the room's tube light follows it
-  const lever = prog(f, reset - 1, reset + 2, E.out);
-  const lit = tube(f, reset + 3);
-  // the door is swung shut: it lands as "solve" is said
+  // the door is pushed shut: it lands as "ignore" is said
+  const open = AJAR * (1 - prog(f, ig - 12, ig, E.in));
+  // the bolt is shot: it lands as "solve" is said
   const slam = ps[1];
-  const door = 105 * (1 - prog(f, slam - 16, slam, E.in));
-  const jolt = knock(f, reset + 1, 1.2) + knock(f, slam, 3.2);
-  // behind the door
-  const xray = prog(f, ck[0] - 3, ck[2] + 6, E.inOut);
-  const heat = 0.32 + 0.52 * prog(f, ck[0], kr[0]);
-  const tell = 0.55 + 0.45 * prog(f, par, kyun);
-
-  const inA = par - 4; // the push to the lever, on "par trip hui kyun"
-  const outA = sol - 6; // the pull back, in the pause before "Power"
-  const inX = ck[0] - 8; // the push through the door
+  const bolt = prog(f, slam - 8, slam, E.in);
+  const jolt = knock(f, ig, 2.6) + knock(f, slam, 1.4);
+  // the smoke: out of the gap while the door stands open, a last thread round its edges once it is shut,
+  // and gone on "Smell chali gayi"
+  const haze = 1 - prog(f, ig - 10, ig + 6);
+  const seep = 1.15 * prog(f, ig - 4, ig + 10) * (1 - prog(f, sm[0] - 2, sm[2] + 10));
+  // through the wall
+  const glass = prog(f, ka[0] - 3, ka[1] + 8, E.inOut);
+  const inA = par - 4; // the push towards the door, on "par smell aayi kahan se"
+  const inX = ka[0] - 6; // the push through it
+  const gone = prog(f, inX + 18, inX + 44);
   const cam =
     f < inA
-      ? push(HOOK0, f, 0, inA, 0.03)
-      : f < outA
-        ? move({ ...HOOK0, z: HOOK0.z * 1.03 }, HOOK1, f, inA, inA + 50)
-        : f < inX
-          ? move(HOOK1, WIDE, f, outA, outA + 58)
-          : f < inX + 62
-            ? move(WIDE, XRAY_B, f, inX, inX + 62)
-            : push(XRAY_B, f, inX + 62, LEN_A, 0.05);
-  const lp = toScreen(cam, TRIP.x, ip(xray, [0, 1], [TRIP.y - 6, HOT.y + 30]));
-  const dc = toScreen(cam, DOOR_C.x, DOOR_C.y);
-  const hot = toScreen(cam, HOT.x, HOT.y + 4);
+      ? push(POSTER, f, 0, inA, 0.03)
+      : f < inX
+        ? push(move({ ...POSTER, z: POSTER.z * 1.03 }, MID, f, inA, inA + 52), f, inA + 52, inX, 0.03)
+        : f < inX + 62
+          ? move({ ...MID, z: MID.z * 1.03 }, COIL_C, f, inX, inX + 62)
+          : push(COIL_C, f, inX + 62, LEN_A, 0.05);
+  // behind the door: the ember comes to the wrap, and the wrap starts to give
+  const creep = 0.68 + 0.32 * prog(f, ab[0], kr[0]);
+  const build = prog(f, ab[1], LEN_A - 10);
+  const room = open > 0 || glass > 0;
 
-  const outH = leave(pw[0]);
+  const toMid = prog(f, inA, inA + 52, E.cam);
+  const lp = toScreen(cam, ip(toMid, [0, 1], [476, 500]), ip(toMid, [0, 1], [1196, 1090]));
+  const tk = toScreen(cam, 565, 1262);
+
+  const outH = leave(sm[0]);
   const outS = leave(ba[0]);
   const outI = leave(ai[0]);
   const outT = LEN_A - 8;
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <Shot cam={cam} glow={0.42 - 0.2 * lit * (1 - xray)}>
-        <Board t={f} lever={lever} door={door} xray={xray} heat={heat} tell={tell} jolt={jolt} />
+      <Shot cam={cam} glow={0.34}>
+        {room && <StockRoom t={f + 150} uid="dm" light={0} ember={1} creep={creep} moon={0.35} door={false} board={false} thread={false} spot={{ x: 394, y: 1530, r: 200, o: 0.55 * glass }} />}
+        {room && <Smoulder t={f} p={glass * build} at={emberAt(creep)} />}
+        <Fore o={gone} />
+        <StoreDoor t={f} open={open} bolt={bolt} glass={glass} gone={gone} ghost={0.5 * glass * (1 - prog(f, inX + 14, inX + 40))} haze={haze} seep={seep} jolt={jolt} />
       </Shot>
-      <Light f={f} x={lp.x} y={lp.y} lit={lit} />
-      <TopBlack />
-      <Tick x={dc.x} y={dc.y} f={f} on={slam + 2} size={150} out={ba[0] - 12} />
-      <Lock x={hot.x} y={hot.y} u={MOD_W * cam.z} p={prog(f, ck[2] + 2, ck[2] + 14, E.out)} />
-      <Stack top={380}>
-        <TypeOn words={["MCB", "trip", "hui,"]} at={-84} out={outH} color={C.fa} />
-        <TypeOn words={["aapne", "reset", "ki…", "par"]} at={-68} out={outH} color={C.fa} />
-        <Display words={["TRIP", "HUI", { w: "KYUN,", c: C.gold }]} at={-46} out={outH} />
+      <Pool x={lp.x} y={lp.y} o={1 - glass} />
+      <TopBlack to={FIELD} />
+      <Tick x={tk.x} y={tk.y} f={f} on={slam + 2} size={150} out={ba[0] - 12} />
+      <Finder cam={cam} box={COIL_BOX} p={prog(f, ab[2] - 4, ab[2] + 8, E.out)} tag="Mosquito coil" />
+      <Stack top={370}>
+        <TypeOn words={["Jalne", "ki", "smell", "aayi,"]} at={-98} out={outH} color={C.fa} />
+        <TypeOn words={["aapne", "ignore", "ki…"]} at={-80} out={outH} color={C.fa} />
+        <TypeOn words={["par", "smell", "aayi"]} at={-64} out={outH} color={C.fa} />
+        <Display words={[{ w: "KAHAN", c: C.gold }, "SE,"]} at={-46} out={outH} />
         <TypeOn words={["kabhi", "socha?"]} at={-34} out={outH} color={C.fa} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Power", "wapas", "aa", "gayi,"]} heard={pw} out={outS} color={C.fa} />
+        <TypeOn words={["Smell", "chali", "gayi,"]} heard={sm} out={outS} color={C.fa} />
         <TypeOn words={["toh", "lagta", "hai"]} heard={tl} out={outS} color={C.fa} />
         <Display words={["PROBLEM", { w: "SOLVE", c: C.gold }]} heard={ps} out={outS} />
         <TypeOn words={["ho", "gayi."]} heard={hg} out={outS} color={C.fa} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["But", "agar", "issue"]} heard={ba} out={outI} color={C.fa} />
-        <Display words={["CABINET", "KE", { w: "ANDAR", c: C.gold }]} heard={ck} out={outI} />
+        <TypeOn words={["But", "agar", "issue", "store", "room"]} heard={ba} out={outI} color={C.fa} />
+        <Display words={["KE", { w: "ANDAR", c: C.gold }]} heard={ka} out={outI} />
         <TypeOn words={["abhi", "bhi", "build"]} heard={ab} out={outI} color={C.fa} />
         <TypeOn words={["ho", "raha", "ho", "toh?"]} heard={hr} out={outI} color={C.fa} />
       </Stack>
@@ -188,7 +259,7 @@ export const ActBoard: React.FC = () => {
 /*           … "Suppression directly risk area par deploy hota hai."    */
 /*  take2   "Aap real time mein dekh sakte ho ki flame quickly knock    */
 /*           down hoti hai. Without waiting for someone to first open   */
-/*           the cabinet or reach for an extinguisher."                 */
+/*           the door or reach for an extinguisher."                    */
 /* The client's two clips play in one fixed window, cut hard inside it: */
 /* the unit on its wall, the official render on a studio card (it names */
 /* the product), the lighter at the rags, then the outdoor take and the */
@@ -270,7 +341,7 @@ export const ActDemo: React.FC = () => {
   const h3 = B("take2", "hoti3", "hoti3Hai");
   const ww = B("take2", "without", "waiting", "for", "someone");
   const tf = B("take2", "to", "first");
-  const oc = B("take2", "open", "the", "cabinet2");
+  const oc = B("take2", "open", "the", "door");
   const ex = B("take2", "or", "reach", "for2", "an", "extinguisher");
 
   /* The cuts inside the window. */
@@ -457,7 +528,7 @@ export const ActDemo: React.FC = () => {
       <Stack top={380}>
         <TypeOn words={["Without", "waiting", "for", "someone"]} heard={ww} out={q3} color={C.fa} />
         <TypeOn words={["to", "first"]} heard={tf} out={q3} color={C.fa} />
-        <Display words={[{ w: "OPEN", c: C.gold }, "THE", "CABINET"]} heard={oc} out={q3} />
+        <Display words={[{ w: "OPEN", c: C.gold }, "THE", "DOOR"]} heard={oc} out={q3} />
         <TypeOn words={["or", "reach", "for", "an", "extinguisher."]} heard={ex} out={q3} color={C.fa} />
       </Stack>
     </AbsoluteFill>
@@ -465,41 +536,45 @@ export const ActDemo: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* CLOSE - "MCB reset karna easy hai. Lekin andar kya ho raha hai, woh  */
-/*          jaanna zyada important hai."                                */
-/* The lever is down again. It goes up on "reset" and the light comes   */
-/* back, as in the hook; on "andar" the cover turns to glass and the    */
-/* camera goes to the terminal behind it.                               */
+/* CLOSE - "Smell ignore karna easy hai. Lekin andar kya ho raha hai,   */
+/*          woh jaanna zyada important hai."                            */
+/* The same door, bolted. The smoke is back round its edges and there   */
+/* is firelight under it; on "andar" the wall turns to glass again and  */
+/* the camera goes to the coil: the wrap has caught, a small flame on   */
+/* the floor. The end card answers it.                                  */
 /* ------------------------------------------------------------------ */
 export const Close: React.FC = () => {
   const f = useCurrentFrame();
-  const mr = ats("close", "mcb2", "reset2", "karna");
+  const si = ats("close", "smell4", "ignore2", "karna");
   const eh = ats("close", "easy", "easyHai");
   const la = ats("close", "lekin", "andar2", "kya");
   const hr = ats("close", "ho2", "raha2", "raha2Hai");
   const wj = ats("close", "woh2", "jaanna", "zyada2");
   const im = ats("close", "important", "importantHai");
   const LEN = M_LEN.close;
-  const reset = mr[1];
-  const lever = prog(f, reset - 1, reset + 2, E.out);
-  const lit = tube(f, reset + 3);
-  const xray = prog(f, la[0] - 2, la[1] + 10, E.inOut);
-  const up = la[0] - 6;
-  const cam = f < up ? push(LEVER_C, f, 0, up, 0.03) : f < up + 58 ? move({ ...LEVER_C, z: LEVER_C.z * 1.03 }, TERM_C, f, up, up + 58) : push(TERM_C, f, up + 58, LEN, 0.03);
-  const lp = toScreen(cam, TRIP.x, ip(xray, [0, 1], [TRIP.y - 6, HOT.y + 30]));
-  const hot = toScreen(cam, HOT.x, HOT.y + 4);
+  const up = la[0] - 6; // the push through the door
+  const glass = prog(f, la[0] - 2, la[1] + 10, E.inOut);
+  const gone = prog(f, up + 18, up + 44);
+  const cam = f < up ? push(LOW, f, 0, up, 0.03) : f < up + 58 ? move({ ...LOW, z: LOW.z * 1.03 }, FLAME_C, f, up, up + 58) : push(FLAME_C, f, up + 58, LEN, 0.04);
+  const burn = 0.1 + 0.09 * prog(f, 0, LEN);
+  const fire = flameAt(burn);
+  const lp = toScreen(cam, 470, 1390);
   const out1 = leave(la[0]);
   const out2 = LEN - 8;
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <Shot cam={cam} glow={0.42 - 0.2 * lit * (1 - xray)}>
-        <Board t={f + 500} lever={lever} door={105} xray={xray} heat={0.86 + 0.14 * prog(f, la[0], la[0] + 60)} tell={1} jolt={knock(f, reset + 1, 1.2)} />
+      <Shot cam={cam} glow={0.34}>
+        {glass > 0 && <StockRoom t={f + 700} uid="dm" light={0} ember={1} creep={1} burn={burn} moon={0.5} door={false} board={false} spot={{ x: 410, y: 1520, r: 230, o: 0.5 * glass }} />}
+        <Fore o={gone} />
+        {glass > 0 && <Wisps id="dmFv" t={f} amount={0.5 * glass} from={{ x: fire.x + 2, y: fire.y - fire.h * 0.9, w: 14 }} rise={210} drift={20} size={11} n={46} tone="#aeb1b7" warm={0.4} />}
+        {glass > 0 && <Threads id="dmFs" t={f} amount={1.15 * glass} from={{ x: fire.x + 1, y: fire.y - fire.h * 0.72, w: 12 }} rise={250} drift={22} width={9} n={5} sway={0.7} tone="#c9ccd1" />}
+        <StoreDoor t={f + 700} bolt={1} glass={glass} gone={gone} ghost={0.5 * glass * (1 - prog(f, up + 14, up + 40))} seep={0.9 * (1 - glass)} under={0.85 * (1 - glass)} />
       </Shot>
-      <Light f={f + 500} x={lp.x} y={lp.y} lit={lit} />
-      <TopBlack />
-      <Lock x={hot.x} y={hot.y} u={MOD_W * cam.z} p={prog(f, la[2], la[2] + 12, E.out)} />
+      <Pool x={lp.x} y={lp.y} o={1 - glass} />
+      <TopBlack to={FIELD} />
+      <Finder cam={cam} box={{ x0: fire.x - 48, x1: fire.x + 48, y0: fire.y - fire.h - 20, y1: fire.y + 16 }} p={prog(f, la[2], la[2] + 12, E.out)} />
       <Stack top={380}>
-        <TypeOn words={["MCB", "reset", "karna"]} heard={mr} out={out1} color={C.fa} />
+        <TypeOn words={["Smell", "ignore", "karna"]} heard={si} out={out1} color={C.fa} />
         <Display words={[{ w: "EASY", c: C.gold }, "HAI."]} heard={eh} out={out1} />
       </Stack>
       <Stack top={380}>

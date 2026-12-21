@@ -1,5 +1,11 @@
-"""Comodo real-demo reel (the client's script of 17 Dec 2026: "MCB trip hui, aapne reset ki…", built round
-the client's two real demo clips): the cue sheet BEFORE the client's voiceover exists.
+"""Comodo real-demo reel (the client's script of 17 Dec 2026, built round the client's two real demo
+clips): the cue sheet BEFORE the client's voiceover exists.
+
+The script's opening and closing were written round an electrical fault ("MCB trip hui, aapne reset ki…",
+"cabinet ke andar"). The Comodo is water-based and for small spaces with an ordinary fire, so on 21 Dec
+2026 the client chose to have those lines rewritten for a shop's store room ("Jalne ki smell aayi, aapne
+ignore ki…", "store room ke andar", "open the door", "Smell ignore karna easy hai."). Five lines changed;
+every other word is the client's. The MCB cut is commit 10d6ef9.
 
 It writes src/demo/timing.ts with one cue per caption word, timed at this client's speaking pace. The word
 model was fitted to their last take ("Do baar", 177 words, 279 syllables, 45.4 s of speech and 8.2 s of
@@ -21,16 +27,16 @@ BASE, PER_SYL, FINAL = 0.08, 0.100, 0.08
 
 # (scene, [(cue, spoken word, syllables)...], pause after the phrase in seconds)
 P = [
-    # 1 "MCB trip hui, aapne reset ki… par trip hui kyun, kabhi socha?"
-    ("hook", [("mcb", "MCB", 3), ("trip", "trip", 1), ("hui", "hui,", 2)], 0.14),
-    ("hook", [("aapne", "aapne", 2), ("reset", "reset", 2), ("ki", "ki…", 1)], 0.34),
-    ("hook", [("par", "par", 1), ("trip2", "trip", 1), ("hui2", "hui", 2), ("kyun", "kyun,", 1)], 0.16),
+    # 1 "Jalne ki smell aayi, aapne ignore ki… par smell aayi kahan se, kabhi socha?"
+    ("hook", [("jalne", "Jalne", 2), ("jalneKi", "ki", 1), ("smell", "smell", 1), ("aayi", "aayi,", 2)], 0.14),
+    ("hook", [("aapne", "aapne", 2), ("ignore", "ignore", 2), ("ki", "ki…", 1)], 0.34),
+    ("hook", [("par", "par", 1), ("smell2", "smell", 1), ("aayi2", "aayi", 2), ("kahan", "kahan", 2), ("se", "se,", 1)], 0.16),
     ("hook", [("kabhi", "kabhi", 2), ("socha", "socha?", 2)], 0.50),
-    # 2 "Power wapas aa gayi, toh lagta hai problem solve ho gayi."
-    ("solved", [("power", "Power", 2), ("wapas", "wapas", 2), ("aa", "aa", 1), ("gayi", "gayi,", 2)], 0.14),
+    # 2 "Smell chali gayi, toh lagta hai problem solve ho gayi."
+    ("solved", [("smell3", "Smell", 1), ("chali", "chali", 2), ("gayi", "gayi,", 2)], 0.14),
     ("solved", [("toh", "toh", 1), ("lagta", "lagta", 2), ("lagtaHai", "hai", 1), ("problem", "problem", 2), ("solve", "solve", 1), ("solveHo", "ho", 1), ("solveGayi", "gayi.", 2)], 0.45),
-    # 3 "But agar issue cabinet ke andar abhi bhi build ho raha ho toh?"
-    ("inside", [("but", "But", 1), ("agar", "agar", 2), ("issue", "issue", 2), ("cabinet", "cabinet", 3), ("ke", "ke", 1), ("andar", "andar", 2)], 0.10),
+    # 3 "But agar issue store room ke andar abhi bhi build ho raha ho toh?"
+    ("inside", [("but", "But", 1), ("agar", "agar", 2), ("issue", "issue", 2), ("store", "store", 1), ("room", "room", 1), ("ke", "ke", 1), ("andar", "andar", 2)], 0.10),
     ("inside", [("abhi", "abhi", 2), ("bhi", "bhi", 1), ("build", "build", 1), ("buildHo", "ho", 1), ("raha", "raha", 2), ("rahaHo", "ho", 1), ("rahaToh", "toh?", 1)], 0.50),
     # 4 "Aur isi liye aaj hum sirf baat nahi karenge."
     ("talk", [("aur", "Aur", 1), ("isi", "isi", 2), ("liye", "liye", 2), ("aaj", "aaj", 1), ("hum", "hum", 1), ("sirf", "sirf", 1), ("baat", "baat", 1), ("nahi", "nahi", 2), ("karenge", "karenge.", 3)], 0.42),
@@ -65,11 +71,11 @@ P = [
     # 16 "Aap real time mein dekh sakte ho ki flame quickly knock down hoti hai."
     ("take2", [("aap", "Aap", 1), ("real2", "real", 1), ("time", "time", 1), ("mein", "mein", 1), ("dekh", "dekh", 1), ("sakte", "sakte", 2), ("sakteHo", "ho", 1), ("ki2", "ki", 1)], 0.06),
     ("take2", [("flame2", "flame", 1), ("quickly", "quickly", 2), ("knock", "knock", 1), ("down", "down", 1), ("hoti3", "hoti", 2), ("hoti3Hai", "hai.", 1)], 0.38),
-    # 17 "Without waiting for someone to first open the cabinet or reach for an extinguisher."
-    ("take2", [("without", "Without", 2), ("waiting", "waiting", 2), ("for", "for", 1), ("someone", "someone", 2), ("to", "to", 1), ("first", "first", 1), ("open", "open", 2), ("the", "the", 1), ("cabinet2", "cabinet", 3)], 0.10),
+    # 17 "Without waiting for someone to first open the door or reach for an extinguisher."
+    ("take2", [("without", "Without", 2), ("waiting", "waiting", 2), ("for", "for", 1), ("someone", "someone", 2), ("to", "to", 1), ("first", "first", 1), ("open", "open", 2), ("the", "the", 1), ("door", "door", 1)], 0.10),
     ("take2", [("or", "or", 1), ("reach", "reach", 1), ("for2", "for", 1), ("an", "an", 1), ("extinguisher", "extinguisher.", 4)], 0.50),
-    # 18 "MCB reset karna easy hai."
-    ("close", [("mcb2", "MCB", 3), ("reset2", "reset", 2), ("karna", "karna", 2), ("easy", "easy", 2), ("easyHai", "hai.", 1)], 0.40),
+    # 18 "Smell ignore karna easy hai."
+    ("close", [("smell4", "Smell", 1), ("ignore2", "ignore", 2), ("karna", "karna", 2), ("easy", "easy", 2), ("easyHai", "hai.", 1)], 0.40),
     # 19 "Lekin andar kya ho raha hai, woh jaanna zyada important hai."
     ("close", [("lekin", "Lekin", 2), ("andar2", "andar", 2), ("kya", "kya", 1), ("ho2", "ho", 1), ("raha2", "raha", 2), ("raha2Hai", "hai,", 1)], 0.16),
     ("close", [("woh2", "woh", 1), ("jaanna", "jaanna", 2), ("zyada2", "zyada", 2), ("important", "important", 3), ("importantHai", "hai.", 1)], 0.60),
@@ -107,7 +113,8 @@ cuts["finish"] = finish
 
 out = [
     "/**",
-    " * Comodo real-demo reel (the client's script of 17 Dec 2026, built round their two real demo clips) -",
+    " * Comodo real-demo reel (the client's script of 17 Dec 2026, built round their two real demo clips; the",
+    " * opening and closing lines rewritten on 21 Dec 2026 for a shop's store room, not an electrical cabinet) -",
     " * cue sheet in SECONDS.",
     f" * ESTIMATED at speaking pace by scripts/demo_estimate.py: no voiceover exists yet ({words} words,",
     f" * {syls} syllables; voice {voice_end:.2f} s + {HOLD} s logo hold = {finish:.2f} s). Every caption word and picture",

@@ -6,8 +6,9 @@ scripts/demo_mix.sh runs this and masters the result (public/audio/demo-mix.wav,
 Three layers:
   1. the bed: the dark pad and drone of the other reels. It steps back while a real take plays and is silent
      from "Aur ab dekhiye" until the unit has answered, so the discharge is heard on its own;
-  2. effects on the drawn board's picture events, each on the frame of its event: the breaker's lever, the
-     tube light's starter, the door, the gold tick, the viewfinder's lock, the hum of the hot terminal;
+  2. effects on the drawn store room door's picture events, each on the frame of its event: the door pushed
+     shut, the bolt shot, the gold tick, the way through the door, the viewfinder's lock, the smoulder
+     behind it (a crackle only: nothing electrical is in that room, so nothing hums);
   3. the client's clips' own sound, under the window, from the same in-points as the picture (the numbers
      below are the ones src/demo/scenes.tsx computes: when a cut moves there, move it here).
 
@@ -168,31 +169,32 @@ def crackle(d, dens=40):
     return norm(band(x, 800, 9000))
 
 
-def buzzhum(d, f0=100):
-    tt_ = t_(d)
-    x = np.sin(2 * np.pi * f0 * tt_) + 0.6 * np.sin(2 * np.pi * 2 * f0 * tt_) + 0.3 * np.sign(np.sin(2 * np.pi * f0 * tt_))
-    return norm(x) * adsr(len(tt_), 0.3, 0.3)
-
-
 def blip(base, at, gain=0.07, pan=0.15):
     """The gold tick: two short rising notes."""
     put(beep(base, 0.06), at, gain, pan)
     put(beep(base * 4 / 3, 0.1), at + 0.07, gain, pan)
 
 
-def lever(at, gain=0.5):
-    """A breaker's lever thrown up: the spring's snap, the toggle against its stop, the case."""
-    put(click(2400, 0.035), at, gain)
-    put(click(1300, 0.05), at + 0.012, gain * 0.7)
-    put(thud(140, 80, 0.14, 0.6), at + 0.005, gain * 0.55)
-    put(tick(900, 0.06), at + 0.02, gain * 0.25)
+def scrape(d=0.27):
+    """A steel bar drawn through its guides."""
+    t = t_(d)
+    x = band(rng.standard_normal(len(t)), 1800, 7000) * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 90 * t)))
+    return norm(x) * adsr(len(t), 0.03, 0.04)
 
 
-def tube(at, gain=1.0):
-    """A tube light's starter (the picture: on, out, on, out, on) and the choke's short buzz."""
-    for df, g in ((0, 0.2), (2, 0.14), (5, 0.16)):
-        put(click(4200, 0.02), at + df * FR, g * gain)
-    put(buzzhum(0.55, 100), at, 0.03 * gain)
+def door(at, gain=0.5):
+    """A flush door pushed into its frame: the leaf on its stop, the latch, the frame's short rattle."""
+    put(thud(118, 64, 0.3, 0.45), at, gain)
+    put(click(1500, 0.045), at + 0.015, gain * 0.5)
+    put(rattle(0.16), at + 0.01, gain * 0.14)
+
+
+def bolt(at, gain=0.4):
+    """A sliding bolt shot: the bar through its guides for the 0.27 s before `at`, then into its keeper."""
+    put(scrape(0.27), at - 0.27, gain * 0.3)
+    put(clank(), at, gain * 0.32)
+    put(thud(150, 92, 0.16, 0.6), at, gain * 0.8)
+    put(click(2600, 0.03), at + 0.01, gain * 0.6)
 
 
 def hit(k, gain=0.4, f0=56, d=0.6):
@@ -203,12 +205,11 @@ def hit(k, gain=0.4, f0=56, d=0.6):
 # ---------------- the picture's own frames (src/demo/scenes.tsx) ----------------
 UNIT_LEN, LIGHT_LEN, B_HIT, A_HIT = 94, 115, 582, 60
 A2, T1, T2, CL, EN = M["intro"], M["take1"], M["take2"], M["close"], M["end"]
-reset = G("reset")  # the lever goes up
-slam = G("solve")  # the door lands
-inA = G("par") - 4  # the push to the lever (50 frames)
-outA = M["solved"] - 6  # the pull back (58 frames)
-inX = G("cabinet") - 8  # the push through the door (62 frames)
-lock1 = G("andar") + 2  # the viewfinder locks on the terminal
+shut = G("ignore")  # the door lands in its frame
+slam = G("solve")  # the bolt lands in its keeper
+inA = G("par") - 4  # the push towards the door (52 frames)
+inX = G("ke") - 6  # the push through the door (62 frames)
+lock1 = G("build") + 5  # the viewfinder closes on the coil
 cutCard = G("yeh") - 2  # the render on its card
 uOpen = max(A2, cutCard - UNIT_LEN)
 uFrom = max(0, UNIT_LEN - (cutCard - A2))
@@ -216,9 +217,8 @@ cutB = G("jab") - 3  # the lighter at the rags
 lFrom = max(0, min(4, LIGHT_LEN - (T1 - cutB)))
 bFrom = max(0, B_HIT - (G("responds") - T1))  # the mist arrives on "responds"
 aFrom = max(0, A_HIT - (G("flame2") - T2))  # the discharge starts on "flame"
-reset2 = G("reset2")
-upC = G("lekin") - 6  # the close: up to the terminal (58 frames)
-lock2 = G("kya")
+upC = G("lekin") - 6  # the close: through the door again (58 frames)
+lock2 = G("kya") + 8  # the viewfinder closes on the flame
 
 # ---------------- score: dark pad Dm - Bb - F - C ----------------
 tt = np.arange(N) / SR
@@ -243,12 +243,12 @@ for b in range(int(DUR / BAR) + 1):
 pad = norm(band(pad, 40, 1800))
 S = lambda k: CUT[k]
 pad_g = curve([
-    (0, 0.14), (1.0, 0.26), (T(reset) - 0.25, 0.24), (T(reset) - 0.05, 0.1), (T(reset) + 0.5, 0.28), (S("solved"), 0.3), (T(slam) - 0.1, 0.32), (T(slam) + 0.1, 0.2),
-    (S("inside"), 0.22), (Q["cabinet"], 0.14), (Q["rahaToh"] + 0.3, 0.1), (S("talk") + 0.2, 0.26), (Q["sirf"], 0.32), (S("intro") - 0.2, 0.24), (S("intro") + 0.3, 0.3),
+    (0, 0.14), (1.0, 0.26), (T(shut) - 0.25, 0.24), (T(shut) - 0.05, 0.1), (T(shut) + 0.5, 0.28), (S("solved"), 0.3), (T(slam) - 0.1, 0.32), (T(slam) + 0.1, 0.2),
+    (S("inside"), 0.22), (Q["ke"], 0.14), (Q["rahaToh"] + 0.3, 0.1), (S("talk") + 0.2, 0.26), (Q["sirf"], 0.32), (S("intro") - 0.2, 0.24), (S("intro") + 0.3, 0.3),
     (T(cutCard) - 0.2, 0.26), (Q["comodo2"], 0.46), (Q["automatic"], 0.4), (Q["system"] + 0.4, 0.34), (T(cutB), 0.26), (Q["respond"], 0.28),
     (S("take1") - 0.2, 0.24), (S("take1") + 1.0, 0.1), (Q["comodo3"], 0.1), (Q["system3"], 0.12), (Q["saktaHai"] + 0.2, 0.1), (Q["aur3"] - 0.15, 0.0),
     (Q["responds"] + 0.9, 0.0), (Q["suppression2"] + 0.4, 0.22), (S("take2") - 0.1, 0.2), (S("take2") + 0.4, 0.08), (Q["flame2"] + 1.0, 0.08), (Q["without"], 0.2),
-    (S("close") - 0.3, 0.24), (S("close") + 0.2, 0.18), (T(reset2) + 0.4, 0.26), (Q["lekin"], 0.2), (Q["important"] - 0.1, 0.3), (S("end") - 0.2, 0.3),
+    (S("close") - 0.3, 0.24), (S("close") + 0.2, 0.18), (Q["easy"] + 0.1, 0.26), (Q["lekin"], 0.2), (Q["important"] - 0.1, 0.3), (S("end") - 0.2, 0.3),
     (Q["tp"], 0.45), (Q["logo"], 0.7), (DUR, 0.0),
 ])
 if not SFX_ONLY:
@@ -257,7 +257,7 @@ if not SFX_ONLY:
 
 drone = norm(np.sin(2 * np.pi * 36.7 * tt) + 0.5 * np.sin(2 * np.pi * 55 * tt + 0.7))
 drone_g = curve([
-    (0, 0.1), (1, 0.14), (T(reset), 0.14), (T(reset) + 0.4, 0.06), (S("inside"), 0.1), (Q["cabinet"], 0.24), (Q["rahaToh"], 0.3), (S("talk") + 0.3, 0.14), (S("intro"), 0.08),
+    (0, 0.1), (1, 0.14), (T(shut), 0.14), (T(shut) + 0.4, 0.06), (S("inside"), 0.1), (Q["ke"], 0.24), (Q["rahaToh"], 0.3), (S("talk") + 0.3, 0.14), (S("intro"), 0.08),
     (T(cutCard), 0.06), (T(cutB), 0.08), (S("take1"), 0.1), (Q["comodo3"], 0.16), (Q["system3"], 0.2), (Q["aur3"], 0.24), (Q["responds"] - 0.25, 0.26), (Q["responds"] + 0.1, 0.0),
     (Q["suppression2"], 0.06), (S("take2"), 0.1), (Q["flame2"] - 0.2, 0.2), (Q["flame2"] + 0.2, 0.0), (Q["without"], 0.06), (S("close"), 0.14), (Q["lekin"], 0.24),
     (Q["importantHai"], 0.3), (S("end"), 0.1), (Q["logo"], 0.1), (DUR, 0.0),
@@ -266,32 +266,29 @@ if not SFX_ONLY:
     L += drone * drone_g
     R += drone * drone_g
 
-# ---------------- act 1: the board ----------------
-# the poster, and a torch on a dead board
+# ---------------- act 1: the store room door ----------------
+# the poster: the door stands ajar, and what smoulders behind it is just heard
 put(thud(58, 36, 0.6), 0.02, 0.42)
 put(whoosh(1.6, 90, 2200, 0.7), 0.3, 0.1)
-# "reset": the lever, then the room's tube light
-lever(T(reset) - 0.5 * FR)
-tube(T(reset + 3))
-put(whoosh(1.5, 120, 2600, 0.6), T(inA), 0.16)  # in to the lever, on "par trip hui kyun"
-put(thud(54, 32, 0.7), Q["kyun"] - 0.1, 0.34)
-# "Power wapas aa gayi": back to the whole box, and the door is swung shut on "solve"
-put(whoosh(1.7, 100, 2400, 0.45), T(outA), 0.18)
+d_o = T(shut) + 0.1
+put(crackle(d_o, 7) * adsr(int(d_o * SR), 0.05, 0.12), 0.0, 0.03, -0.25)
+# "ignore": the door is pushed shut
+put(whoosh(0.45, 160, 2200, 0.9), T(shut - 12), 0.16)
+door(T(shut) - 0.5 * FR)
+put(whoosh(1.6, 120, 2600, 0.6), T(inA), 0.16)  # in towards the door, on "par smell aayi kahan se"
+put(thud(54, 32, 0.7), Q["kahan"] - 0.1, 0.34)
+# "Smell chali gayi ... problem solve": the bolt is shot on "solve", and the tick
 hit("problem", 0.38)
-put(whoosh(0.5, 200, 2600, 0.9), T(slam - 15), 0.2)
-put(thud(120, 60, 0.3, 0.7), T(slam), 0.55)  # sheet steel on its frame
-put(rattle(0.25), T(slam) + 0.01, 0.16)
-put(clank(), T(slam), 0.07)
+bolt(T(slam))
 blip(1568, T(slam + 2) + 0.03, 0.08)
-# "cabinet ke andar": through the door; the terminal that is still heating
+# "store room ke andar": through the door, to the coil under the wrap
 put(riser(T(inX + 62) - T(inX) - 0.5), T(inX), 0.06)
 put(whoosh(1.9, 110, 3000, 0.6), T(inX), 0.2)
-hit("cabinet", 0.44, 54, 0.8)
+hit("ke", 0.44, 54, 0.8)
 put(beep(880), T(lock1), 0.1)
 put(beep(1320), T(lock1) + 0.13, 0.1)
-d_h = T(A2 + 5) - Q["cabinet"]
-put(buzzhum(d_h, 100) * adsr(int(d_h * SR), 0.9, 0.25), Q["cabinet"], 0.045, 0.1)  # a loose connection hums
-put(crackle(d_h, 6) * adsr(int(d_h * SR), 1.2, 0.25), Q["cabinet"] + 0.1, 0.022, 0.1)
+d_h = T(A2 + 5) - Q["ke"]
+put(crackle(d_h, 6) * adsr(int(d_h * SR), 1.2, 0.25) * np.linspace(0.6, 1.0, int(d_h * SR)), Q["ke"] + 0.1, 0.03, 0.1)  # it is still smouldering
 put(thud(50, 30, 0.9, 0.15), Q["rahaToh"] - 0.1, 0.3)
 hit("sirf", 0.4)
 
@@ -324,19 +321,18 @@ hit("real2", 0.36)
 hit("knock", 0.3)
 hit("open", 0.36)
 
-# ---------------- close: the same board ----------------
+# ---------------- close: the same door, bolted ----------------
 put(whoosh(0.6, 150, 3000, 0.5), T(CL) - 0.25, 0.2)
 put(thud(58, 36, 0.5), T(CL), 0.3)
-lever(T(reset2) - 0.5 * FR)
-tube(T(reset2 + 3))
+d_m = Q["lekin"] + 0.6 - S("close")
+put(band(crackle(d_m, 12), 250, 1700) * adsr(int(d_m * SR), 0.3, 0.6), S("close"), 0.05, -0.1)  # the fire, heard through the door
 hit("easy", 0.4)
 put(riser(1.3), T(upC), 0.05)
 put(whoosh(1.8, 110, 3000, 0.6), T(upC), 0.2)
 put(beep(880), T(lock2), 0.1)
 put(beep(1320), T(lock2) + 0.13, 0.1)
 d_c = T(EN + 4) - Q["lekin"]
-put(buzzhum(d_c, 100) * adsr(int(d_c * SR), 0.8, 0.25), Q["lekin"], 0.05, 0.1)
-put(crackle(d_c, 7) * adsr(int(d_c * SR), 1.0, 0.25), Q["lekin"] + 0.1, 0.025, 0.1)
+put(crackle(d_c, 13) * adsr(int(d_c * SR), 0.9, 0.25), Q["lekin"] + 0.1, 0.034, 0.1)  # ... and in the room with it
 put(thud(50, 30, 1.0, 0.15), Q["important"] - 0.1, 0.46)
 
 # ---------------- end ----------------
@@ -403,5 +399,5 @@ with wave.open(out, "wb") as w:
     w.setframerate(SR)
     w.writeframes(pcm.tobytes())
 print("wrote", out, round(DUR, 2), "s", "(sfx only)" if SFX_ONLY else "")
-print("frames: reset %d, door %d, x-ray push %d, lock %d | window %d, card %d, lighter %d, take 1 %d (from %d), take 2 %d (from %d) | close %d, reset %d, lock %d | end %d" % (
-    reset, slam, inX, lock1, uOpen, cutCard, cutB, T1, bFrom, T2, aFrom, CL, reset2, lock2, EN))
+print("frames: door shut %d, bolt %d, through the door %d, lock %d | window %d, card %d, lighter %d, take 1 %d (from %d), take 2 %d (from %d) | close %d, through %d, lock %d | end %d" % (
+    shut, slam, inX, lock1, uOpen, cutCard, cutB, T1, bFrom, T2, aFrom, CL, upC, lock2, EN))

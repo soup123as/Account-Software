@@ -73,6 +73,9 @@ export type StockProps = {
   char?: number; // what the fire leaves on the step 0..1
   moon?: number; // the moon's way across the ventilator 0..1
   spot?: { x: number; y: number; r: number; o: number }; // extra pool of light for a close-up
+  door?: boolean; // the door in the left wall (false where the room is entered through its front wall: src/demo/StoreDoor.tsx)
+  board?: boolean; // the seller's whiteboard over the table
+  thread?: boolean; // the coil's own thread of smoke (false where the scene draws a finer one for a close-up)
 };
 
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
@@ -398,6 +401,9 @@ export const StockRoom: React.FC<StockProps> = ({
   char = 0,
   moon = 0.3,
   spot,
+  door = true,
+  board = true,
+  thread = true,
 }) => {
   const dark = 1 - light;
   const em = emberAt(creep);
@@ -533,7 +539,7 @@ export const StockRoom: React.FC<StockProps> = ({
       <polygon points={`${WX0},${CEIL} ${WX0},${FLOOR} ${FRONT.x0},${FRONT.y1} ${FRONT.x0},${FRONT.y0}`} fill={`url(#${uid}SideL)`} />
       <polygon points={`${WX1},${CEIL} ${WX1},${FLOOR} ${FRONT.x1},${FRONT.y1} ${FRONT.x1},${FRONT.y0}`} fill={`url(#${uid}SideR)`} />
       <polygon points={`${WX0},${FLOOR} ${WX1},${FLOOR} ${FRONT.x1},${FRONT.y1} ${FRONT.x0},${FRONT.y1}`} fill={`url(#${uid}Floor)`} />
-      <Door />
+      {door && <Door />}
       {/* floor tile joints */}
       {Array.from({ length: 9 }).map((_, i) => {
         const x = WX0 + i * 180;
@@ -568,7 +574,7 @@ export const StockRoom: React.FC<StockProps> = ({
       <rect x={(VENT.x0 + VENT.x1) / 2 - 3} y={VENT.y0} width={6} height={VENT.y1 - VENT.y0} fill="#5f594e" />
       <rect x={VENT.x0 - 8} y={VENT.y1 + 8} width={VENT.x1 - VENT.x0 + 16} height={5} fill="#000" opacity={0.18} />
 
-      <Board />
+      {board && <Board />}
       <Rack uid={uid} />
       <Table uid={uid} />
 
@@ -663,7 +669,7 @@ export const StockRoom: React.FC<StockProps> = ({
       {dark > 0 && <ellipse cx={lerp(800, 680, moon)} cy={640} rx={520} ry={400} fill={`url(#${uid}Cool)`} opacity={dark * 0.34} style={{ mixBlendMode: "screen" }} />}
       {ember > 0 && dark > 0 && <circle cx={em.x} cy={em.y} r={26} fill={`url(#${uid}Warm)`} opacity={ember * dark * (0.8 + 0.2 * noise1(t * 0.3, 5))} style={{ mixBlendMode: "screen" }} />}
       {fireS > 0 && <circle cx={fireX} cy={fireY} r={40 + 540 * Math.pow(fireS, 1.5)} fill={`url(#${uid}Warm)`} opacity={0.5 * (0.9 + 0.1 * noise1(t * 0.4, 2))} style={{ mixBlendMode: "screen" }} />}
-      <CoilSmoke t={t} x={em.x} y={em.y} o={ember * (burn > 0 ? Math.max(0, 1 - burn * 8) : 1)} />
+      {thread && <CoilSmoke t={t} x={em.x} y={em.y} o={ember * (burn > 0 ? Math.max(0, 1 - burn * 8) : 1)} />}
 
       {/* on the floor the fire is seen in close-up, so its edge is kept crisp */}
       {hB > 1 && climbing && <Flame id={`${uid}F1`} x={xB} y={yB + 3} h={hB} t={t} w={0.42} soft={burn < 0.25 ? 0.35 : 1} />}
