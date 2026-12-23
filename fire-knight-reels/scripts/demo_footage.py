@@ -37,12 +37,17 @@ CLIPS = {
 
 # shot: clip, in and out (seconds of the clip), crop size (clip pixels), keyframes (t, x0, y0) of the crop's corner
 SHOTS = {
-    # the real unit: the camera tilts up from the wet box to the unit on the wall
-    "a_unit": dict(clip="A", t0=21.30, t1=24.46, crop=(440, 330), keys=[(21.3, 210, 0)]),
+    # the real unit: the camera tilts up from the wet box to the unit on the wall. It starts 0.7 s before the
+    # tilt (it was 21.30) so that a slower reading of "Hum aapko Comodo ka real product demo dikhayenge."
+    # still has footage under it; the clip ends at 24.49, so the shot cannot be longer at its other end.
+    "a_unit": dict(clip="A", t0=20.60, t1=24.46, crop=(440, 330), keys=[(20.6, 210, 0)]),
     # the indoor test, one uncut take: fire on the box, discharge at 2.0 s, out by 5.0 s
     "a_take": dict(clip="A", t0=0.0, t1=10.5, crop=(637, 478), keys=[(0.0, 137, 0)]),
-    # the outdoor test being lit; the unit is the black cylinder on the blocks at the right
-    "b_light": dict(clip="B", t0=1.45, t1=5.30, crop=(533, 400), keys=[(1.45, 180, 80), (3.0, 180, 80), (4.3, 118, 80), (5.3, 110, 80)]),
+    # the outdoor test being lit; the unit is the black cylinder on the blocks at the right. The camera comes to
+    # rest on it at 1.45; the half second before that (the unit already in view, the camera still drifting) is
+    # used only when a slower voice needs the shot to start earlier. Before 0.9 the unit is not in the frame.
+    # In that half second the crop drifts with the camera (left and down), which keeps the unit where it will rest.
+    "b_light": dict(clip="B", t0=0.95, t1=5.30, crop=(533, 400), keys=[(0.95, 219, 58), (1.45, 180, 80), (3.0, 180, 80), (4.3, 118, 80), (5.3, 110, 80)]),
     # the outdoor test, one uncut take: small flames, the fire grows, discharge at 35.4 s
     "b_take": dict(
         clip="B",

@@ -2,8 +2,10 @@
 # Comodo real-demo reel: the delivery file from the raw render.
 #
 # usage: scripts/demo_deliver.sh [raw render] [delivery file]
-#   defaults: out/comodo-demo-store-raw.mp4 -> out/TheFireKnight_Comodo_RealDemo_StoreRoom_preview_62s.mp4
-#   (the raw render: npx remotion render ComodoDemo out/comodo-demo-store-raw.mp4 --codec=h264 --crf=16 --audio-bitrate=192k)
+#   defaults: out/comodo-demo-vo-raw.mp4 -> out/TheFireKnight_Comodo_RealDemo_StoreRoom_VO_standin_72s.mp4
+#   (the raw render: npx remotion render ComodoDemo out/comodo-demo-vo-raw.mp4 --codec=h264 --crf=16 --audio-bitrate=192k)
+#   MIX=<wav> picks the sound: public/audio/demo-mix-vo.wav (voiced, the default) or public/audio/demo-mix.wav
+#   (the same timeline without the voice).
 #
 # Picture: the render is full range; the delivery is tv range with BT.709 tags and faststart.
 #
@@ -16,9 +18,9 @@
 # peak of the FILE (-14 LUFS, true peak under -1 dB). Then run scripts/vo_verify.py on it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-RAW=${1:-out/comodo-demo-store-raw.mp4}
-OUT=${2:-out/TheFireKnight_Comodo_RealDemo_StoreRoom_preview_62s.mp4}
-MIX=public/audio/demo-mix.wav
+RAW=${1:-out/comodo-demo-vo-raw.mp4}
+OUT=${2:-out/TheFireKnight_Comodo_RealDemo_StoreRoom_VO_standin_72s.mp4}
+MIX=${MIX:-public/audio/demo-mix-vo.wav}
 
 ffmpeg -y -v error -i "$RAW" -i "$MIX" -map 0:v -map 1:a \
   -vf "scale=in_range=pc:out_range=tv,format=yuv420p" \

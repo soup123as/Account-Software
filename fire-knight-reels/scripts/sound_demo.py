@@ -1,7 +1,10 @@
 """Comodo real-demo reel: the score, the effects and the demo clips' own sound, cued from src/demo/timing.ts.
 
-usage: python3 scripts/sound_demo.py public/audio/demo-raw.wav [--sfx-only]
-scripts/demo_mix.sh runs this and masters the result (public/audio/demo-mix.wav, the composition's audio).
+usage: python3 scripts/sound_demo.py public/audio/demo-raw.wav [--sfx-only] [--stems]
+scripts/demo_mix.sh runs this and masters the result (public/audio/demo-mix.wav, the reel without a voice);
+scripts/demo_vo.sh runs it with --stems and mixes a voiceover over it (public/audio/demo-mix-vo.wav).
+--stems also writes <out>-bed.wav (layers 1 and 2) and <out>-clips.wav (layer 3) at the same scale as <out>,
+so that a voice mix can keep the real discharge up while the score steps back under the voice.
 
 Three layers:
   1. the bed: the dark pad and drone of the other reels. It steps back while a real take plays and is silent
@@ -28,6 +31,7 @@ import wave
 import numpy as np
 
 SFX_ONLY = "--sfx-only" in sys.argv  # no music: drop the pad, the drone and the tonal swells
+STEMS = "--stems" in sys.argv  # also write the bed and the clips' own sound as two files
 SR = 48000
 HERE = __file__.replace("scripts/sound_demo.py", "")
 _ts = open(HERE + "src/demo/timing.ts").read()
@@ -49,6 +53,8 @@ N = int(SR * DUR)
 rng = np.random.default_rng(31)
 L = np.zeros(N)
 R = np.zeros(N)
+Lc = np.zeros(N)  # the clips' own sound alone (it is in L and R as well)
+Rc = np.zeros(N)
 FR = 1 / 30.0
 
 
@@ -203,18 +209,19 @@ def hit(k, gain=0.4, f0=56, d=0.6):
 
 
 # ---------------- the picture's own frames (src/demo/scenes.tsx) ----------------
-UNIT_LEN, LIGHT_LEN, B_HIT, A_HIT = 94, 115, 582, 60
+UNIT_LEN, UNIT_IN, LIGHT_LEN, LIGHT_PRE, B_HIT, A_HIT = 115, 66, 130, 15, 582, 60
 A2, T1, T2, CL, EN = M["intro"], M["take1"], M["take2"], M["close"], M["end"]
 shut = G("ignore")  # the door lands in its frame
 slam = G("solve")  # the bolt lands in its keeper
 inA = G("par") - 4  # the push towards the door (52 frames)
 inX = G("ke") - 6  # the push through the door (62 frames)
-lock1 = G("build") + 5  # the viewfinder closes on the coil
+lock1 = max(G("build") - 4, inX + 35) + 9  # the viewfinder closes on the coil (it starts on "build", or when the coil is in the safe box)
 cutCard = G("yeh") - 2  # the render on its card
 uOpen = max(A2, cutCard - UNIT_LEN)
 uFrom = max(0, UNIT_LEN - (cutCard - A2))
-cutB = G("jab") - 3  # the lighter at the rags
-lFrom = max(0, min(4, LIGHT_LEN - (T1 - cutB)))
+# the lighter at the rags: three frames before the first of these words from which its 130 frames reach the take's cut
+cutB = next((G(k) - 3 for k in ("jab", "controlled", "fire2", "actually", "start") if T1 - (G(k) - 3) <= LIGHT_LEN), G("start") - 3)
+lFrom = max(0, min(LIGHT_PRE + 4, LIGHT_LEN - (T1 - cutB)))
 bFrom = max(0, B_HIT - (G("responds") - T1))  # the mist arrives on "responds"
 aFrom = max(0, A_HIT - (G("flame2") - T2))  # the discharge starts on "flame"
 upC = G("lekin") - 6  # the close: through the door again (58 frames)
@@ -296,7 +303,7 @@ hit("sirf", 0.4)
 put(whoosh(0.6, 150, 3000, 0.5), T(A2) - 0.25, 0.2)  # the dip, and the window comes up
 put(thud(60, 38, 0.4), T(A2), 0.3)
 put(whoosh(0.7, 300, 5000, 0.35), T(uOpen), 0.14)
-put(tick(2400, 0.035), T(uOpen + 45 - uFrom), 0.08, -0.3)  # the name on the unit
+put(tick(2400, 0.035), T(uOpen + UNIT_IN - uFrom), 0.08, -0.3)  # the name on the unit
 hit("real", 0.42)
 # the render on its card
 put(thud(64, 40, 0.35), T(cutCard), 0.34)
@@ -373,6 +380,8 @@ def lay(shot, at_f, from_f, len_f, gain_db=0.0, lift_until=None, fin=0.008, fout
     m = min(len(x), N - i)
     L[i : i + m] += x[:m, 0] * g[:m]
     R[i : i + m] += x[:m, 1] * g[:m]
+    Lc[i : i + m] += x[:m, 0] * g[:m]
+    Rc[i : i + m] += x[:m, 1] * g[:m]
     pk = 20 * np.log10(np.max(np.abs(x * g[:, None])) + 1e-9)
     rms = 20 * np.log10(np.sqrt(np.mean((x * g[:, None]) ** 2)) + 1e-9)
     print("  %-8s reel %5d-%5d (%.2f-%.2f s) from shot frame %3d: peak %.1f dBFS, rms %.1f dBFS" % (shot, at_f, at_f + len_f, at_f / 30, (at_f + len_f) / 30, from_f, pk, rms))
@@ -391,13 +400,22 @@ fo = int(0.5 * SR)
 fade[-fo:] = np.linspace(1, 0, fo)
 mix *= fade[:, None]
 mix /= max(1e-6, np.max(np.abs(mix))) / 0.89
-pcm = (mix * 32767).astype("<i2")
 out = [a for a in sys.argv[1:] if not a.startswith("--")][0]
-with wave.open(out, "wb") as w:
-    w.setnchannels(2)
-    w.setsampwidth(2)
-    w.setframerate(SR)
-    w.writeframes(pcm.tobytes())
+
+
+def write(path, x):
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+
+
+write(out, mix)
+if STEMS:
+    clips = np.stack([Lc, Rc], axis=1) * fade[:, None] * (0.89 / max(1e-6, np.max(np.abs(np.stack([L, R], axis=1) * fade[:, None]))))
+    write(out[:-4] + "-clips.wav", clips)
+    write(out[:-4] + "-bed.wav", mix - clips)
 print("wrote", out, round(DUR, 2), "s", "(sfx only)" if SFX_ONLY else "")
 print("frames: door shut %d, bolt %d, through the door %d, lock %d | window %d, card %d, lighter %d, take 1 %d (from %d), take 2 %d (from %d) | close %d, through %d, lock %d | end %d" % (
     shut, slam, inX, lock1, uOpen, cutCard, cutB, T1, bFrom, T2, aFrom, CL, upC, lock2, EN))

@@ -1,0 +1,1486 @@
+{
+ "voice": "Piper hi_IN-rohan-medium (stand-in; dataset licence IIT Madras IndicTTS, not verified for commercial use)",
+ "length_scale": 0.75,
+ "duration": 70.5943,
+ "speech": 62.264,
+ "lines": [
+  {
+   "n": 1,
+   "scene": "hook",
+   "text": "Jalne ki smell aayi, aapne ignore ki… par smell aayi kahan se, kabhi socha?",
+   "start": 0.1,
+   "end": 4.3144,
+   "pause": 0.5
+  },
+  {
+   "n": 2,
+   "scene": "solved",
+   "text": "Smell chali gayi, toh lagta hai problem solve ho gayi.",
+   "start": 4.8144,
+   "end": 7.4731,
+   "pause": 0.45
+  },
+  {
+   "n": 3,
+   "scene": "inside",
+   "text": "But agar issue store room ke andar abhi bhi build ho raha ho toh?",
+   "start": 7.9231,
+   "end": 11.3713,
+   "pause": 0.5
+  },
+  {
+   "n": 4,
+   "scene": "talk",
+   "text": "Aur isi liye aaj hum sirf baat nahi karenge.",
+   "start": 11.8713,
+   "end": 14.3326,
+   "pause": 0.5
+  },
+  {
+   "n": 5,
+   "scene": "intro",
+   "text": "Hum aapko Comodo ka real product demo dikhayenge.",
+   "start": 14.8326,
+   "end": 17.8396,
+   "pause": 0.4
+  },
+  {
+   "n": 6,
+   "scene": "product",
+   "text": "Yeh hai Comodo — enclosed, high-value spaces ke liye automatic fire detection and suppression system.",
+   "start": 18.2396,
+   "end": 25.043,
+   "pause": 0.42
+  },
+  {
+   "n": 7,
+   "scene": "setup",
+   "text": "Ab dekhiye, jab controlled fire actually start hoti hai, system kaise respond karta hai.",
+   "start": 25.463,
+   "end": 30.2812,
+   "pause": 0.42
+  },
+  {
+   "n": 8,
+   "scene": "take1",
+   "text": "Controlled ignition start hoti hai.",
+   "start": 30.7012,
+   "end": 32.4659,
+   "pause": 0.36
+  },
+  {
+   "n": 9,
+   "scene": "take1",
+   "text": "Initially flame small hai.",
+   "start": 32.8259,
+   "end": 34.1842,
+   "pause": 0.38
+  },
+  {
+   "n": 10,
+   "scene": "take1",
+   "text": "Yahi woh stage hai jahan early detection sabse zyada matter karti hai.",
+   "start": 34.5642,
+   "end": 38.5465,
+   "pause": 0.38
+  },
+  {
+   "n": 11,
+   "scene": "take1",
+   "text": "Comodo protected zone ko continuously monitor karta hai.",
+   "start": 38.9265,
+   "end": 42.2005,
+   "pause": 0.38
+  },
+  {
+   "n": 12,
+   "scene": "take1",
+   "text": "Threat detect aur verify hone ke baad, system automatic response initiate kar sakta hai.",
+   "start": 42.5805,
+   "end": 47.387,
+   "pause": 0.42
+  },
+  {
+   "n": 13,
+   "scene": "take1",
+   "text": "Aur ab dekhiye—",
+   "start": 47.807,
+   "end": 48.6894,
+   "pause": 0.4
+  },
+  {
+   "n": 14,
+   "scene": "take1",
+   "text": "Comodo responds.",
+   "start": 49.0894,
+   "end": 50.0878,
+   "pause": 0.42
+  },
+  {
+   "n": 15,
+   "scene": "take1",
+   "text": "Suppression directly risk area par deploy hota hai.",
+   "start": 50.5078,
+   "end": 53.8283,
+   "pause": 0.42
+  },
+  {
+   "n": 16,
+   "scene": "take2",
+   "text": "Aap real time mein dekh sakte ho ki flame quickly knock down hoti hai.",
+   "start": 54.2483,
+   "end": 57.8938,
+   "pause": 0.38
+  },
+  {
+   "n": 17,
+   "scene": "take2",
+   "text": "Without waiting for someone to first open the door or reach for an extinguisher.",
+   "start": 58.2738,
+   "end": 62.6624,
+   "pause": 0.5
+  },
+  {
+   "n": 18,
+   "scene": "close",
+   "text": "Smell ignore karna easy hai.",
+   "start": 63.1624,
+   "end": 64.811,
+   "pause": 0.4
+  },
+  {
+   "n": 19,
+   "scene": "close",
+   "text": "Lekin andar kya ho raha hai, woh jaanna zyada important hai.",
+   "start": 65.211,
+   "end": 68.6011,
+   "pause": 0.6
+  },
+  {
+   "n": 20,
+   "scene": "end",
+   "text": "Comodo by The Fire Knight.",
+   "start": 69.2011,
+   "end": 70.5943,
+   "pause": 0.0
+  }
+ ],
+ "words": [
+  {
+   "line": 1,
+   "cue": "jalne",
+   "w": "Jalne",
+   "start": 0.1,
+   "end": 0.4135
+  },
+  {
+   "line": 1,
+   "cue": "jalneKi",
+   "w": "ki",
+   "start": 0.4483,
+   "end": 0.5296
+  },
+  {
+   "line": 1,
+   "cue": "smell",
+   "w": "smell",
+   "start": 0.5528,
+   "end": 0.785
+  },
+  {
+   "line": 1,
+   "cue": "aayi",
+   "w": "aayi,",
+   "start": 0.8198,
+   "end": 1.0288
+  },
+  {
+   "line": 1,
+   "cue": "aapne",
+   "w": "aapne",
+   "start": 1.2378,
+   "end": 1.5977
+  },
+  {
+   "line": 1,
+   "cue": "ignore",
+   "w": "ignore",
+   "start": 1.6441,
+   "end": 1.946
+  },
+  {
+   "line": 1,
+   "cue": "ki",
+   "w": "ki…",
+   "start": 1.9924,
+   "end": 2.1898
+  },
+  {
+   "line": 1,
+   "cue": "par",
+   "w": "par",
+   "start": 2.3988,
+   "end": 2.5613
+  },
+  {
+   "line": 1,
+   "cue": "smell2",
+   "w": "smell",
+   "start": 2.6194,
+   "end": 2.8283
+  },
+  {
+   "line": 1,
+   "cue": "aayi2",
+   "w": "aayi",
+   "start": 2.8516,
+   "end": 2.9677
+  },
+  {
+   "line": 1,
+   "cue": "kahan",
+   "w": "kahan",
+   "start": 3.0025,
+   "end": 3.2231
+  },
+  {
+   "line": 1,
+   "cue": "se",
+   "w": "se,",
+   "start": 3.2695,
+   "end": 3.5017
+  },
+  {
+   "line": 1,
+   "cue": "kabhi",
+   "w": "kabhi",
+   "start": 3.7223,
+   "end": 3.9081
+  },
+  {
+   "line": 1,
+   "cue": "socha",
+   "w": "socha?",
+   "start": 3.9545,
+   "end": 4.3144
+  },
+  {
+   "line": 2,
+   "cue": "smell3",
+   "w": "Smell",
+   "start": 4.8144,
+   "end": 5.1743
+  },
+  {
+   "line": 2,
+   "cue": "chali",
+   "w": "chali",
+   "start": 5.2092,
+   "end": 5.4298
+  },
+  {
+   "line": 2,
+   "cue": "gayi",
+   "w": "gayi,",
+   "start": 5.4646,
+   "end": 5.7548
+  },
+  {
+   "line": 2,
+   "cue": "toh",
+   "w": "toh",
+   "start": 5.987,
+   "end": 6.0799
+  },
+  {
+   "line": 2,
+   "cue": "lagta",
+   "w": "lagta",
+   "start": 6.1147,
+   "end": 6.3818
+  },
+  {
+   "line": 2,
+   "cue": "lagtaHai",
+   "w": "hai",
+   "start": 6.405,
+   "end": 6.4863
+  },
+  {
+   "line": 2,
+   "cue": "problem",
+   "w": "problem",
+   "start": 6.5095,
+   "end": 6.8229
+  },
+  {
+   "line": 2,
+   "cue": "solve",
+   "w": "solve",
+   "start": 6.881,
+   "end": 7.1248
+  },
+  {
+   "line": 2,
+   "cue": "solveHo",
+   "w": "ho",
+   "start": 7.1596,
+   "end": 7.2641
+  },
+  {
+   "line": 2,
+   "cue": "solveGayi",
+   "w": "gayi.",
+   "start": 7.299,
+   "end": 7.4731
+  },
+  {
+   "line": 3,
+   "cue": "but",
+   "w": "But",
+   "start": 7.9231,
+   "end": 8.1785
+  },
+  {
+   "line": 3,
+   "cue": "agar",
+   "w": "agar",
+   "start": 8.2366,
+   "end": 8.4572
+  },
+  {
+   "line": 3,
+   "cue": "issue",
+   "w": "issue",
+   "start": 8.5152,
+   "end": 8.7822
+  },
+  {
+   "line": 3,
+   "cue": "store",
+   "w": "store",
+   "start": 8.8171,
+   "end": 9.0493
+  },
+  {
+   "line": 3,
+   "cue": "room",
+   "w": "room",
+   "start": 9.0725,
+   "end": 9.2699
+  },
+  {
+   "line": 3,
+   "cue": "ke",
+   "w": "ke",
+   "start": 9.2931,
+   "end": 9.4208
+  },
+  {
+   "line": 3,
+   "cue": "andar",
+   "w": "andar",
+   "start": 9.444,
+   "end": 9.7227
+  },
+  {
+   "line": 3,
+   "cue": "abhi",
+   "w": "abhi",
+   "start": 9.7923,
+   "end": 9.9781
+  },
+  {
+   "line": 3,
+   "cue": "bhi",
+   "w": "bhi",
+   "start": 10.0129,
+   "end": 10.129
+  },
+  {
+   "line": 3,
+   "cue": "build",
+   "w": "build",
+   "start": 10.1871,
+   "end": 10.3728
+  },
+  {
+   "line": 3,
+   "cue": "buildHo",
+   "w": "ho",
+   "start": 10.396,
+   "end": 10.5005
+  },
+  {
+   "line": 3,
+   "cue": "raha",
+   "w": "raha",
+   "start": 10.5237,
+   "end": 10.6979
+  },
+  {
+   "line": 3,
+   "cue": "rahaHo",
+   "w": "ho",
+   "start": 10.7211,
+   "end": 10.9881
+  },
+  {
+   "line": 3,
+   "cue": "rahaToh",
+   "w": "toh?",
+   "start": 11.1159,
+   "end": 11.3713
+  },
+  {
+   "line": 4,
+   "cue": "aur",
+   "w": "Aur",
+   "start": 11.8713,
+   "end": 12.1151
+  },
+  {
+   "line": 4,
+   "cue": "isi",
+   "w": "isi",
+   "start": 12.1963,
+   "end": 12.3821
+  },
+  {
+   "line": 4,
+   "cue": "liye",
+   "w": "liye",
+   "start": 12.4285,
+   "end": 12.6491
+  },
+  {
+   "line": 4,
+   "cue": "aaj",
+   "w": "aaj",
+   "start": 12.7188,
+   "end": 12.9394
+  },
+  {
+   "line": 4,
+   "cue": "hum",
+   "w": "hum",
+   "start": 13.009,
+   "end": 13.16
+  },
+  {
+   "line": 4,
+   "cue": "sirf",
+   "w": "sirf",
+   "start": 13.1832,
+   "end": 13.369
+  },
+  {
+   "line": 4,
+   "cue": "baat",
+   "w": "baat",
+   "start": 13.4038,
+   "end": 13.6244
+  },
+  {
+   "line": 4,
+   "cue": "nahi",
+   "w": "nahi",
+   "start": 13.6476,
+   "end": 13.845
+  },
+  {
+   "line": 4,
+   "cue": "karenge",
+   "w": "karenge.",
+   "start": 13.8682,
+   "end": 14.3326
+  },
+  {
+   "line": 5,
+   "cue": "hum2",
+   "w": "Hum",
+   "start": 14.8326,
+   "end": 15.0532
+  },
+  {
+   "line": 5,
+   "cue": "aapko",
+   "w": "aapko",
+   "start": 15.088,
+   "end": 15.4015
+  },
+  {
+   "line": 5,
+   "cue": "comodo",
+   "w": "Comodo",
+   "start": 15.4247,
+   "end": 15.7846
+  },
+  {
+   "line": 5,
+   "cue": "ka",
+   "w": "ka",
+   "start": 15.8194,
+   "end": 15.9123
+  },
+  {
+   "line": 5,
+   "cue": "real",
+   "w": "real",
+   "start": 15.9471,
+   "end": 16.1329
+  },
+  {
+   "line": 5,
+   "cue": "product",
+   "w": "product",
+   "start": 16.1677,
+   "end": 16.5625
+  },
+  {
+   "line": 5,
+   "cue": "demo",
+   "w": "demo",
+   "start": 16.6554,
+   "end": 17.1778
+  },
+  {
+   "line": 5,
+   "cue": "dikhayenge",
+   "w": "dikhayenge.",
+   "start": 17.2475,
+   "end": 17.8396
+  },
+  {
+   "line": 6,
+   "cue": "yeh",
+   "w": "Yeh",
+   "start": 18.2396,
+   "end": 18.495
+  },
+  {
+   "line": 6,
+   "cue": "yehHai",
+   "w": "hai",
+   "start": 18.5646,
+   "end": 18.8781
+  },
+  {
+   "line": 6,
+   "cue": "comodo2",
+   "w": "Comodo",
+   "start": 18.9246,
+   "end": 19.4122
+  },
+  {
+   "line": 6,
+   "cue": "enclosed",
+   "w": "enclosed,",
+   "start": 19.5747,
+   "end": 20.0856
+  },
+  {
+   "line": 6,
+   "cue": "high",
+   "w": "high-value",
+   "start": 20.3526,
+   "end": 20.8866
+  },
+  {
+   "line": 6,
+   "cue": "spaces",
+   "w": "spaces",
+   "start": 20.9099,
+   "end": 21.2349
+  },
+  {
+   "line": 6,
+   "cue": "keLiye",
+   "w": "ke",
+   "start": 21.2698,
+   "end": 21.3743
+  },
+  {
+   "line": 6,
+   "cue": "liye2",
+   "w": "liye",
+   "start": 21.3975,
+   "end": 21.8154
+  },
+  {
+   "line": 6,
+   "cue": "automatic",
+   "w": "automatic",
+   "start": 21.8735,
+   "end": 22.3843
+  },
+  {
+   "line": 6,
+   "cue": "fire",
+   "w": "fire",
+   "start": 22.4076,
+   "end": 22.7907
+  },
+  {
+   "line": 6,
+   "cue": "detection",
+   "w": "detection",
+   "start": 23.0113,
+   "end": 23.4989
+  },
+  {
+   "line": 6,
+   "cue": "and",
+   "w": "and",
+   "start": 23.7775,
+   "end": 23.9865
+  },
+  {
+   "line": 6,
+   "cue": "suppression",
+   "w": "suppression",
+   "start": 24.0329,
+   "end": 24.4509
+  },
+  {
+   "line": 6,
+   "cue": "system",
+   "w": "system.",
+   "start": 24.4973,
+   "end": 25.043
+  },
+  {
+   "line": 7,
+   "cue": "ab",
+   "w": "Ab",
+   "start": 25.463,
+   "end": 25.6023
+  },
+  {
+   "line": 7,
+   "cue": "dekhiye",
+   "w": "dekhiye,",
+   "start": 25.6488,
+   "end": 26.1132
+  },
+  {
+   "line": 7,
+   "cue": "jab",
+   "w": "jab",
+   "start": 26.2873,
+   "end": 26.4615
+  },
+  {
+   "line": 7,
+   "cue": "controlled",
+   "w": "controlled",
+   "start": 26.5195,
+   "end": 26.9375
+  },
+  {
+   "line": 7,
+   "cue": "fire2",
+   "w": "fire",
+   "start": 26.9723,
+   "end": 27.2626
+  },
+  {
+   "line": 7,
+   "cue": "actually",
+   "w": "actually",
+   "start": 27.3322,
+   "end": 27.7037
+  },
+  {
+   "line": 7,
+   "cue": "start",
+   "w": "start",
+   "start": 27.727,
+   "end": 28.0172
+  },
+  {
+   "line": 7,
+   "cue": "hoti",
+   "w": "hoti",
+   "start": 28.052,
+   "end": 28.2726
+  },
+  {
+   "line": 7,
+   "cue": "hotiHai",
+   "w": "hai,",
+   "start": 28.3191,
+   "end": 28.4816
+  },
+  {
+   "line": 7,
+   "cue": "system2",
+   "w": "system",
+   "start": 28.6325,
+   "end": 29.0621
+  },
+  {
+   "line": 7,
+   "cue": "kaise",
+   "w": "kaise",
+   "start": 29.1085,
+   "end": 29.3872
+  },
+  {
+   "line": 7,
+   "cue": "respond",
+   "w": "respond",
+   "start": 29.4104,
+   "end": 29.7819
+  },
+  {
+   "line": 7,
+   "cue": "karta",
+   "w": "karta",
+   "start": 29.8168,
+   "end": 30.0954
+  },
+  {
+   "line": 7,
+   "cue": "kartaHai",
+   "w": "hai.",
+   "start": 30.1186,
+   "end": 30.2812
+  },
+  {
+   "line": 8,
+   "cue": "controlled2",
+   "w": "Controlled",
+   "start": 30.7012,
+   "end": 31.1888
+  },
+  {
+   "line": 8,
+   "cue": "ignition",
+   "w": "ignition",
+   "start": 31.2352,
+   "end": 31.5835
+  },
+  {
+   "line": 8,
+   "cue": "start2",
+   "w": "start",
+   "start": 31.63,
+   "end": 31.897
+  },
+  {
+   "line": 8,
+   "cue": "hoti2",
+   "w": "hoti",
+   "start": 31.9318,
+   "end": 32.1872
+  },
+  {
+   "line": 8,
+   "cue": "hoti2Hai",
+   "w": "hai.",
+   "start": 32.2337,
+   "end": 32.4659
+  },
+  {
+   "line": 9,
+   "cue": "initially",
+   "w": "Initially",
+   "start": 32.8259,
+   "end": 33.2671
+  },
+  {
+   "line": 9,
+   "cue": "flame",
+   "w": "flame",
+   "start": 33.3135,
+   "end": 33.5573
+  },
+  {
+   "line": 9,
+   "cue": "small",
+   "w": "small",
+   "start": 33.6037,
+   "end": 33.8824
+  },
+  {
+   "line": 9,
+   "cue": "smallHai",
+   "w": "hai.",
+   "start": 33.952,
+   "end": 34.1842
+  },
+  {
+   "line": 10,
+   "cue": "yahi",
+   "w": "Yahi",
+   "start": 34.5642,
+   "end": 34.8545
+  },
+  {
+   "line": 10,
+   "cue": "woh",
+   "w": "woh",
+   "start": 34.8893,
+   "end": 34.9706
+  },
+  {
+   "line": 10,
+   "cue": "stage",
+   "w": "stage",
+   "start": 35.017,
+   "end": 35.2608
+  },
+  {
+   "line": 10,
+   "cue": "stageHai",
+   "w": "hai",
+   "start": 35.2957,
+   "end": 35.5975
+  },
+  {
+   "line": 10,
+   "cue": "jahan",
+   "w": "jahan",
+   "start": 35.7252,
+   "end": 35.9923
+  },
+  {
+   "line": 10,
+   "cue": "early",
+   "w": "early",
+   "start": 36.0619,
+   "end": 36.3057
+  },
+  {
+   "line": 10,
+   "cue": "detection2",
+   "w": "detection",
+   "start": 36.3522,
+   "end": 36.8514
+  },
+  {
+   "line": 10,
+   "cue": "sabse",
+   "w": "sabse",
+   "start": 37.1068,
+   "end": 37.4783
+  },
+  {
+   "line": 10,
+   "cue": "zyada",
+   "w": "zyada",
+   "start": 37.5132,
+   "end": 37.7686
+  },
+  {
+   "line": 10,
+   "cue": "matter",
+   "w": "matter",
+   "start": 37.7918,
+   "end": 38.0588
+  },
+  {
+   "line": 10,
+   "cue": "karti",
+   "w": "karti",
+   "start": 38.0937,
+   "end": 38.3607
+  },
+  {
+   "line": 10,
+   "cue": "kartiHai",
+   "w": "hai.",
+   "start": 38.4071,
+   "end": 38.5465
+  },
+  {
+   "line": 11,
+   "cue": "comodo3",
+   "w": "Comodo",
+   "start": 38.9265,
+   "end": 39.356
+  },
+  {
+   "line": 11,
+   "cue": "protected",
+   "w": "protected",
+   "start": 39.3793,
+   "end": 39.8204
+  },
+  {
+   "line": 11,
+   "cue": "zone",
+   "w": "zone",
+   "start": 39.9133,
+   "end": 40.192
+  },
+  {
+   "line": 11,
+   "cue": "ko",
+   "w": "ko",
+   "start": 40.2384,
+   "end": 40.4241
+  },
+  {
+   "line": 11,
+   "cue": "continuously",
+   "w": "continuously",
+   "start": 40.6099,
+   "end": 41.2601
+  },
+  {
+   "line": 11,
+   "cue": "monitor",
+   "w": "monitor",
+   "start": 41.2949,
+   "end": 41.7012
+  },
+  {
+   "line": 11,
+   "cue": "monKarta",
+   "w": "karta",
+   "start": 41.7245,
+   "end": 42.0031
+  },
+  {
+   "line": 11,
+   "cue": "monHai",
+   "w": "hai.",
+   "start": 42.0495,
+   "end": 42.2005
+  },
+  {
+   "line": 12,
+   "cue": "threat",
+   "w": "Threat",
+   "start": 42.5805,
+   "end": 42.8475
+  },
+  {
+   "line": 12,
+   "cue": "detect",
+   "w": "detect",
+   "start": 42.8823,
+   "end": 43.2655
+  },
+  {
+   "line": 12,
+   "cue": "aur2",
+   "w": "aur",
+   "start": 43.4744,
+   "end": 43.6254
+  },
+  {
+   "line": 12,
+   "cue": "verify",
+   "w": "verify",
+   "start": 43.6486,
+   "end": 43.9621
+  },
+  {
+   "line": 12,
+   "cue": "hone",
+   "w": "hone",
+   "start": 43.9969,
+   "end": 44.2059
+  },
+  {
+   "line": 12,
+   "cue": "keBaad",
+   "w": "ke",
+   "start": 44.2291,
+   "end": 44.3104
+  },
+  {
+   "line": 12,
+   "cue": "baad",
+   "w": "baad,",
+   "start": 44.3568,
+   "end": 44.6238
+  },
+  {
+   "line": 12,
+   "cue": "system3",
+   "w": "system",
+   "start": 44.856,
+   "end": 45.2508
+  },
+  {
+   "line": 12,
+   "cue": "automatic2",
+   "w": "automatic",
+   "start": 45.2856,
+   "end": 45.7732
+  },
+  {
+   "line": 12,
+   "cue": "response",
+   "w": "response",
+   "start": 45.7964,
+   "end": 46.2028
+  },
+  {
+   "line": 12,
+   "cue": "initiate",
+   "w": "initiate",
+   "start": 46.2957,
+   "end": 46.7136
+  },
+  {
+   "line": 12,
+   "cue": "kar",
+   "w": "kar",
+   "start": 46.7485,
+   "end": 46.8529
+  },
+  {
+   "line": 12,
+   "cue": "sakta",
+   "w": "sakta",
+   "start": 46.8762,
+   "end": 47.1664
+  },
+  {
+   "line": 12,
+   "cue": "saktaHai",
+   "w": "hai.",
+   "start": 47.1896,
+   "end": 47.387
+  },
+  {
+   "line": 13,
+   "cue": "aur3",
+   "w": "Aur",
+   "start": 47.807,
+   "end": 47.9812
+  },
+  {
+   "line": 13,
+   "cue": "ab2",
+   "w": "ab",
+   "start": 48.0624,
+   "end": 48.1901
+  },
+  {
+   "line": 13,
+   "cue": "dekhiye2",
+   "w": "dekhiye—",
+   "start": 48.2366,
+   "end": 48.6894
+  },
+  {
+   "line": 14,
+   "cue": "comodo4",
+   "w": "Comodo",
+   "start": 49.0894,
+   "end": 49.5073
+  },
+  {
+   "line": 14,
+   "cue": "responds",
+   "w": "responds.",
+   "start": 49.5305,
+   "end": 50.0878
+  },
+  {
+   "line": 15,
+   "cue": "suppression2",
+   "w": "Suppression",
+   "start": 50.5078,
+   "end": 51.1232
+  },
+  {
+   "line": 15,
+   "cue": "directly",
+   "w": "directly",
+   "start": 51.367,
+   "end": 51.7849
+  },
+  {
+   "line": 15,
+   "cue": "risk",
+   "w": "risk",
+   "start": 51.8081,
+   "end": 52.11
+  },
+  {
+   "line": 15,
+   "cue": "area",
+   "w": "area",
+   "start": 52.4467,
+   "end": 52.7369
+  },
+  {
+   "line": 15,
+   "cue": "par2",
+   "w": "par",
+   "start": 52.7718,
+   "end": 52.8879
+  },
+  {
+   "line": 15,
+   "cue": "deploy",
+   "w": "deploy",
+   "start": 52.9343,
+   "end": 53.2594
+  },
+  {
+   "line": 15,
+   "cue": "hota",
+   "w": "hota",
+   "start": 53.3058,
+   "end": 53.5729
+  },
+  {
+   "line": 15,
+   "cue": "hotaHai",
+   "w": "hai.",
+   "start": 53.5961,
+   "end": 53.8283
+  },
+  {
+   "line": 16,
+   "cue": "aap",
+   "w": "Aap",
+   "start": 54.2483,
+   "end": 54.4689
+  },
+  {
+   "line": 16,
+   "cue": "real2",
+   "w": "real",
+   "start": 54.5153,
+   "end": 54.7243
+  },
+  {
+   "line": 16,
+   "cue": "time",
+   "w": "time",
+   "start": 54.7707,
+   "end": 54.9681
+  },
+  {
+   "line": 16,
+   "cue": "mein",
+   "w": "mein",
+   "start": 54.9913,
+   "end": 55.0958
+  },
+  {
+   "line": 16,
+   "cue": "dekh",
+   "w": "dekh",
+   "start": 55.1306,
+   "end": 55.3164
+  },
+  {
+   "line": 16,
+   "cue": "sakte",
+   "w": "sakte",
+   "start": 55.3396,
+   "end": 55.595
+  },
+  {
+   "line": 16,
+   "cue": "sakteHo",
+   "w": "ho",
+   "start": 55.6299,
+   "end": 55.804
+  },
+  {
+   "line": 16,
+   "cue": "ki2",
+   "w": "ki",
+   "start": 55.9317,
+   "end": 56.0246
+  },
+  {
+   "line": 16,
+   "cue": "flame2",
+   "w": "flame",
+   "start": 56.0594,
+   "end": 56.3149
+  },
+  {
+   "line": 16,
+   "cue": "quickly",
+   "w": "quickly",
+   "start": 56.3613,
+   "end": 56.7328
+  },
+  {
+   "line": 16,
+   "cue": "knock",
+   "w": "knock",
+   "start": 56.756,
+   "end": 56.9766
+  },
+  {
+   "line": 16,
+   "cue": "down",
+   "w": "down",
+   "start": 57.0347,
+   "end": 57.2901
+  },
+  {
+   "line": 16,
+   "cue": "hoti3",
+   "w": "hoti",
+   "start": 57.3133,
+   "end": 57.5571
+  },
+  {
+   "line": 16,
+   "cue": "hoti3Hai",
+   "w": "hai.",
+   "start": 57.6036,
+   "end": 57.8938
+  },
+  {
+   "line": 17,
+   "cue": "without",
+   "w": "Without",
+   "start": 58.2738,
+   "end": 58.715
+  },
+  {
+   "line": 17,
+   "cue": "waiting",
+   "w": "waiting",
+   "start": 58.7614,
+   "end": 59.0168
+  },
+  {
+   "line": 17,
+   "cue": "for",
+   "w": "for",
+   "start": 59.0517,
+   "end": 59.249
+  },
+  {
+   "line": 17,
+   "cue": "someone",
+   "w": "someone",
+   "start": 59.2723,
+   "end": 59.5857
+  },
+  {
+   "line": 17,
+   "cue": "to",
+   "w": "to",
+   "start": 59.6206,
+   "end": 59.7251
+  },
+  {
+   "line": 17,
+   "cue": "first",
+   "w": "first",
+   "start": 59.7831,
+   "end": 60.0385
+  },
+  {
+   "line": 17,
+   "cue": "open",
+   "w": "open",
+   "start": 60.0966,
+   "end": 60.3752
+  },
+  {
+   "line": 17,
+   "cue": "the",
+   "w": "the",
+   "start": 60.3984,
+   "end": 60.4797
+  },
+  {
+   "line": 17,
+   "cue": "door",
+   "w": "door",
+   "start": 60.5378,
+   "end": 60.828
+  },
+  {
+   "line": 17,
+   "cue": "or",
+   "w": "or",
+   "start": 60.9557,
+   "end": 61.0834
+  },
+  {
+   "line": 17,
+   "cue": "reach",
+   "w": "reach",
+   "start": 61.1183,
+   "end": 61.3621
+  },
+  {
+   "line": 17,
+   "cue": "for2",
+   "w": "for",
+   "start": 61.4782,
+   "end": 61.7104
+  },
+  {
+   "line": 17,
+   "cue": "an",
+   "w": "an",
+   "start": 61.78,
+   "end": 61.9774
+  },
+  {
+   "line": 17,
+   "cue": "extinguisher",
+   "w": "extinguisher.",
+   "start": 62.0354,
+   "end": 62.6624
+  },
+  {
+   "line": 18,
+   "cue": "smell4",
+   "w": "Smell",
+   "start": 63.1624,
+   "end": 63.4991
+  },
+  {
+   "line": 18,
+   "cue": "ignore2",
+   "w": "ignore",
+   "start": 63.5687,
+   "end": 63.8358
+  },
+  {
+   "line": 18,
+   "cue": "karna",
+   "w": "karna",
+   "start": 63.8822,
+   "end": 64.1376
+  },
+  {
+   "line": 18,
+   "cue": "easy",
+   "w": "easy",
+   "start": 64.1957,
+   "end": 64.4511
+  },
+  {
+   "line": 18,
+   "cue": "easyHai",
+   "w": "hai.",
+   "start": 64.5091,
+   "end": 64.811
+  },
+  {
+   "line": 19,
+   "cue": "lekin",
+   "w": "Lekin",
+   "start": 65.211,
+   "end": 65.5709
+  },
+  {
+   "line": 19,
+   "cue": "andar2",
+   "w": "andar",
+   "start": 65.6406,
+   "end": 65.8728
+  },
+  {
+   "line": 19,
+   "cue": "kya",
+   "w": "kya",
+   "start": 65.9192,
+   "end": 66.0817
+  },
+  {
+   "line": 19,
+   "cue": "ho2",
+   "w": "ho",
+   "start": 66.1166,
+   "end": 66.1978
+  },
+  {
+   "line": 19,
+   "cue": "raha2",
+   "w": "raha",
+   "start": 66.2211,
+   "end": 66.43
+  },
+  {
+   "line": 19,
+   "cue": "raha2Hai",
+   "w": "hai,",
+   "start": 66.4649,
+   "end": 66.7319
+  },
+  {
+   "line": 19,
+   "cue": "woh2",
+   "w": "woh",
+   "start": 66.9293,
+   "end": 67.057
+  },
+  {
+   "line": 19,
+   "cue": "jaanna",
+   "w": "jaanna",
+   "start": 67.0918,
+   "end": 67.4401
+  },
+  {
+   "line": 19,
+   "cue": "zyada2",
+   "w": "zyada",
+   "start": 67.4749,
+   "end": 67.7768
+  },
+  {
+   "line": 19,
+   "cue": "important",
+   "w": "important",
+   "start": 67.8116,
+   "end": 68.2993
+  },
+  {
+   "line": 19,
+   "cue": "importantHai",
+   "w": "hai.",
+   "start": 68.3457,
+   "end": 68.6011
+  },
+  {
+   "line": 20,
+   "cue": "tp",
+   "w": "Comodo",
+   "start": 69.2011,
+   "end": 69.5959
+  },
+  {
+   "line": 20,
+   "cue": "logo",
+   "w": "by",
+   "start": 69.6307,
+   "end": 69.7932
+  },
+  {
+   "line": 20,
+   "cue": "fireKnight",
+   "w": "The",
+   "start": 69.828,
+   "end": 69.9209
+  },
+  {
+   "line": 20,
+   "cue": null,
+   "w": "Fire",
+   "start": 69.9441,
+   "end": 70.1996
+  },
+  {
+   "line": 20,
+   "cue": null,
+   "w": "Knight.",
+   "start": 70.2576,
+   "end": 70.5943
+  }
+ ]
+}

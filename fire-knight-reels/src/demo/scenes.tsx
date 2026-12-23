@@ -187,6 +187,8 @@ export const ActDoor: React.FC = () => {
   const inA = par - 4; // the push towards the door, on "par smell aayi kahan se"
   const inX = ka[0] - 6; // the push through it
   const gone = prog(f, inX + 18, inX + 44);
+  // the viewfinder closes on the coil on "build", but not before the camera has brought the coil up into the safe box
+  const find = Math.max(ab[2] - 4, inX + 35);
   const cam =
     f < inA
       ? push(POSTER, f, 0, inA, 0.03)
@@ -219,7 +221,7 @@ export const ActDoor: React.FC = () => {
       <Pool x={lp.x} y={lp.y} o={1 - glass} />
       <TopBlack to={FIELD} />
       <Tick x={tk.x} y={tk.y} f={f} on={slam + 2} size={150} out={ba[0] - 12} />
-      <Finder cam={cam} box={COIL_BOX} p={prog(f, ab[2] - 4, ab[2] + 8, E.out)} tag="Mosquito coil" />
+      <Finder cam={cam} box={COIL_BOX} p={prog(f, find, find + 12, E.out)} tag="Mosquito coil" />
       <Stack top={370}>
         <TypeOn words={["Jalne", "ki", "smell", "aayi,"]} at={-98} out={outH} color={C.fa} />
         <TypeOn words={["aapne", "ignore", "ki…"]} at={-80} out={outH} color={C.fa} />
@@ -270,10 +272,11 @@ export const ActDoor: React.FC = () => {
 /* ------------------------------------------------------------------ */
 export const LEN_B = M_LEN.intro + M_LEN.product + M_LEN.setup + M_LEN.take1 + M_LEN.take2;
 /* The shots (scripts/demo_footage.py): their lengths, and the frame the discharge is first seen on. */
-const UNIT_LEN = 94;
-const UNIT_IN = 45; // the tilt up has found the unit and holds it
-const LIGHT_LEN = 115;
-const LIGHT_UNIT_OUT = 46; // the camera has left the unit for the rags
+const UNIT_LEN = 115;
+const UNIT_IN = 66; // the tilt up has found the unit and holds it
+const LIGHT_LEN = 130;
+const LIGHT_PRE = 15; // its first half second: the unit in view, the camera not yet at rest. Used only by a slow voice
+const LIGHT_UNIT_OUT = 61; // the camera has left the unit for the rags
 const B_HIT = 582;
 const A_HIT = 60;
 /* The official render on its card. */
@@ -335,7 +338,9 @@ export const ActDemo: React.FC = () => {
   /* take 2 */
   const aap = B("take2", "aap");
   const rt = B("take2", "real2", "time", "mein");
-  const ds = B("take2", "dekh", "sakte", "sakteHo", "ki2");
+  const ds = B("take2", "dekh", "sakte", "sakteHo");
+  // "ki" opens the next caption: the voice gives it a tenth of a second before "flame", too little to read it and leave
+  const ki = B("take2", "ki2");
   const fq = B("take2", "flame2", "quickly");
   const kd = B("take2", "knock", "down");
   const h3 = B("take2", "hoti3", "hoti3Hai");
@@ -346,10 +351,15 @@ export const ActDemo: React.FC = () => {
 
   /* The cuts inside the window. */
   const cutCard = yh[0] - 2; // the render, as "Yeh hai" starts
-  const uOpen = Math.max(0, cutCard - UNIT_LEN); // the first shot is 94 frames long and is never held
+  const uOpen = Math.max(0, cutCard - UNIT_LEN); // the first shot is 115 frames long and is never held
   const uFrom = Math.max(0, UNIT_LEN - cutCard);
-  const cutB = adj[2] - 3; // the lighter at the rags, in the pause after "Ab dekhiye,"
-  const lFrom = Math.max(0, Math.min(4, LIGHT_LEN - (T1 - cutB)));
+  // the lighter at the rags: three frames before the first of "jab", "controlled", "fire", "actually", "start" from
+  // which the shot's 130 frames reach the take's cut ("jab", in the pause after "Ab dekhiye,", unless the voice is
+  // slower than three words a second). A voice that needs 111 frames or more gets the shot from an earlier frame,
+  // down to its first, and it ends on its last, the lighter at the rags. A quicker voice gets it from frame 19
+  // (four frames after the camera has come to rest on the unit) and the take's cut ends it early.
+  const cutB = ([adj[2], cf[0], cf[1], st[0], st[1]].find((w) => T1 - (w - 3) <= LIGHT_LEN) ?? st[1]) - 3;
+  const lFrom = Math.max(0, Math.min(LIGHT_PRE + 4, LIGHT_LEN - (T1 - cutB)));
   const bFrom = Math.max(0, B_HIT - (cr[1] - T1)); // the mist arrives on "responds"
   const aFrom = Math.max(0, A_HIT - (fq[0] - T2)); // the discharge starts on "flame"
   const hit2 = T2 + A_HIT - aFrom;
@@ -374,7 +384,7 @@ export const ActDemo: React.FC = () => {
   const o6 = leave(aad[0]);
   const o7 = leave(sd[0]);
   const o8 = Math.min(leave(aap[0]), T2 - 7);
-  const q1 = leave(fq[0]);
+  const q1 = leave(ki[0]);
   const q2 = leave(ww[0]);
   const q3 = LEN_B - 8;
   return (
@@ -518,10 +528,10 @@ export const ActDemo: React.FC = () => {
       <Stack top={380}>
         <TypeOn words={["Aap"]} heard={aap} out={q1} color={C.fa} />
         <Display words={[{ w: "REAL", c: C.gold }, { w: "TIME", c: C.gold }, "MEIN"]} heard={rt} out={q1} />
-        <TypeOn words={["dekh", "sakte", "ho", "ki"]} heard={ds} out={q1} color={C.fa} />
+        <TypeOn words={["dekh", "sakte", "ho"]} heard={ds} out={q1} color={C.fa} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["flame", "quickly"]} heard={fq} out={q2} color={C.fa} />
+        <TypeOn words={["ki", "flame", "quickly"]} heard={[...ki, ...fq]} out={q2} color={C.fa} />
         <Display words={[{ w: "KNOCK", c: C.gold }, { w: "DOWN", c: C.gold }]} heard={kd} out={q2} />
         <TypeOn words={["hoti", "hai."]} heard={h3} out={q2} color={C.fa} />
       </Stack>
