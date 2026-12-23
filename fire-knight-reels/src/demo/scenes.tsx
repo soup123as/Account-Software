@@ -187,8 +187,10 @@ export const ActDoor: React.FC = () => {
   const inA = par - 4; // the push towards the door, on "par smell aayi kahan se"
   const inX = ka[0] - 6; // the push through it
   const gone = prog(f, inX + 18, inX + 44);
-  // the viewfinder closes on the coil on "build", but not before the camera has brought the coil up into the safe box
-  const find = Math.max(ab[2] - 4, inX + 35);
+  // The viewfinder closes on the coil on "build", but not before the camera has brought the coil up into the
+  // safe box. It closes from half as large again as the coil, so that is 45 frames into the 62-frame move:
+  // at 35 its lower corners were under the safe box (y 1460) for its first five frames, by up to 78 px.
+  const find = Math.max(ab[2] - 4, inX + 45);
   const cam =
     f < inA
       ? push(POSTER, f, 0, inA, 0.03)
@@ -266,12 +268,16 @@ export const ActDoor: React.FC = () => {
 /* the unit on its wall, the official render on a studio card (it names */
 /* the product), the lighter at the rags, then the outdoor take and the */
 /* indoor take, each uncut and at its own speed. A take's in-point is   */
-/* set from the cue sheet so that the frame on which the discharge is   */
-/* first seen falls on the word that names it ("responds", "flame").    */
+/* set from the cue sheet so that one frame of it falls on the word     */
+/* that names what it shows: outdoors the frame the mist enters the     */
+/* picture ("responds"), indoors the last frame before the fire flares  */
+/* under the discharge ("flame").                                       */
 /* Nothing is drawn on the footage but a name tag on the unit.          */
 /* ------------------------------------------------------------------ */
 export const LEN_B = M_LEN.intro + M_LEN.product + M_LEN.setup + M_LEN.take1 + M_LEN.take2;
-/* The shots (scripts/demo_footage.py): their lengths, and the frame the discharge is first seen on. */
+/* The shots (scripts/demo_footage.py): their lengths, and the frame each take's in-point is keyed to
+   (B_HIT: the mist enters the picture. A_HIT: the last frame before the fire flares; the spray shows at
+   the unit's nozzle from frame 53 of that take). */
 const UNIT_LEN = 115;
 const UNIT_IN = 66; // the tilt up has found the unit and holds it
 const LIGHT_LEN = 130;
@@ -339,9 +345,13 @@ export const ActDemo: React.FC = () => {
   const aap = B("take2", "aap");
   const rt = B("take2", "real2", "time", "mein");
   const ds = B("take2", "dekh", "sakte", "sakteHo");
-  // "ki" opens the next caption: the voice gives it a tenth of a second before "flame", too little to read it and leave
+  // "…dekh sakte ho ki flame quickly…" is said without a break. "ki" is a tenth of a second before "flame", too
+  // little to read it and leave, so it never ends a caption: it opens the next one when the line before it can
+  // leave after "ho" has been heard. A quicker voice leaves no room there (the client's take: "ho" to "ki" is
+  // seven frames, and a line needs eight to go), so the caption then changes after "flame", before "quickly".
   const ki = B("take2", "ki2");
   const fq = B("take2", "flame2", "quickly");
+  const late = leave(ki[0]) <= ds[2];
   const kd = B("take2", "knock", "down");
   const h3 = B("take2", "hoti3", "hoti3Hai");
   const ww = B("take2", "without", "waiting", "for", "someone");
@@ -384,7 +394,7 @@ export const ActDemo: React.FC = () => {
   const o6 = leave(aad[0]);
   const o7 = leave(sd[0]);
   const o8 = Math.min(leave(aap[0]), T2 - 7);
-  const q1 = leave(ki[0]);
+  const q1 = leave(late ? fq[1] : ki[0]);
   const q2 = leave(ww[0]);
   const q3 = LEN_B - 8;
   return (
@@ -528,10 +538,10 @@ export const ActDemo: React.FC = () => {
       <Stack top={380}>
         <TypeOn words={["Aap"]} heard={aap} out={q1} color={C.fa} />
         <Display words={[{ w: "REAL", c: C.gold }, { w: "TIME", c: C.gold }, "MEIN"]} heard={rt} out={q1} />
-        <TypeOn words={["dekh", "sakte", "ho"]} heard={ds} out={q1} color={C.fa} />
+        <TypeOn words={late ? ["dekh", "sakte", "ho", "ki", "flame"] : ["dekh", "sakte", "ho"]} heard={late ? [...ds, ...ki, fq[0]] : ds} out={q1} color={C.fa} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["ki", "flame", "quickly"]} heard={[...ki, ...fq]} out={q2} color={C.fa} />
+        <TypeOn words={late ? ["quickly"] : ["ki", "flame", "quickly"]} heard={late ? [fq[1]] : [...ki, ...fq]} out={q2} color={C.fa} />
         <Display words={[{ w: "KNOCK", c: C.gold }, { w: "DOWN", c: C.gold }]} heard={kd} out={q2} />
         <TypeOn words={["hoti", "hai."]} heard={h3} out={q2} color={C.fa} />
       </Stack>

@@ -2,11 +2,17 @@
 and end of every spoken word.
 
 usage: python3 scripts/vo_demo.py <piper model.onnx> <work dir> [--ls 0.75] [--retake 3,17 [--takes 4]] [--use 3:2,17:4]
-writes public/audio/vo-demo.wav (48 kHz mono) and src/demo/vo-demo.json (every word, in seconds of that file).
-scripts/demo_vo_sync.py then writes the reel's cue sheet from that json, and scripts/demo_vo.sh mixes.
+writes public/audio/vo-demo-standin.wav (48 kHz mono) and src/demo/vo-demo-standin.json (every word, in
+seconds of that file). scripts/demo_vo_sync.py writes the reel's cue sheet from a json like it, and
+scripts/demo_vo.sh mixes.
+
+The client's own take arrived on 23 Dec 2026 (public/audio/vo-demo.mp3, word times in src/demo/vo-demo.json,
+measured by scripts/vo_demo_words.py) and the reel is cut to it. This script and its two files are kept so
+the stand-in cut can be rebuilt: VO=public/audio/vo-demo-standin.wav JSON=src/demo/vo-demo-standin.json
+VG=3.5 scripts/demo_vo.sh
 
 The voice is `hi_IN-rohan-medium` (the sherpa-onnx `tts-models` release, vits-piper-hi_IN-rohan-medium),
-the voice of scripts/vo_call.py. It is a stand-in until the client's own take arrives: its dataset licence
+the voice of scripts/vo_call.py. It was a stand-in until the client's own take arrived: its dataset licence
 (IIT Madras IndicTTS) is not verified for commercial use.
 
 What is different from vo_call.py:
@@ -216,7 +222,7 @@ buf *= 0.89 / np.max(np.abs(buf))
 
 tmp = os.path.join(A.work, "vo-demo-model-rate.wav")
 sf.write(tmp, buf.astype(np.float32), sr, subtype="FLOAT")
-out = os.path.join(HERE, "public", "audio", "vo-demo.wav")
+out = os.path.join(HERE, "public", "audio", "vo-demo-standin.wav")
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-ar", str(SR), "-ac", "1", "-c:a", "pcm_s16le", out], check=True)
 speech = sum(l["end"] - l["start"] for l in out_lines)
 meta = {
@@ -227,7 +233,7 @@ meta = {
     "lines": out_lines,
     "words": out_words,
 }
-with open(os.path.join(HERE, "src", "demo", "vo-demo.json"), "w") as f:
+with open(os.path.join(HERE, "src", "demo", "vo-demo-standin.json"), "w") as f:
     json.dump(meta, f, ensure_ascii=False, indent=1)
     f.write("\n")
 n_words = len(out_words)

@@ -41,7 +41,8 @@ SHOTS = {
     # tilt (it was 21.30) so that a slower reading of "Hum aapko Comodo ka real product demo dikhayenge."
     # still has footage under it; the clip ends at 24.49, so the shot cannot be longer at its other end.
     "a_unit": dict(clip="A", t0=20.60, t1=24.46, crop=(440, 330), keys=[(20.6, 210, 0)]),
-    # the indoor test, one uncut take: fire on the box, discharge at 2.0 s, out by 5.0 s
+    # the indoor test, one uncut take: fire on the box; the spray shows at the nozzle from 1.77 s (frame 53), the
+    # fire flares from 2.03 s (frame 61), and the last small flame on the box top is seen at 4.7 s (frame 141)
     "a_take": dict(clip="A", t0=0.0, t1=10.5, crop=(637, 478), keys=[(0.0, 137, 0)]),
     # the outdoor test being lit; the unit is the black cylinder on the blocks at the right. The camera comes to
     # rest on it at 1.45; the half second before that (the unit already in view, the camera still drifting) is

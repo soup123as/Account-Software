@@ -2,7 +2,7 @@
 # Comodo real-demo reel: the delivery file from the raw render.
 #
 # usage: scripts/demo_deliver.sh [raw render] [delivery file]
-#   defaults: out/comodo-demo-vo-raw.mp4 -> out/TheFireKnight_Comodo_RealDemo_StoreRoom_VO_standin_72s.mp4
+#   defaults: out/comodo-demo-vo-raw.mp4 -> out/TheFireKnight_Comodo_RealDemo_StoreRoom_VO_draft_70s.mp4
 #   (the raw render: npx remotion render ComodoDemo out/comodo-demo-vo-raw.mp4 --codec=h264 --crf=16 --audio-bitrate=192k)
 #   MIX=<wav> picks the sound: public/audio/demo-mix-vo.wav (voiced, the default) or public/audio/demo-mix.wav
 #   (the same timeline without the voice).
@@ -19,7 +19,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 RAW=${1:-out/comodo-demo-vo-raw.mp4}
-OUT=${2:-out/TheFireKnight_Comodo_RealDemo_StoreRoom_VO_standin_72s.mp4}
+OUT=${2:-out/TheFireKnight_Comodo_RealDemo_StoreRoom_VO_draft_70s.mp4}
 MIX=${MIX:-public/audio/demo-mix-vo.wav}
 
 ffmpeg -y -v error -i "$RAW" -i "$MIX" -map 0:v -map 1:a \

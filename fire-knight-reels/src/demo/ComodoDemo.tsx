@@ -21,8 +21,9 @@ export const comodoDemoDefaults: ComodoDemoProps = { showSafe: false, audio: "au
  * footage plays in one fixed window, uncut inside each take and at its own speed, with the discharge
  * falling on the word that names it. (The MCB cut, on a drawn distribution board, is commit 10d6ef9.)
  * The cue sheet (timing.ts) is written from a voiceover's word times by scripts/demo_vo_sync.py. Since 23 Dec
- * 2026 that voice is a stand-in generated here (scripts/vo_demo.py), not the client's: when their own take
- * arrives, its word times replace src/demo/vo-demo.json and the reel re-times itself (scripts/demo_vo.sh).
+ * 2026 that voice is the client's own take (public/audio/vo-demo.mp3; its word times, measured on the
+ * recording by scripts/vo_demo_words.py, are src/demo/vo-demo.json). A new take replaces both and the reel
+ * re-times itself (scripts/demo_vo.sh). The stand-in voice of the first voiced cut is kept beside them.
  * scripts/demo_estimate.py still writes the sheet without any voice, from a syllable model.
  */
 export const ComodoDemo: React.FC<ComodoDemoProps> = ({ showSafe, audio }) => {

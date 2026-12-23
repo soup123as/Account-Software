@@ -18,8 +18,10 @@ Three layers:
 The clips' sound is real and is only levelled: one gain per shot (TAKE dB for the two takes), and the quiet
 stretch before a discharge is lifted (PRE dB), coming back down just before the unit acts. No effect is laid over
 a discharge: what is heard there is what the phone recorded. In both clips the discharge is heard before
-it is seen in the frame, as recorded: 0.11 s before in the outdoor take, 0.29 s in the indoor one (measured
-on the prepared shots: the level steps up about 20 dB).
+it is seen in the frame, as recorded (measured on the prepared shots: the level steps up about 20 dB).
+Outdoors the mist enters the picture 0.11 s after its sound starts (the unit is out of frame). Indoors the
+spray shows at the unit's nozzle two frames after its sound starts (frame 53 of the take, found on an
+enlargement of the delivered file on 23 Dec 2026); the fire flares from frame 61, 0.3 s after the sound starts.
 
 A hit under an Anton word goes 0.1 s before the word (the frame the word starts to rise).
 """
@@ -215,7 +217,7 @@ shut = G("ignore")  # the door lands in its frame
 slam = G("solve")  # the bolt lands in its keeper
 inA = G("par") - 4  # the push towards the door (52 frames)
 inX = G("ke") - 6  # the push through the door (62 frames)
-lock1 = max(G("build") - 4, inX + 35) + 9  # the viewfinder closes on the coil (it starts on "build", or when the coil is in the safe box)
+lock1 = max(G("build") - 4, inX + 45) + 9  # the viewfinder closes on the coil (it starts on "build", or when the coil is in the safe box)
 cutCard = G("yeh") - 2  # the render on its card
 uOpen = max(A2, cutCard - UNIT_LEN)
 uFrom = max(0, UNIT_LEN - (cutCard - A2))
