@@ -43,6 +43,9 @@ import { Q_TOTAL as K_TOTAL } from "./corp/timing";
 import { CorporateThumbnail } from "./corp/CorporateThumbnail";
 import { OnlineSellers, sellerDefaults } from "./seller/OnlineSellers";
 import { O_TOTAL } from "./seller/timing";
+import { SantaDriver, santaDriverDefaults } from "./santa-driver/SantaDriver";
+import { SantaDriverThumbnail } from "./santa-driver/SantaDriverThumbnail";
+import { X_TOTAL } from "./santa-driver/timing";
 import { DoBaar, doBaarDefaults } from "./taala/DoBaar";
 import { D_TOTAL } from "./taala/timing";
 import { DoBaarThumbnail } from "./taala/DoBaarThumbnail";
@@ -116,6 +119,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CorporateMonday" component={CorporateMonday} durationInFrames={K_TOTAL} fps={FPS} width={W} height={H} defaultProps={corpDefaults} />
     <Still id="CorporateThumbnail" component={CorporateThumbnail} width={W} height={H} defaultProps={{ t: 67 }} />
     <Composition id="OnlineSellers" component={OnlineSellers} durationInFrames={O_TOTAL} fps={FPS} width={W} height={H} defaultProps={sellerDefaults} />
+    <Composition id="SantaDriver" component={SantaDriver} durationInFrames={X_TOTAL} fps={FPS} width={W} height={H} defaultProps={santaDriverDefaults} />
+    <Still id="SantaDriverThumbnail" component={SantaDriverThumbnail} width={W} height={H} defaultProps={{ t: 34 }} />
     <Composition id="DoBaar" component={DoBaar} durationInFrames={D_TOTAL} fps={FPS} width={W} height={H} defaultProps={doBaarDefaults} />
     <Still id="DoBaarThumbnail" component={DoBaarThumbnail} width={W} height={H} defaultProps={{ t: 34 }} />
     <Composition id="ComodoDemo" component={ComodoDemo} durationInFrames={M_TOTAL} fps={FPS} width={W} height={H} defaultProps={comodoDemoDefaults} />

@@ -18,13 +18,14 @@ export const Handset: React.FC<{
   sub?: string;
   status?: string;
   time?: string;
+  day?: string; // the line over the clock on the lock screen
   ring?: number;
   notes?: Note[];
   silent?: boolean;
   dim?: number; // 0 = lit, 1 = screen asleep
   press?: number; // app: Activate button press 0..1
   done?: number; // app: confirmation 0..1
-}> = ({ screen, t, name = "", sub = "", status = "", time = "2:01", ring = 1, notes = [], silent = false, dim = 0, press = 0, done = 0 }) => {
+}> = ({ screen, t, name = "", sub = "", status = "", time = "2:01", day = "Wednesday", ring = 1, notes = [], silent = false, dim = 0, press = 0, done = 0 }) => {
   const buzz = ring > 0 && screen === "incoming" ? Math.sin(t * 2.6) * 3 * (Math.sin(t * 0.21) > 0 ? 1 : 0) * ring : 0;
   const bg =
     screen === "incoming" || screen === "outgoing"
@@ -82,7 +83,7 @@ export const Handset: React.FC<{
 
         {screen === "lock" && (
           <>
-            <div style={{ position: "absolute", top: 104, width: "100%", textAlign: "center", fontSize: 22, opacity: 0.7 }}>Wednesday</div>
+            <div style={{ position: "absolute", top: 104, width: "100%", textAlign: "center", fontSize: 22, opacity: 0.7 }}>{day}</div>
             <div style={{ position: "absolute", top: 130, width: "100%", textAlign: "center", fontSize: 108, fontWeight: 500, letterSpacing: "-0.04em" }}>{time}</div>
             <div style={{ position: "absolute", top: 296, left: 18, right: 18, display: "flex", flexDirection: "column", gap: 12 }}>
               {notes.map((n, i) => {

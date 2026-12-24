@@ -5,7 +5,8 @@ make it better from the sochiye agar aap to the end of product description. Also
 product description with the sentinel brochure provided previously. and match it with the script."
 
 Only that passage was rewritten. The six lines before it and the three lines after it are as sent, word
-for word (checked with `diff` against `VO_CLIENT_ORIGINAL.txt`). Nothing is built yet.
+for word (checked with `diff` against `VO_CLIENT_ORIGINAL.txt`). The client then said "Build the video":
+a preview on estimated timing is described at the end of this file. It waits for their voiceover.
 
 | | |
 |---|---|
@@ -16,6 +17,7 @@ for word (checked with `diff` against `VO_CLIENT_ORIGINAL.txt`). Nothing is buil
 | Length | 145 words, about 53 s of voice at the pace of the 23 Dec take. As sent: 140 words, about 51 s |
 | Changed | The passage from "Sochiye…" to the end of the product description: 54 words as sent, 59 now |
 | Files | `VO_ELEVENLABS.txt` (paste-ready), `VO_CLIENT_ORIGINAL.txt` (as sent) |
+| Video | Preview, 57.1 s, no voice yet: "The preview video" below |
 
 ## The script now (paste this into ElevenLabs)
 The same text is in `VO_ELEVENLABS.txt`.
@@ -202,13 +204,13 @@ Each is a small swap. The rest of the script stays.
 ## To confirm with the client
 1. The smoke question is gone. If "before the smoke shows" has to stay, it needs a source that the
    brochure does not give.
-2. Mist or clean agent, for the picture (point 1 under "Outside the passage").
+2. Mist or clean agent, for the picture (point 1 under "Outside the passage"). The preview shows
+   overheating and mist.
 3. Whose phone gets the alert. The brochure says systems are "linked and monitored under a single
    account", each tied to a vehicle registration number or ID. It does not say whose phone. In a taxi or
    a van that belongs to an owner, that may be the owner's phone and not the driver's. The line says only
-   "Phone par".
-4. The voice take. A preview can be built on estimated timing and re-synced when the take arrives; the
-   final cut follows the recording.
+   "Phone par", and the preview shows the phone by itself.
+4. The voice take. The preview runs on estimated timing; the final cut follows the recording.
 
 ## Kept out on purpose
 - What the listeners asked for in place of "suppression": "aag bujhana", "aag par kaabu". The Sentinel is
@@ -218,13 +220,55 @@ Each is a small swap. The rest of the script stays.
 - The agent's name, and any line about when the driver finds out or how fast the system acts.
 - The dashboard button. It is in the brochure and not in the client's script.
 
-## If a video is built
-- Sets that exist: the night road through the windscreen with hands on the wheel and the engine bay lit
-  by a fire (`src/bus/cine.tsx`: `DriverPOV`, `EngineClose`), a modern car in side view with an x-ray
-  body, the Sentinel's modules, sensing and discharge (`src/ev/Car.tsx`), the phone alert
-  (`src/call/Handset.tsx`), and the Sentinel's brochure render on a studio card.
-- New drawings: a taxi and a delivery van (the car set is an electric SUV), the home with a light on, the
-  gifts, and the people the first lines name, if the client wants people drawn.
-- The discharge is drawn at the module, on the word "suppression", as mist or as vapour once point 2
-  above is settled.
-- Captions are the spoken words, as in every reel for this client.
+## The preview video (24 Dec 2026)
+Composition `SantaDriver`, 57.1 s, no voice yet. The captions are the spoken words, compared with
+`VO_ELEVENLABS.txt` by script: all 145 match in order, with the same punctuation. The timing is an
+**estimate** at the pace of the 23 Dec take.
+
+| Time | On screen, word for word | Picture |
+|---|---|---|
+| 0:00 | HAR SANTA / laal kapdon mein / nahi aata. | A Christmas street at night. A white taxi, its sign dark. In the wet road under it, Santa's sleigh |
+| 0:02.6 | Koi / TAXI / chalata hai. | The sign and the lamps come on, and the reflection turns into the taxi's own |
+| 0:04.4 | Koi / DELIVERY / karta hai. | The camera swings along the kerb to a loaded mini-truck |
+| 0:06.4 | Koi subah se shaam tak / gaadi chalakar apna / GHAR CHALATA HAI. | From the driver's seat: day on "subah", dusk on "shaam", night by "ghar". A small wrapped gift on the dashboard |
+| 0:10.2 | Aur ghar par koi / uske laaye hue / GIFTS KA NAHI… | Close on the gift. Its light goes on "nahi" |
+| 0:13.2 | uske / LAUTNE KA / intezaar karta hai. | The home, the parking space empty, the curtain pulled aside |
+| 0:15.7 | Lekin gaadi ke andar / ek electrical fault ya / OVERHEATING, | The taxi drives, its front opens: the exhaust manifold goes from steel to red |
+| 0:18.8 | kab / EMERGENCY / ban jaaye, / pata nahi chalta. | A rubber hose sags on to it and smokes. Back out: from outside nothing shows |
+| 0:21.9 | Sochiye, aap / DRIVING / kar rahe hain | The driver's seat, at night, on the way home |
+| 0:24.3 | aur bonnet ke andar / AAG SHURU / ho chuki hai. | Under the bonnet the hose catches fire |
+| 0:27.2 | Toh bonnet ke andar... / KAUN DEKH / RAHA HAI? | Slowly out, until it is one more taxi on the road with a fire in it |
+| 0:30.3 | THE SENTINEL. | The brochure's render on a studio card, labelled THE SENTINEL · FIRE SUPPRESSION AID |
+| 0:32.0 | Aag aur tezi se / badhti garmi | The sensor module alone, with two tags: Flame, Rising heat |
+| 0:33.6 | DETECT KARTA HAI. | The module in the engine bay, its field of view, a viewfinder that locks on the fire |
+| 0:35.0 | Phone par / ALERT BHEJTA HAI. | A phone by itself: "THE SENTINEL. Fire detected. Engine bay · Module 1" |
+| 0:36.9 | Aur jahan aag hai, wahin... / AUTOMATIC / SUPPRESSION / shuru kar sakta hai. | The whole system in the taxi, then the bay: the mist leaves the module on "suppression" |
+| 0:41.5 | Taaki aapka / POORA DHYAAN... / gaadi safely rokne par rahe. | Both hands on the wheel. Indicators on, the taxi pulls over and the needle falls to zero |
+| 0:45.2 | Kyunki ghar par intezaar / GAADI KA NAHI, | The taxi reaches the house, with the sleigh in the road under it |
+| 0:47.5 | gaadi / CHALANE WALE KA / hota hai. | Parked, from the driver's seat: the curtain moves, the porch lamp comes on |
+| 0:50.0 | This Christmas, / the greatest gift is / COMING HOME / SAFELY. | The door opens and its light reaches the gift on the dashboard |
+| 0:53.2 | MERRY CHRISTMAS / FROM / the logo | A string of bulbs, the shield and the name, "Because every second matters.", WhatsApp +91 79080 54311, thefireknight.in |
+
+What was decided to be able to draw it (each can be changed):
+1. **Overheating, and the brochure's mist.** The fire starts from a hot exhaust manifold, the second half
+   of the client's line, and the module discharges the brochure's water-based fluid. Nothing electrical is
+   drawn in the engine bay, so no water is shown near anything electrical. The mist is one component
+   (`MistCone` in `Taxi.tsx`): the clean agent's vapour would take its place, and the cause of the fire
+   can then be the electrical fault.
+2. **The phone is shown by itself**, so the picture does not say whose it is. What its screen says is
+   illustrative.
+3. **The fire is not shown going out.** The mist covers it and the scene moves on to the driver.
+4. **Nobody is drawn** except the driver's hands on the wheel. The one who waits is a curtain, a porch
+   lamp and a door.
+5. **The sleigh in the road** is a picture idea that is not in the script. It is one property
+   (`sleigh`) in two shots.
+
+When the recording arrives: a sync script writes the same cue names from the word times of the take
+(`scripts/demo_vo_sync.py` is the template), then `scripts/santa_mix.sh` with the voice on top, and a new
+render. Two places to look at then: the picture cuts under the bonnet between "hain" and "aur" (the
+estimate leaves 0.28 s there for the caption to clear), and "The Sentinel." is held for about a second.
+
+To build it again: `python3 scripts/santa_estimate.py`, `scripts/santa_mix.sh`,
+`npx remotion render SantaDriver out/santa-raw.mp4 --codec=h264 --crf=16 --audio-bitrate=192k`, then
+`MIX=public/audio/santa-mix.wav scripts/demo_deliver.sh out/santa-raw.mp4 <file>`. The cover is the still
+`SantaDriverThumbnail`.
