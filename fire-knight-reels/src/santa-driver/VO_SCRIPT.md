@@ -275,7 +275,7 @@ When the recording arrives:
 The scenes were tried on a made-up read, 8% slower and with uneven pauses (24 Dec 2026, one frame every
 1.2 s): the captions stay in their place and the pictures follow their words.
 
-To build the preview again: `python3 scripts/santa_estimate.py`, `scripts/santa_mix.sh`,
-`scripts/render_parts.sh SantaDriver out/santa-raw <cut,cut>` (the script's header explains the cuts), then
-`MIX=public/audio/santa-mix.wav scripts/demo_deliver.sh out/santa-raw-1.mp4,out/santa-raw-2.mp4,... <file>`.
-The cover is the still `SantaDriverThumbnail`.
+To build the preview again: `python3 scripts/santa_estimate.py` (it prints the scene cuts),
+`scripts/santa_mix.sh`, `scripts/render_parts.sh SantaDriver out/santa-raw <the cuts>`, then
+`MIX=public/audio/santa-mix.wav scripts/demo_deliver.sh "$(cat out/santa-raw.parts)" <file>`. The cover is
+the still `SantaDriverThumbnail`.

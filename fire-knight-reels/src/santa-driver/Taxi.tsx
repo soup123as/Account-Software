@@ -508,6 +508,16 @@ export const Taxi: React.FC<TaxiProps> = (p) => {
       </defs>
       <ellipse cx={538} cy={GROUND + 1} rx={376} ry={13} fill="#000" opacity={0.85} filter="url(#txSoft)" />
       <g transform={`translate(0 ${by.toFixed(2)})`}>
+        {/* the wheel housings are dark inside: without them the city lights, the railing and the kerb show through the arches */}
+        {WHEELS.map((wx) => (
+          <path key={wx} d={`M${wx + 71} 1263 A74 74 0 1 0 ${wx - 71} 1263 Z`} fill="#08090b" />
+        ))}
+        {/* and so is the strip where the open front fades into the closed body */}
+        {xf > 0 && (
+          <g clipPath="url(#txClip)">
+            <rect x={350} y={1080} width={50} height={183} fill="#0a0d10" opacity={Math.min(1, xf * 1.3)} />
+          </g>
+        )}
         {/* ---------- under the skin ---------- */}
         {xb > 0 && (
           <g opacity={xb}>

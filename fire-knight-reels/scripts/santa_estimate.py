@@ -181,4 +181,5 @@ print(f"{words} words, {syls} syllables, voice {voice_end:.2f} s ({words / voice
 order = ORDER + ["finish"]
 for a, b in zip(order, order[1:]):
     print(f"  {a:8s} {cuts[a]:6.2f}  {cuts[b] - cuts[a]:5.2f} s  {round((cuts[b] - cuts[a]) * 30):4d} f")
+print("cuts for scripts/render_parts.sh:", ",".join(str(int(cuts[k] * 30 + 0.5)) for k in ORDER[1:]))
 print("product name at", f"{cue['sentinel'] / finish * 100:.0f}% of the reel; the re-hook question at {cue['kaun'] / finish * 100:.0f}%")

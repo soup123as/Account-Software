@@ -339,7 +339,8 @@ export const MiniTruck: React.FC<{ x0: number; t: number; lights?: number; wheel
       <rect x={258} y={1118} width={456} height={6} fill="#fff" opacity={0.7} />
       <rect x={258} y={1190} width={456} height={18} fill="#33383d" />
       <rect x={700} y={1150} width={14} height={34} rx={3} fill={REAL.tailRed} opacity={0.6 + 0.4 * lights} />
-      {/* the cab */}
+      {/* the cab, its wheel housing first (dark, or the street shows through the arch) */}
+      <path d="M166 1263 A69 69 0 1 0 36 1263 Z" fill="#08090b" />
       <path d={CAB} fill="url(#vnBody)" />
       <path d="M20 1124 L52 1102 L112 966 Q118 950 134 949 L230 948" stroke="#fff" strokeWidth={2.8} fill="none" opacity={0.85} />
       <path d="M66 1100 L122 972 L226 968 L226 1096 Z" fill="#0a0c0e" />
