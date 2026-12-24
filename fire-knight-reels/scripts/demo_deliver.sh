@@ -6,6 +6,7 @@
 #   (the raw render: npx remotion render ComodoDemo out/comodo-demo-vo-raw.mp4 --codec=h264 --crf=16 --audio-bitrate=192k)
 #   MIX=<wav> picks the sound: public/audio/demo-mix-vo.wav (voiced, the default) or public/audio/demo-mix.wav
 #   (the same timeline without the voice).
+#   The raw render may be several files joined by commas (scripts/render_parts.sh): they follow each other.
 #
 # Picture: the render is full range; the delivery is tv range with BT.709 tags and faststart.
 #
@@ -22,8 +23,12 @@ RAW=${1:-out/comodo-demo-vo-raw.mp4}
 OUT=${2:-out/TheFireKnight_Comodo_RealDemo_StoreRoom_VO_draft_70s.mp4}
 MIX=${MIX:-public/audio/demo-mix-vo.wav}
 
-ffmpeg -y -v error -i "$RAW" -i "$MIX" -map 0:v -map 1:a \
-  -vf "scale=in_range=pc:out_range=tv,format=yuv420p" \
+IFS=, read -ra PARTS <<< "$RAW"
+IN=(); G=""
+for i in "${!PARTS[@]}"; do IN+=(-i "${PARTS[$i]}"); G+="[$i:v]"; done
+
+ffmpeg -y -v error "${IN[@]}" -i "$MIX" \
+  -filter_complex "${G}concat=n=${#PARTS[@]}:v=1:a=0,scale=in_range=pc:out_range=tv,format=yuv420p[v]" -map "[v]" -map "${#PARTS[@]}:a" \
   -c:v libx264 -preset slow -crf 15 -profile:v high \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
   -c:a aac -b:a 192k -movflags +faststart "$OUT"
