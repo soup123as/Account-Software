@@ -263,9 +263,10 @@ What was decided to be able to draw it (each can be changed):
 5. **The sleigh in the road** is a picture idea that is not in the script. It is one property
    (`sleigh`) in two shots.
 
-When the recording arrives: a sync script writes the same cue names from the word times of the take
-(`scripts/demo_vo_sync.py` is the template), then `scripts/santa_mix.sh` with the voice on top, and a new
-render. Two places to look at then: the picture cuts under the bonnet between "hain" and "aur" (the
+When the recording arrives: save it as `public/audio/vo-santa.mp3`, measure its words with
+`scripts/santa_vo_words.py` (it writes `vo-santa.json`), then `scripts/santa_vo.sh` makes the cue sheet from
+those times and mixes the voice over the bed. Set the composition's default audio to
+`audio/santa-mix-vo.wav`, look at frame sheets of every scene, and render. Two places to look at then: the picture cuts under the bonnet between "hain" and "aur" (the
 estimate leaves 0.28 s there for the caption to clear), and "The Sentinel." is held for about a second.
 
 To build it again: `python3 scripts/santa_estimate.py`, `scripts/santa_mix.sh`,

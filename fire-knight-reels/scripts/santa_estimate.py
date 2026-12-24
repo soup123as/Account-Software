@@ -1,20 +1,26 @@
 """Christmas reel "Har Santa laal kapdon mein nahi aata" x The Sentinel (the client's own script of
 24 Dec 2026, with its product passage rewritten the same day; src/santa-driver/VO_ELEVENLABS.txt):
-the cue sheet BEFORE the client's voiceover exists.
+its cue sheet, estimated before the client's voiceover exists or taken from the recording.
 
-It writes src/santa-driver/timing.ts with one cue per caption word, timed at this client's speaking
-pace. The word model is the one of scripts/demo_estimate.py (a fixed onset per word plus a share per
+It writes src/santa-driver/timing.ts with one cue per caption word. Without a recording the words are
+timed at this client's speaking pace. The word model is the one of scripts/demo_estimate.py (a fixed onset per word plus a share per
 syllable, the last word of a phrase held a little), scaled to their latest take: the Comodo demo script
 was estimated at 60.6 s and read in 68.2 s (23 Dec 2026), so every figure is 1.126 times the old one.
 That take left 0.52 s between sentences on average.
 
 Scenes read their beats with at(scene, cue) and ats(scene, ...cues); scripts/sound_santa.py parses the
-same file. When the recording arrives, a sync script writes the same cue names from the word times of
-the take (scripts/demo_vo_sync.py is the template), so re-syncing is a data edit plus a sound rerun.
+same file. With a recording, --voice reads its word times (a json with "words": [{"cue", "start", "end"}]
+in seconds of the file, one entry for each word of P, and "lead", the silence the mix puts before it) and
+writes the same cue names, so re-syncing is a data edit plus a sound rerun. Nothing here stretches or cuts
+the voice: the scene cuts move to its pauses.
 
-usage: python3 scripts/santa_estimate.py
+usage: python3 scripts/santa_estimate.py                                          the estimate
+       python3 scripts/santa_estimate.py --voice src/santa-driver/vo-santa.json   from a recording
+       add --dry to print the sheet's figures without writing timing.ts
 """
+import json
 import os
+import sys
 
 BASE, PER_SYL, FINAL = 0.09, 0.113, 0.09
 
@@ -84,11 +90,28 @@ HOLD = 2.5  # the end frame also carries the greeting: it arrives in steps and h
 # a scene normally cuts in the middle of the pause before its first word; these cut this long before it
 CUT_BEFORE = {"van": 0.1, "fire": 0.07, "sense": 0.07}
 
+args = sys.argv[1:]
+VOICE = json.load(open(args[args.index("--voice") + 1])) if "--voice" in args else None
+if VOICE:
+    LEAD = float(VOICE.get("lead", 0.0))
+    said = {}
+    for w in VOICE["words"]:
+        if w["cue"]:
+            said[w["cue"]] = [w["start"] + LEAD, w["end"] + LEAD]
+        else:  # "Fire" and "Knight" run on from "The"
+            said[list(said)[-1]][1] = w["end"] + LEAD
+    names = [k for _, ws, _ in P for k, _, _ in ws]
+    assert list(said) == names, "the recording's words are not the script's: %s" % (sorted(set(names) ^ set(said)) or "wrong order")
+    order_ok = [said[k][0] for k in names]
+    assert order_ok == sorted(order_ok), "word times out of order"
+
 t = 0.10
 cue, cuts, lines, words, syls = {}, {}, [], 0, 0
 prev_scene, prev_end = None, 0.0
 sentence, s_start = [], 0.0
 for scene, ws, pause in P:
+    if VOICE:
+        t = said[ws[0][0]][0]
     if scene != prev_scene:
         cuts[scene] = 0.0 if prev_scene is None else round(t - CUT_BEFORE[scene] if scene in CUT_BEFORE else (prev_end + t) / 2, 2)
         prev_scene = scene
@@ -96,8 +119,10 @@ for scene, ws, pause in P:
         s_start = t
     for i, (k, w, syl) in enumerate(ws):
         assert k not in cue, k
-        cue[k] = round(t, 2)
-        t += BASE + PER_SYL * syl + (FINAL if i == len(ws) - 1 and pause is not None else 0)
+        if VOICE:
+            t, e = said[k]
+        cue[k] = round(t, 2 if not VOICE else 3)
+        t = e if VOICE else t + BASE + PER_SYL * syl + (FINAL if i == len(ws) - 1 and pause is not None else 0)
         words += len(w.split())
         syls += syl
     sentence += [w for _, w, _ in ws]
@@ -117,7 +142,9 @@ out = [
     "/**",
     ' * Christmas reel "Har Santa laal kapdon mein nahi aata" x The Sentinel (the client\'s own script of',
     " * 24 Dec 2026; the product passage rewritten the same day) - cue sheet in SECONDS.",
-    f" * ESTIMATED at speaking pace by scripts/santa_estimate.py: no voiceover exists yet ({words} words,",
+    f" * SYNCED by scripts/santa_estimate.py --voice to {VOICE['voice']} ({words} words,"
+    if VOICE
+    else f" * ESTIMATED at speaking pace by scripts/santa_estimate.py: no voiceover exists yet ({words} words,",
     f" * {syls} syllables; voice {voice_end:.2f} s + {HOLD} s end frame = {finish:.2f} s). Every caption word and picture",
     " * event has its own cue, so syncing to the client's recording is a data edit: scenes read their beats",
     " * with at(scene, cue) and ats(scene, ...cues); scripts/sound_santa.py parses this file.",
@@ -148,7 +175,8 @@ out = [
     "",
 ]
 path = os.path.join(os.path.dirname(__file__), "..", "src", "santa-driver", "timing.ts")
-open(path, "w").write("\n".join(out))
+if "--dry" not in args:
+    open(path, "w").write("\n".join(out))
 print(f"{words} words, {syls} syllables, voice {voice_end:.2f} s ({words / voice_end:.2f} words/s), reel {finish:.2f} s, {len(cue)} cues")
 order = ORDER + ["finish"]
 for a, b in zip(order, order[1:]):
