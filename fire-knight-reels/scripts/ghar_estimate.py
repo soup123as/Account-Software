@@ -38,7 +38,7 @@ SPEC = [
     ),
     ("m", "@remote Ghar:1 par:1 nahi:2 ho?:1 /0.3/ Phone:1 se:1 /-/ live:1 system:2 status:2 /-/ check:1 karo,:2 /0.26/ aur:1 zaroorat:3 padne:2 par:1 /-/ remotely:3 activate:3 /-/ bhi:1 kar:1 sakte:2 ho.:1", 0.6),
     ("n", "@exit Emergency:4 mein:1 aapka:2 kaam:1 /-/ safely:2 bahar:2 nikalna:3 hai,:1 /0.26/ samaan:2 bachana:3 nahi.:2", 0.62),
-    ("o", "@emi Ghar:1 ki:1 EMI:3 /-/ khatam:2 hone:2 mein:1 /-/ saal:1 lagte:2 hain.:1 /0.5/ Aag:1 /-/ EMI:3 khatam:2 hone:2 ka:1 /-/ intezaar:3 nahi:2 karti.:2", 0.7),
+    ("o", "@emi Ghar:1 ki:1 EMI:3 /-/ khatam:2 hone:2 mein:1 /-/ saal:1 lagte:2 hain.:1 /0.5/ Agar:2 EMI:3 khatam:2 hone:2 /-/ se:1 pehle:2 /0.15/ ghar:1 hi:1 khatam:2 /-/ ho:1 jaye:2 toh?:1", 0.7),
     ("p", "@end The:1 Fire:2 Knight.:1", 0.0),
 ]
 HOLD = 2.6  # the end frame: logo, line, WhatsApp

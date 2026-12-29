@@ -90,6 +90,10 @@ export const ActRun: React.FC = () => {
 /* The things somebody would grab, on a table from above, lit by the   */
 /* fire. Each is noticed on its word.                                  */
 /* ------------------------------------------------------------------ */
+/** A solid dark field behind the caption stack, for close shots where a thing on the table would reach up behind the words. */
+const Field: React.FC<{ o?: number }> = ({ o = 1 }) =>
+  o <= 0 ? null : <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 880, opacity: o, background: "linear-gradient(180deg, #000 0px, #000 700px, rgba(0,0,0,0) 880px)" }} />;
+
 const C_ALL: Cam = { z: 1, cx: 540, cy: 1110, ay: 1090 };
 const C_PHONE: Cam = { z: 1.5, cx: PHONE.x, cy: PHONE.y, ay: 1090 };
 const C_DRAWER: Cam = { z: 1.3, cx: DRAWER.x, cy: DRAWER.y, ay: 1080 };
@@ -119,6 +123,7 @@ export const ActTable: React.FC = () => {
         <Table t={f} fire={1} lit={{ laptop: on(b[0]), keys: on(b[1]), phone: on(b[6]), drawer: on(c[0] - 6, 0.2), file: on(d[0] - 6, 0.2) }} emi={prog(f, b[8] - ON_LEAD, b[8] + 8, E.out)} />
       </Shot>
       <TopFade to={800} />
+      <Field o={prog(f, b[7] - 8, b[8] + 6) * (1 - prog(f, toMummy - 9, toMummy + 4))} />
       <Stack top={380}>
         <TypeOn words={["Laptop?", "Locker", "ki", "chaabi?"]} heard={b.slice(0, 4)} out={o2} color={C.fa} />
         <Display words={["YA", "WOH", { w: "IPHONE", c: C.gold }]} heard={b.slice(4, 7)} out={o2} />
@@ -551,18 +556,18 @@ export const ActExit: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 15 EMI - "Ghar ki EMI khatam hone mein saal lagte hain. Aag EMI     */
-/* khatam hone ka intezaar nahi karti."                                */
-/* The phone, close, with the home loan's reminder. On "Aag" the       */
-/* firelight of the first frame comes back across the table.           */
+/* 15 EMI - "Ghar ki EMI khatam hone mein saal lagte hain. Agar EMI    */
+/* khatam hone se pehle ghar hi khatam ho jaye toh?"                   */
+/* The phone, close, with the home loan's reminder. On "se pehle" the  */
+/* firelight of the first frames comes back across the table.          */
 /* ------------------------------------------------------------------ */
 export const ActEmi: React.FC = () => {
   const f = useCurrentFrame();
-  const o = w("emi", "o", 1, 17);
+  const o = w("emi", "o", 1, 21);
   const LEN = G_LEN.emi;
   let cam = push(C_PHONE, f, 0, o[9] - 6, 0.04);
-  cam = move(cam, { z: 1.2, cx: 660, cy: 1190, ay: 1090 }, f, o[9] - 6, o[14] + 10);
-  const fire = prog(f, o[9] - 4, o[9] + 16, E.inOut);
+  cam = move(cam, { z: 1.2, cx: 660, cy: 1190, ay: 1090 }, f, o[9] - 6, o[16] + 10);
+  const fire = prog(f, o[13] - 4, o[15] + 10, E.inOut);
   const o1 = leave(o[9], true);
   return (
     <AbsoluteFill style={{ background: C.black }}>
@@ -570,15 +575,17 @@ export const ActEmi: React.FC = () => {
         <Table t={f + 1000} loan="home" cool={0.35 * (1 - fire)} fire={fire} lit={{ phone: 1, laptop: 0.5, keys: 0.5 }} emi={prog(f, o[2] - ON_LEAD, o[2] + 8, E.out)} />
       </Shot>
       <TopFade to={800} />
+      <Field />
       <Stack top={380}>
         <TypeOn words={["Ghar", "ki", "EMI"]} heard={o.slice(0, 3)} out={o1} color={C.fa} />
         <TypeOn words={["khatam", "hone", "mein"]} heard={o.slice(3, 6)} out={o1} color={C.fa} />
         <Display words={[{ w: "SAAL", c: C.gold }, "LAGTE", "HAIN."]} heard={o.slice(6, 9)} out={o1} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Aag", "EMI", "khatam", "hone", "ka"]} heard={o.slice(9, 14)} out={LEN - 7} color={C.fa} />
-        <Display words={[{ w: "INTEZAAR", c: C.gold }]} heard={o.slice(14, 15)} out={LEN - 7} />
-        <Display words={["NAHI", "KARTI."]} heard={o.slice(15, 17)} out={LEN - 7} />
+        <TypeOn words={["Agar", "EMI", "khatam", "hone"]} heard={o.slice(9, 13)} out={LEN - 7} color={C.fa} />
+        <TypeOn words={["se", "pehle"]} heard={o.slice(13, 15)} out={LEN - 7} color={C.fa} />
+        <Display words={[{ w: "GHAR", c: C.gold }, "HI", "KHATAM"]} heard={o.slice(15, 18)} out={LEN - 7} />
+        <TypeOn words={["ho", "jaye", "toh?"]} heard={o.slice(18, 21)} out={LEN - 7} color={C.fa} />
       </Stack>
     </AbsoluteFill>
   );

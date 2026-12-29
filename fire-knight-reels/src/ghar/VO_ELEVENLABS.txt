@@ -26,6 +26,6 @@ Ghar par nahi ho? Phone se live system status check karo, aur zaroorat padne par
 
 Emergency mein aapka kaam safely bahar nikalna hai, samaan bachana nahi.
 
-Ghar ki EMI khatam hone mein saal lagte hain. Aag EMI khatam hone ka intezaar nahi karti.
+Ghar ki EMI khatam hone mein saal lagte hain. Agar EMI khatam hone se pehle ghar hi khatam ho jaye toh?
 
 The Fire Knight.

@@ -8,7 +8,7 @@ are good." It is used word for word: the captions on screen are the script's wor
 |---|---|
 | Viewer | Anyone with a home and an EMI |
 | Product | The Protector (ceiling unit), named at 53% of the reel |
-| Length | 183 words. Preview 71.9 s on estimated timing (2.64 words a second), no voice yet |
+| Length | 186 words. Preview about 72 s on estimated timing (2.64 words a second), no voice yet |
 | The fire | A candle in a power cut; the breeze carries the curtain's edge to it. Nothing electrical is in that corner, because the Protector's agent is water-based |
 | Composition | `GharEmi` (`src/ghar/`), cue sheet `timing.ts` written by `scripts/ghar_estimate.py` |
 | Sound | `scripts/ghar_mix.sh` → `public/audio/ghar-mix.wav` (bed and effects, −14 LUFS) |
@@ -33,7 +33,7 @@ are good." It is used word for word: the captions on screen are the script's wor
 | aur automatically fire suppression activate kar sakta hai. | Siren and light, then mist onto the curtain; flames knocked down, steam |
 | Ghar par nahi ho? Phone se live system status check karo, aur zaroorat padne par remotely activate bhi kar sakte ho. | The locked flat door; the phone's unit screen, the button pressed on "activate" |
 | Emergency mein aapka kaam safely bahar nikalna hai, samaan bachana nahi. | The table again: a door's light falls across it, the things stay in the dark |
-| Ghar ki EMI khatam hone mein saal lagte hain. Aag EMI khatam hone ka intezaar nahi karti. | The phone with the home-loan reminder; the firelight returns on "Aag" |
+| Ghar ki EMI khatam hone mein saal lagte hain. Agar EMI khatam hone se pehle ghar hi khatam ho jaye toh? | The phone with the home-loan reminder; the firelight returns on "se pehle". The second sentence is the client's change of 29 Dec (it was "Aag EMI khatam hone ka intezaar nahi karti.") |
 | The Fire Knight. | Logo, tagline, WhatsApp, site |
 
 ## To confirm with the client

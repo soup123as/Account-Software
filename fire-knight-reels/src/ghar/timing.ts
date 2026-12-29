@@ -1,8 +1,8 @@
 /**
  * Home reel "Sabse pehle kya lekar bhagoge?" x The Protector (the client's own script of 29 Dec 2026)
  * - cue sheet in SECONDS.
- * ESTIMATED at speaking pace by scripts/ghar_estimate.py: no voiceover exists yet (183 words,
- * 318 syllables; voice 69.25 s + 2.6 s end frame = 71.87 s). A cue is its line's letter and
+ * ESTIMATED at speaking pace by scripts/ghar_estimate.py: no voiceover exists yet (187 words,
+ * 322 syllables; voice 70.31 s + 2.6 s end frame = 72.90 s). A cue is its line's letter and
  * the word's number in the line. Scenes read their beats with at(scene, cue) and w(scene, line, from, to);
  * scripts/sound_ghar.py parses this file.
  *
@@ -20,8 +20,8 @@
  *  39.77-49.84  Aag detect karte hi phone par instant alert bhejta hai, suppression se pehle insurance evidence ke liye photo capture karta hai aur automatically fire suppression activate kar sakta hai.
  *  50.44-56.89  Ghar par nahi ho? Phone se live system status check karo, aur zaroorat padne par remotely activate bhi kar sakte ho.
  *  57.49-61.52  Emergency mein aapka kaam safely bahar nikalna hai, samaan bachana nahi.
- *  62.14-67.74  Ghar ki EMI khatam hone mein saal lagte hain. Aag EMI khatam hone ka intezaar nahi karti.
- *  68.44-69.25  The Fire Knight.
+ *  62.14-68.79  Ghar ki EMI khatam hone mein saal lagte hain. Agar EMI khatam hone se pehle ghar hi khatam ho jaye toh?
+ *  69.49-70.31  The Fire Knight.
  */
 export const CUE = {
   a1: 0.1,
@@ -197,19 +197,23 @@ export const CUE = {
   o8: 64.02,
   o9: 64.33,
   o10: 65.12,
-  o11: 65.33,
-  o12: 65.76,
-  o13: 66.07,
-  o14: 66.39,
-  o15: 66.59,
-  o16: 67.02,
-  o17: 67.34,
-  p1: 68.44,
-  p2: 68.65,
-  p3: 68.96,
-  tag: 69.44,
-  num: 69.94,
-  end: 71.8667,
+  o11: 65.44,
+  o12: 65.87,
+  o13: 66.19,
+  o14: 66.5,
+  o15: 66.7,
+  o16: 67.26,
+  o17: 67.46,
+  o18: 67.67,
+  o19: 67.98,
+  o20: 68.19,
+  o21: 68.5,
+  p1: 69.49,
+  p2: 69.7,
+  p3: 70.01,
+  tag: 70.49,
+  num: 70.99,
+  end: 72.9,
 } as const;
 
 /** Scene cut points (seconds), each in a pause in the voice or just before its word. */
@@ -231,8 +235,8 @@ const CUTS = {
   remote: 50.14,
   exit: 57.19,
   emi: 61.83,
-  end: 68.09,
-  finish: 71.8667,
+  end: 69.14,
+  finish: 72.9,
 } as const;
 
 type K = Exclude<keyof typeof CUTS, "finish">;

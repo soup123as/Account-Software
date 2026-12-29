@@ -271,7 +271,7 @@ act = Q["l23"] - 3 * FR  # siren and light
 go = Q["l25"] - 2 * FR  # the mist
 press = Q["m17"] - 2 * FR  # the Activate button
 door = Q["n6"] - 4 * FR  # the door's light
-back = Q["o10"] - 4 * FR  # the firelight returns
+back = Q["o14"] - 4 * FR  # the firelight returns
 
 # ---------------- score: a dark pad; it stops on "ek second", and turns warm on the logo ----------------
 BAR = 2.4
@@ -304,13 +304,13 @@ def curve(points):
 dark_g = curve([
     (0, 0.2), (0.6, 0.3), (S("grab"), 0.3), (S("mummy"), 0.26), (S("papa"), 0.26), (rew - 0.15, 0.24), (rew + 0.2, 0.0), (Q["e6"], 0.0), (S("save"), 0.2), (S("build"), 0.24),
     (Q["h5"], 0.3), (S("ext"), 0.2), (S("burn"), 0.22), (Q["j11"], 0.34), (S("product") - 0.35, 0.3), (S("product") - 0.05, 0.04), (Q["k6"], 0.5), (S("detect"), 0.32),
-    (S("photo"), 0.3), (act, 0.3), (go + 0.4, 0.42), (S("remote"), 0.3), (S("exit"), 0.28), (Q["n9"], 0.2), (S("emi"), 0.24), (back, 0.26), (Q["o15"], 0.36), (S("end") - 0.3, 0.22), (S("end") + 0.5, 0.0), (DUR, 0.0),
+    (S("photo"), 0.3), (act, 0.3), (go + 0.4, 0.42), (S("remote"), 0.3), (S("exit"), 0.28), (Q["n9"], 0.2), (S("emi"), 0.24), (back, 0.26), (Q["o16"], 0.36), (S("end") - 0.3, 0.22), (S("end") + 0.5, 0.0), (DUR, 0.0),
 ])
 warm_g = curve([(0, 0.0), (S("end") - 0.3, 0.0), (Q["p2"], 0.5), (DUR - 0.5, 0.34), (DUR, 0.0)])
 drone = norm(np.sin(2 * np.pi * 36.7 * tt) + 0.5 * np.sin(2 * np.pi * 55 * tt + 0.7))
 drone_g = curve([
     (0, 0.16), (S("grab"), 0.12), (rew, 0.12), (rew + 0.2, 0.03), (S("save"), 0.04), (S("build"), 0.05), (Q["h5"], 0.2), (S("ext"), 0.05), (S("burn"), 0.1), (ignite, 0.18),
-    (Q["j11"], 0.34), (S("product") - 0.3, 0.3), (S("product"), 0.05), (S("detect"), 0.16), (act, 0.2), (go + 1.0, 0.1), (S("remote"), 0.06), (S("exit"), 0.05), (back, 0.08), (Q["o15"], 0.3), (S("end"), 0.06), (DUR, 0.0),
+    (Q["j11"], 0.34), (S("product") - 0.3, 0.3), (S("product"), 0.05), (S("detect"), 0.16), (act, 0.2), (go + 1.0, 0.1), (S("remote"), 0.06), (S("exit"), 0.05), (back, 0.08), (Q["o16"], 0.3), (S("end"), 0.06), (DUR, 0.0),
 ])
 if not SFX_ONLY:
     mus = bed(chords, 0.0, S("end") + 0.6) * dark_g * 0.32 + bed(warm, S("end") - 0.4, DUR) * warm_g * 0.32 + drone * drone_g
@@ -439,9 +439,9 @@ put(beep(1568, 0.09), Q["o3"] - 2 * FR, 0.08, 0.15)
 put(beep(2093, 0.14), Q["o3"] + 2 * FR, 0.08, 0.15)
 hit("o7", 0.42)
 put(whoosh(1.1, 90, 1800, 0.5), back, 0.2, -0.4)
-firebed(back, S("end") - 0.1, [(back, 0.0), (Q["o12"], 0.8), (Q["o17"], 1.0), (S("end") - 0.1, 0.5)], 0.15, -0.35)
-put(boom(2.0), Q["o15"] - 0.1, 0.5)
-hit("o16", 0.44, 52)
+firebed(back, S("end") - 0.1, [(back, 0.0), (Q["o16"], 0.8), (Q["o18"], 1.0), (S("end") - 0.1, 0.5)], 0.15, -0.35)
+put(boom(2.0), Q["o16"] - 0.1, 0.5)
+hit("o18", 0.44, 52)
 
 # ---------------- 16 end ----------------
 put(whoosh(0.8, 150, 3600, 0.7), S("end") - 0.15, 0.2)
