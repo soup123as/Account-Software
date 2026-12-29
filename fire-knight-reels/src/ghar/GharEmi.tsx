@@ -9,15 +9,15 @@ import { ActBurn, ActEmi, ActEnd, ActExit, ActExt, ActProduct, ActRemote, ActRes
 import { G_LEN } from "./timing";
 
 export type GharProps = { showSafe: boolean; audio: string | null };
-export const gharDefaults: GharProps = { showSafe: false, audio: "audio/ghar-mix.wav" };
+export const gharDefaults: GharProps = { showSafe: false, audio: "audio/ghar-mix-vo.wav" };
 
 /**
  * Home reel, the client's own script of 29 Dec 2026: "Agar ghar mein aag lagi, toh sabse pehle kya lekar
  * bhagoge?" x The Protector. The things on a table that somebody would grab, the years they took, the
  * candle and the curtain, the unit on the ceiling, and the table again: you leave, the things stay.
  *
- * Every caption word and picture event sits on a cue of ./timing.ts. Until the client's recording arrives
- * those times are an estimate at speaking pace (scripts/ghar_estimate.py).
+ * Every caption word and picture event sits on a cue of ./timing.ts, which holds the word times of the
+ * client's voiceover (scripts/ghar_vo.sh).
  */
 export const GharEmi: React.FC<GharProps> = ({ showSafe, audio }) => {
   const S = TransitionSeries.Sequence;

@@ -44,6 +44,14 @@ SPEC = [
 HOLD = 2.6  # the end frame: logo, line, WhatsApp
 CUT_BEFORE = 0.07  # a scene that starts in the middle of a phrase cuts this long before its word
 
+# --voice <json>: the times of a recording (scripts/ghar_vo_words.py) instead of the estimate
+VOICE = None
+if "--voice" in sys.argv:
+    import json
+    VOICE = json.load(open(sys.argv[sys.argv.index("--voice") + 1]))
+    _lead = VOICE["lead"]
+    _wt = [x + _lead for x in VOICE["words"]]
+    _pz = [(a + _lead, b + _lead) for a, b in VOICE["pauses"]]
 t = 0.10
 cue, cuts, order, lines = {}, {}, [], []
 words = syls = 0
@@ -67,6 +75,10 @@ for letter, text, after in SPEC:
             continue
         w, syl = tok.rsplit(":", 1)
         n += 1
+        if VOICE:
+            t = _wt[words]
+            _gap = [(a, b) for a, b in _pz if b <= t + 0.06 and b >= t - 0.12]
+            prev_end = _gap[0][0] if _gap else t  # where the voice stopped before this word, if a pause precedes it
         if pending_scene:
             first = not order
             cuts[pending_scene] = 0.0 if first else round((prev_end + t) / 2 if t - prev_end > 0.12 else t - CUT_BEFORE, 2)
@@ -82,6 +94,8 @@ for letter, text, after in SPEC:
         said.append(w)
     t += FINAL
     prev_end = t
+    if VOICE and letter == "p":
+        prev_end = t = VOICE["end"] + _lead
     lines.append(f" * {s_start:6.2f}-{t:5.2f}  {' '.join(said)}")
     t += after
 voice_end = prev_end
@@ -95,7 +109,7 @@ out = [
     "/**",
     ' * Home reel "Sabse pehle kya lekar bhagoge?" x The Protector (the client\'s own script of 29 Dec 2026)',
     " * - cue sheet in SECONDS.",
-    f" * ESTIMATED at speaking pace by scripts/ghar_estimate.py: no voiceover exists yet ({words} words,",
+    (f" * TIMED TO THE CLIENT'S VOICEOVER (public/audio/vo-ghar.mp3, word times in src/ghar/vo-ghar.json; {words} words," if VOICE else f" * ESTIMATED at speaking pace by scripts/ghar_estimate.py: no voiceover exists yet ({words} words,"),
     f" * {syls} syllables; voice {voice_end:.2f} s + {HOLD} s end frame = {finish:.2f} s). A cue is its line's letter and",
     " * the word's number in the line. Scenes read their beats with at(scene, cue) and w(scene, line, from, to);",
     " * scripts/sound_ghar.py parses this file.",
