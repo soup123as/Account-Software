@@ -11,7 +11,8 @@ phrase, which model word each script word is (the model splits some words and jo
 by hand where two words came out as one. The first word of a phrase takes the phrase's own start (where the
 level rises out of the pause), which is more exact than the model's first character.
 
-The take (29 Dec 2026, ElevenLabs, 65.02 s, 23 phrases) says the script of src/ghar/VO_ELEVENLABS.txt word
+The take in use is the client's second of 29 Dec 2026 (ElevenLabs, 63.71 s, 29 phrases; the first was 65.02 s
+in 23 phrases and MAP was written again from nothing). It says the script of src/ghar/VO_ELEVENLABS.txt word
 for word. The model's times are a first placement, good to about a tenth of a second; captions lead their
 word by one to three frames. A new take has its own phrases: run the list again and write MAP again.
 """
@@ -23,29 +24,35 @@ BACK = 0.03  # a character's spike sits about this long after its sound begins
 LEAD = 0.2  # silence the mix puts before the recording (scripts/ghar_vo.sh)
 I = None  # identity: script word k is model word k
 MAP = [
-    list(range(11)),  # ... bhagoge (the model writes it as two words)
+    I,
+    [0, 1, 2, 3, 4, 5],  # bhagoge is two model words
     I,
     I,
     [0, 1, 2, 3, 5, 8, 9, 10, 11, 12],  # jiski = two model words, EMI = three
-    [0, 8.87, 1, 2, 3, 4, 5, 6, 7, 8],  # "Mummy ko" came out as one word
     I,
-    [0, 13.74, 1],  # "Lekin ek" as one word
     I,
-    [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11],  # kitni = two model words
+    I,
+    I,
+    I,
+    I,
     [0, 1, 2, 4, 5, 6, 7, 8],  # ek-ek
     I,
     I,
     I,
-    [0, 1, 2, 3, 4, 30.19, 5, 6, 7, 8, 9, 11, 12, 13],  # "aag ka" as one word; kya-kya is one script word
+    I,
+    [0, 1, 2, 4, 5, 6],  # kya-kya is one script word
     I,
     I,
     I,
     I,
     I,
-    [0, 1, 2, 4, 5, 7, 8, 9],  # aapka, safely: two model words each
+    [0, 46.24, 1, 2, 3, 4, 47.62],  # "Phone se" and "check karo" each came out as one word
     I,
-    [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],  # EMI twice
+    [0, 1, 2, 3, 4, 6, 7, 8],  # safely = two model words
     I,
+    I,
+    I,
+    [0, 1, 63.2],  # "Fire Knight" as one word
 ]
 ph = json.load(open(sys.argv[1]))
 assert len(ph) == len(MAP), (len(ph), len(MAP))

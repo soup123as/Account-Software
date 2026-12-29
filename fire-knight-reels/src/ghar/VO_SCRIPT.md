@@ -8,7 +8,7 @@ are good." It is used word for word: the captions on screen are the script's wor
 |---|---|
 | Viewer | Anyone with a home and an EMI |
 | Product | The Protector (ceiling unit), named at 53% of the reel |
-| Length | 187 words. Reel 67.4 s, timed to the client's voiceover of 29 Dec 2026 (65.0 s, `public/audio/vo-ghar.mp3`) |
+| Length | 187 words. Reel 66.5 s, timed to the client's second voiceover take of 29 Dec 2026 (63.7 s, `public/audio/vo-ghar.mp3`; the first take, 65.0 s, gave a 67.4 s reel) |
 | The fire | A candle in a power cut; the breeze carries the curtain's edge to it. Nothing electrical is in that corner, because the Protector's agent is water-based |
 | Composition | `GharEmi` (`src/ghar/`), cue sheet `timing.ts` written by `scripts/ghar_estimate.py` |
 | Sound | `scripts/ghar_vo.sh` → `public/audio/ghar-mix-vo.wav` (the voice as recorded, bed and effects ducked under it, −14 LUFS). `scripts/ghar_mix.sh` is the bed alone |
@@ -41,7 +41,7 @@ are good." It is used word for word: the captions on screen are the script's wor
 - The phone screens (bank reminder, alert, unit screen) are illustrative; no real app is copied.
 
 ## The voiceover sync
-The take says the script word for word (23 phrases). `scripts/ghar_vo_list.py` writes each phrase with a
+The take in use (the second) says the script word for word (29 phrases). `scripts/ghar_vo_list.py` writes each phrase with a
 time per word, `scripts/ghar_vo_words.py` maps them to the script's 187 words (`src/ghar/vo-ghar.json`),
 and `scripts/ghar_vo.sh` writes `timing.ts` from that file, rebuilds the bed on the new times and mixes
 the voice on top. The word times are the speech model's placement (good to about a tenth of a second),
