@@ -5,7 +5,7 @@ import { TransitionSeries } from "@remotion/transitions";
 import { C } from "../fk/theme";
 import { Grain, SafeGuide, Vignette } from "../fk/ui";
 import { Bloom, Dip } from "../OperatorAkela";
-import { ActBurn, ActEmi, ActEnd, ActExit, ActExt, ActProduct, ActRemote, ActRespond, ActRoom, ActSave, ActTable, RESPOND_LEN, ROOM_LEN, TABLE_LEN } from "./scenes";
+import { ActBurn, ActEmi, ActEnd, ActExit, ActExt, ActProduct, ActRemote, ActRespond, ActRewind, ActRoom, ActRun, ActSave, ActTable, RESPOND_LEN, ROOM_LEN, TABLE_LEN } from "./scenes";
 import { G_LEN } from "./timing";
 
 export type GharProps = { showSafe: boolean; audio: string | null };
@@ -25,8 +25,20 @@ export const GharEmi: React.FC<GharProps> = ({ showSafe, audio }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.black }}>
       <TransitionSeries>
-        <S name="1-5 Table" durationInFrames={TABLE_LEN}>
+        <S name="1 Run" durationInFrames={G_LEN.hook}>
+          <ActRun />
+        </S>
+        <O durationInFrames={10}>
+          <Dip />
+        </O>
+        <S name="2-4 Table" durationInFrames={TABLE_LEN}>
           <ActTable />
+        </S>
+        <O durationInFrames={10}>
+          <Dip />
+        </O>
+        <S name="5 Rewind" durationInFrames={G_LEN.why}>
+          <ActRewind />
         </S>
         <O durationInFrames={14}>
           <Dip />

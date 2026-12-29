@@ -261,7 +261,8 @@ def creak(d=0.8):
 
 
 # picture events, as src/ghar/scenes.tsx computes them
-calm = Q["e2"]  # "ek second": the firelight stops
+calm = Q["e5"]  # the rewind has finished: the room is as it was
+rew = Q["e2"] - 3 * FR  # "ek second": the shot stops and runs backwards
 ignite = Q["j5"] - 2 * FR  # the curtain catches
 lock = Q["l2"] - 3 * FR  # the viewfinder
 banner = Q["l8"] - 2 * FR  # the phone's alert
@@ -301,14 +302,14 @@ def curve(points):
 
 
 dark_g = curve([
-    (0, 0.2), (0.6, 0.3), (S("grab"), 0.3), (S("mummy"), 0.26), (S("papa"), 0.26), (calm - 0.15, 0.24), (calm + 0.2, 0.0), (Q["e6"], 0.0), (S("save"), 0.2), (S("build"), 0.24),
+    (0, 0.2), (0.6, 0.3), (S("grab"), 0.3), (S("mummy"), 0.26), (S("papa"), 0.26), (rew - 0.15, 0.24), (rew + 0.2, 0.0), (Q["e6"], 0.0), (S("save"), 0.2), (S("build"), 0.24),
     (Q["h5"], 0.3), (S("ext"), 0.2), (S("burn"), 0.22), (Q["j11"], 0.34), (S("product") - 0.35, 0.3), (S("product") - 0.05, 0.04), (Q["k6"], 0.5), (S("detect"), 0.32),
     (S("photo"), 0.3), (act, 0.3), (go + 0.4, 0.42), (S("remote"), 0.3), (S("exit"), 0.28), (Q["n9"], 0.2), (S("emi"), 0.24), (back, 0.26), (Q["o15"], 0.36), (S("end") - 0.3, 0.22), (S("end") + 0.5, 0.0), (DUR, 0.0),
 ])
 warm_g = curve([(0, 0.0), (S("end") - 0.3, 0.0), (Q["p2"], 0.5), (DUR - 0.5, 0.34), (DUR, 0.0)])
 drone = norm(np.sin(2 * np.pi * 36.7 * tt) + 0.5 * np.sin(2 * np.pi * 55 * tt + 0.7))
 drone_g = curve([
-    (0, 0.16), (S("grab"), 0.12), (calm, 0.12), (calm + 0.2, 0.03), (S("save"), 0.04), (S("build"), 0.05), (Q["h5"], 0.2), (S("ext"), 0.05), (S("burn"), 0.1), (ignite, 0.18),
+    (0, 0.16), (S("grab"), 0.12), (rew, 0.12), (rew + 0.2, 0.03), (S("save"), 0.04), (S("build"), 0.05), (Q["h5"], 0.2), (S("ext"), 0.05), (S("burn"), 0.1), (ignite, 0.18),
     (Q["j11"], 0.34), (S("product") - 0.3, 0.3), (S("product"), 0.05), (S("detect"), 0.16), (act, 0.2), (go + 1.0, 0.1), (S("remote"), 0.06), (S("exit"), 0.05), (back, 0.08), (Q["o15"], 0.3), (S("end"), 0.06), (DUR, 0.0),
 ])
 if not SFX_ONLY:
@@ -331,9 +332,9 @@ def firebed(t0, t1, pts, gain, pan=0.0):
 
 # ---------------- 1-5 table: a fire somewhere in the house ----------------
 put(thud(48, 28, 0.9, 0.15), 0.02, 0.5)
-firebed(0.0, calm + 0.25, [(0, 1.0), (S("grab"), 0.7), (S("mummy"), 0.55), (calm - 0.1, 0.5), (calm + 0.25, 0.0)], 0.13, -0.35)
-for i in range(4):  # the pulse of the poster
-    put(thud(46, 30, 0.4, 0.05), 0.55 + i * 0.82, 0.2 - 0.03 * i)
+firebed(0.0, calm + 0.25, [(0, 1.0), (S("grab") - 0.1, 1.0), (S("grab") + 0.2, 0.6), (S("why") - 0.1, 0.5), (S("why") + 0.2, 1.0), (rew, 1.0), (calm, 0.0), (calm + 0.25, 0.0)], 0.13, -0.35)
+for i in range(6):  # bare feet on the floor: one step every 125 px of the run (src/ghar/scenes.tsx: RUN_X, STRIDE)
+    put(thud(110, 60, 0.14, 0.5), (9.7 + 20.16 * i) * FR, 0.2 - 0.02 * i, -0.1 - 0.12 * i)
 blip(1175, 0.06, -0.1)(Q["b1"])  # laptop
 put(clank(), Q["b2"] + 2 * FR, 0.05, -0.3)  # the keys
 put(tick(4100, 0.05), Q["b4"], 0.06, -0.3)
@@ -347,8 +348,12 @@ hit("c7", 0.42)
 put(whoosh(0.75, 160, 3600, 0.55), S("papa") - 9 * FR, 0.2, 0.2)
 put(cloth(0.4), Q["d5"] - 4 * FR, 0.05)  # paper
 hit("d5", 0.44)
-put(powerdown(0.9), calm - 3 * FR, 0.07)
-put(whoosh(1.5, 90, 2200, 0.6), Q["e1"] + 4 * FR, 0.14)  # the pull back
+d_w = calm - rew
+wt = t_(d_w)
+put(norm(np.sin(2 * np.pi * np.cumsum(1500 - 1100 * wt / d_w) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 34 * wt))) * adsr(len(wt), 0.04, 0.1), rew, 0.045)  # the tape runs back
+put(norm(band(rng.standard_normal(len(wt)), 900, 7000)) * adsr(len(wt), 0.05, 0.12), rew, 0.06)
+put(click(2200, 0.04), rew, 0.3)
+put(click(1500, 0.05), calm, 0.3)
 put(boom(1.8), Q["e6"] - 0.1, 0.42)
 hit("e8", 0.36, 54)
 

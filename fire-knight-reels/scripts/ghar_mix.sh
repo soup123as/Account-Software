@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 RAW=public/audio/ghar-raw.wav
 MIX=public/audio/ghar-mix.wav
-G=${G:-7.9}
+G=${G:-8.8}
 
 python3 scripts/sound_ghar.py "$RAW"
 ffmpeg -y -loglevel error -i "$RAW" -af "volume=${G}dB,alimiter=limit=0.74:attack=4:release=80:level=disabled" -c:a pcm_s16le -ar 48000 "$MIX"

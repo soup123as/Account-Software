@@ -17,11 +17,11 @@ are good." It is used word for word: the captions on screen are the script's wor
 
 | Line | Picture |
 |---|---|
-| Agar ghar mein aag lagi, toh sabse pehle kya lekar bhagoge? | A table from above in firelight: laptop, keys, phone. The poster frame |
-| Laptop? Locker ki chaabi? Ya woh iPhone jiski EMI abhi bhi chal rahi hai? | Each lights on its word; push to the phone, the bank's EMI reminder drops on "EMI" |
+| Agar ghar mein aag lagi, toh sabse pehle kya lekar bhagoge? | The living room, its curtain alight, and somebody running out with a laptop held to the chest. The poster frame (client's request, 29 Dec) |
+| Laptop? Locker ki chaabi? Ya woh iPhone jiski EMI abhi bhi chal rahi hai? | A table from above in firelight: each thing lights on its word; push to the phone, the bank's EMI reminder drops on "EMI" |
 | Mummy ko toh almari mein rakhe sone ki tension hogi. | The locker drawer: necklace, bangles |
 | Papa ko ghar ke documents ki. | The file "Ghar ke documents" |
-| Lekin ek second… aisi situation aaye hi kyun? | Pull back over all five; the firelight stops on "ek second" |
+| Lekin ek second… aisi situation aaye hi kyun? | The run again; on "ek second" it stops and plays backwards: the runner goes back, the fire shrinks into the curtain, the room is as it was (client's request) |
 | Saalon tak paise bachaye, kitni cheezein khareedne se pehle budget dekha. | Gullak (a coin goes in) and the budget diary writing itself |
 | Ghar ki ek-ek cheez banane mein saal lage. | The living room: its things light one by one |
 | Aur unhe khone mein kitna waqt lagega? | Firelight comes into the room |

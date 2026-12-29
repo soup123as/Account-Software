@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { Handset } from "../call/Handset";
 import { C, E, FONT, SAFE, TYPE, ip, noise1, prog } from "../fk/theme";
 import { Display, Label, Reticle, Stack, TypeOn } from "../fk/ui";
-import { Cam, CamView, toScreen } from "../shop/fx";
+import { Cam, CamView, Flame, Smoke, toScreen } from "../shop/fx";
 import { Phone } from "../shop/Phone";
 import { TopFade } from "../shop/scenes1";
 import { Door } from "../taala/Door";
@@ -11,65 +11,114 @@ import { EXT, Living } from "../taala/Living";
 import { ALL_C, DOOR_WIDE, EXT_C } from "../taala/cams";
 import { CATCH, Corner } from "./Corner";
 import { DRAWER, FILE, PHONE, Table } from "./Table";
+import { Runner } from "./Runner";
 import { ON_LEAD, Shot, Tick, leave, move, push } from "./kit";
 import { G_LEN, G_START, w } from "./timing";
 
 /* ------------------------------------------------------------------ */
-/* 1-5 TABLE - "Agar ghar mein aag lagi, toh sabse pehle kya lekar     */
-/* bhagoge? Laptop? Locker ki chaabi? Ya woh iPhone jiski EMI abhi bhi */
-/* chal rahi hai? Mummy ko toh almari mein rakhe sone ki tension hogi. */
-/* Papa ko ghar ke documents ki. Lekin ek second… aisi situation aaye  */
-/* hi kyun?"                                                           */
-/* One table from above, lit by a fire somewhere else in the house.    */
-/* Frame 0 is the poster. Each thing is noticed on its word; on "ek    */
-/* second" the firelight stops and the room is calm again.             */
+/* The burning living room with somebody running out of it, as one     */
+/* function of a clock `tau` (frames): the fire starts at -60, the     */
+/* runner comes in from the right and leaves to the left. The hook     */
+/* plays it forwards; "Lekin ek second…" plays it backwards.           */
 /* ------------------------------------------------------------------ */
-const C_HOOK: Cam = { z: 1.2, cx: 560, cy: 1080, ay: 1090 };
+const STRIDE = 250; // px of travel per full stride
+const RUN_X = (tau: number) => 560 - 6.2 * tau;
+const RUN_CAM = (tau: number): Cam => ({ z: 1, cx: ip(tau, [-40, 114], [600, 300], E.inOut), cy: 1250, ay: 1120 });
+const FireRoom: React.FC<{ tau: number; t: number }> = ({ tau, t }) => {
+  const fire = ip(tau, [-60, -20, 40, 114], [0, 0.45, 0.8, 1]);
+  const fl = fire * (0.82 + 0.18 * noise1(t * 0.45, 5));
+  const x = RUN_X(tau);
+  const tongues = [
+    { x: 700, y: 1480, h: 250, on: 0.02 },
+    { x: 610, y: 1440, h: 300, on: 0.3 },
+    { x: 740, y: 1250, h: 240, on: 0.45 },
+    { x: 520, y: 1400, h: 260, on: 0.6 },
+    { x: 650, y: 1150, h: 230, on: 0.72 },
+    { x: 430, y: 1380, h: 220, on: 0.85 },
+  ];
+  return (
+    <>
+      <Living t={t} lit={{ sofa: 1, ext: 0.4, inv: 0.5, router: 0.4, fridge: 0.4 }} dark={0.25 * fire} uid="run" />
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        <defs>
+          <radialGradient id="grFire" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFB33A" stopOpacity={0.95} />
+            <stop offset="45%" stopColor="#FF6A1A" stopOpacity={0.5} />
+            <stop offset="100%" stopColor="#E2361A" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        {fl > 0 && <ellipse cx={610} cy={1240} rx={760 * (0.5 + 0.5 * fire)} ry={640 * (0.5 + 0.5 * fire)} fill="url(#grFire)" opacity={0.85 * fl} style={{ mixBlendMode: "screen" }} />}
+        {tongues.map((g, i) => {
+          const p = prog(fire, g.on, g.on + 0.22);
+          return p > 0 ? <Flame key={i} id={`grF${i}`} x={g.x} y={g.y} h={g.h * p * (0.9 + 0.2 * noise1(t * 0.3 + i, i))} t={t + i * 19} w={0.36} /> : null;
+        })}
+        {fire > 0.05 && <Smoke id="grS" t={t} amount={fire} emit={[{ x: 380, y: 1000, w: 400 }]} rise={170} size={70} tone="#8f8b88" />}
+        <Runner x={x} floor={1606} phase={(-x / STRIDE) * 2 * Math.PI} dir={-1} s={1.06} rim={Math.min(1, fl * 1.2) * (1 - prog(x, 800, 1300))} />
+      </svg>
+    </>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* 1 RUN - "Agar ghar mein aag lagi, toh sabse pehle kya lekar         */
+/* bhagoge?"                                                           */
+/* Frame 0 is the poster: the curtain is alight and somebody is        */
+/* running out with a laptop held to the chest.                        */
+/* ------------------------------------------------------------------ */
+export const ActRun: React.FC = () => {
+  const f = useCurrentFrame();
+  const LEN = G_LEN.hook;
+  return (
+    <AbsoluteFill style={{ background: C.black }}>
+      <Shot cam={RUN_CAM(f)} glow={0.36}>
+        <FireRoom tau={f} t={f} />
+      </Shot>
+      <TopFade to={760} />
+      <Stack top={380}>
+        <TypeOn words={["Agar", "ghar", "mein", "aag", "lagi,", "toh"]} at={-80} out={LEN - 7} color={C.fa} />
+        <Display words={["SABSE", { w: "PEHLE", c: C.gold }]} at={-60} out={LEN - 7} />
+        <TypeOn words={["kya", "lekar", "bhagoge?"]} at={-44} out={LEN - 7} color={C.fa} />
+      </Stack>
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* 2-4 TABLE - "Laptop? Locker ki chaabi? Ya woh iPhone jiski EMI abhi */
+/* bhi chal rahi hai? Mummy ko toh almari mein rakhe sone ki tension   */
+/* hogi. Papa ko ghar ke documents ki."                                */
+/* The things somebody would grab, on a table from above, lit by the   */
+/* fire. Each is noticed on its word.                                  */
+/* ------------------------------------------------------------------ */
 const C_ALL: Cam = { z: 1, cx: 540, cy: 1110, ay: 1090 };
 const C_PHONE: Cam = { z: 1.5, cx: PHONE.x, cy: PHONE.y, ay: 1090 };
 const C_DRAWER: Cam = { z: 1.3, cx: DRAWER.x, cy: DRAWER.y, ay: 1080 };
 const C_FILE: Cam = { z: 1.05, cx: FILE.x, cy: FILE.y, ay: 1090 };
 const C_WIDE: Cam = { z: 0.55, cx: 1040, cy: 1360, ay: 1080 };
 
-export const TABLE_LEN = G_LEN.hook + G_LEN.grab + G_LEN.mummy + G_LEN.papa + G_LEN.why;
+export const TABLE_LEN = G_LEN.grab + G_LEN.mummy + G_LEN.papa;
 export const ActTable: React.FC = () => {
   const f = useCurrentFrame();
-  const b = w("hook", "b", 1, 14);
-  const c = w("hook", "c", 1, 10);
-  const d = w("hook", "d", 1, 6);
-  const e = w("hook", "e", 1, 8);
-  const toMummy = G_START.mummy;
-  const toPapa = G_START.papa;
-  let cam = move(C_HOOK, C_ALL, f, 16, b[0] - 4);
+  const b = w("grab", "b", 1, 14);
+  const c = w("grab", "c", 1, 10);
+  const d = w("grab", "d", 1, 6);
+  const toMummy = G_START.mummy - G_START.grab;
+  const toPapa = G_START.papa - G_START.grab;
+  let cam = push(C_ALL, f, 0, b[7] - 8, 0.03);
   cam = move(cam, C_PHONE, f, b[7] - 8, b[8] + 12);
   cam = move(cam, C_DRAWER, f, toMummy - 9, toMummy + 13);
   cam = push(cam, f, toMummy + 13, toPapa - 9, 0.04);
   cam = move(cam, C_FILE, f, toPapa - 9, toPapa + 12);
-  cam = move(cam, C_WIDE, f, e[0] + 4, e[3] + 4);
-  cam = push(cam, f, e[3] + 4, TABLE_LEN, 0.03);
-  const calm = prog(f, e[1], e[1] + 14, E.inOut);
+  cam = push(cam, f, toPapa + 12, TABLE_LEN, 0.04);
   const on = (h: number, base = 0.32) => base + (1 - base) * prog(f, h - ON_LEAD, h + 7, E.out);
-  const o1 = leave(b[0]);
   const o2 = leave(c[0]);
   const o3 = leave(d[0]);
-  const o4 = leave(e[0]);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.36}>
-        <Table
-          t={f}
-          fire={1 - calm}
-          cool={calm * 0.8}
-          lit={{ laptop: on(b[0]), keys: on(b[1]), phone: on(b[6]), drawer: on(c[0] - 6, 0.2), file: on(d[0] - 6, 0.2) }}
-          emi={prog(f, b[8] - ON_LEAD, b[8] + 8, E.out)}
-        />
+        <Table t={f} fire={1} lit={{ laptop: on(b[0]), keys: on(b[1]), phone: on(b[6]), drawer: on(c[0] - 6, 0.2), file: on(d[0] - 6, 0.2) }} emi={prog(f, b[8] - ON_LEAD, b[8] + 8, E.out)} />
       </Shot>
       <TopFade to={800} />
-      <Stack top={380}>
-        <TypeOn words={["Agar", "ghar", "mein", "aag", "lagi,", "toh"]} at={-80} out={o1} color={C.fa} />
-        <Display words={["SABSE", { w: "PEHLE", c: C.gold }]} at={-60} out={o1} />
-        <TypeOn words={["kya", "lekar", "bhagoge?"]} at={-44} out={o1} color={C.fa} />
-      </Stack>
       <Stack top={380}>
         <TypeOn words={["Laptop?", "Locker", "ki", "chaabi?"]} heard={b.slice(0, 4)} out={o2} color={C.fa} />
         <Display words={["YA", "WOH", { w: "IPHONE", c: C.gold }]} heard={b.slice(4, 7)} out={o2} />
@@ -83,14 +132,51 @@ export const ActTable: React.FC = () => {
         <TypeOn words={["ki", "tension", "hogi."]} heard={c.slice(7, 10)} out={o3} color={C.fa} />
       </Stack>
       <Stack top={380}>
-        <TypeOn words={["Papa", "ko", "ghar", "ke"]} heard={d.slice(0, 4)} out={o4} color={C.fa} />
-        <Display words={[{ w: "DOCUMENTS", c: C.gold }]} heard={d.slice(4, 5)} out={o4} />
-        <TypeOn words={["ki."]} heard={d.slice(5, 6)} out={o4} color={C.fa} />
+        <TypeOn words={["Papa", "ko", "ghar", "ke"]} heard={d.slice(0, 4)} out={TABLE_LEN - 7} color={C.fa} />
+        <Display words={[{ w: "DOCUMENTS", c: C.gold }]} heard={d.slice(4, 5)} out={TABLE_LEN - 7} />
+        <TypeOn words={["ki."]} heard={d.slice(5, 6)} out={TABLE_LEN - 7} color={C.fa} />
       </Stack>
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* 5 REWIND - "Lekin ek second… aisi situation aaye hi kyun?"          */
+/* The run again, further on. On "ek second" it stops and plays        */
+/* backwards: the runner goes back the way they came, the fire shrinks */
+/* into the curtain, and the room is as it was.                        */
+/* ------------------------------------------------------------------ */
+export const ActRewind: React.FC = () => {
+  const f = useCurrentFrame();
+  const e = w("why", "e", 1, 8);
+  const LEN = G_LEN.why;
+  const r0 = e[1] - 3;
+  const r1 = e[5] - 3;
+  const back = prog(f, r0, r1, E.inOut);
+  const tau = f < r0 ? 78 + f * 0.9 : ip(back, [0, 1], [78 + r0 * 0.9, -150]);
+  const fx = f >= r0 && f < r1 ? Math.sin(back * Math.PI) : 0;
+  const bands = [0, 1, 2, 3].map((i) => 760 + ((f * (37 + i * 23) + i * 190) % 720));
+  return (
+    <AbsoluteFill style={{ background: C.black }}>
+      <AbsoluteFill style={{ filter: fx > 0 ? `saturate(${(1 - 0.45 * fx).toFixed(2)}) contrast(${(1 + 0.12 * fx).toFixed(2)})` : undefined, translate: fx > 0 ? `${(noise1(f * 1.7, 2) * 7 * fx).toFixed(1)}px 0` : undefined }}>
+        <Shot cam={RUN_CAM(tau)} glow={0.36}>
+          <FireRoom tau={tau} t={f < r0 ? f + 200 : 200 + r0 - (f - r0) * 2} />
+        </Shot>
+      </AbsoluteFill>
+      {fx > 0 &&
+        bands.map((y, i) => (
+          <div key={i} style={{ position: "absolute", left: 0, width: 1080, top: y, height: 5 + i * 5, background: "rgba(250,250,250,0.16)", opacity: fx, translate: `${(noise1(f * 2.3 + i, i) * 30).toFixed(1)}px 0` }} />
+        ))}
+      {fx > 0 && (
+        <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: Math.min(1, fx * 2.5) }}>
+          <path d="M196 1392 L150 1420 L196 1448 Z M250 1392 L204 1420 L250 1448 Z" fill={C.gold} />
+        </svg>
+      )}
+      <TopFade to={760} />
       <Stack top={380}>
-        <TypeOn words={["Lekin", "ek", "second…"]} heard={e.slice(0, 3)} out={TABLE_LEN - 7} color={C.fa} />
-        <TypeOn words={["aisi", "situation"]} heard={e.slice(3, 5)} out={TABLE_LEN - 7} color={C.fa} />
-        <Display words={["AAYE", "HI", { w: "KYUN?", c: C.gold }]} heard={e.slice(5, 8)} out={TABLE_LEN - 7} />
+        <TypeOn words={["Lekin", "ek", "second…"]} heard={e.slice(0, 3)} out={LEN - 7} color={C.fa} />
+        <TypeOn words={["aisi", "situation"]} heard={e.slice(3, 5)} out={LEN - 7} color={C.fa} />
+        <Display words={["AAYE", "HI", { w: "KYUN?", c: C.gold }]} heard={e.slice(5, 8)} out={LEN - 7} />
       </Stack>
     </AbsoluteFill>
   );
