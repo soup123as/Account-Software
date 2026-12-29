@@ -25,7 +25,10 @@ export const Handset: React.FC<{
   dim?: number; // 0 = lit, 1 = screen asleep
   press?: number; // app: Activate button press 0..1
   done?: number; // app: confirmation 0..1
-}> = ({ screen, t, name = "", sub = "", status = "", time = "2:01", day = "Wednesday", ring = 1, notes = [], silent = false, dim = 0, press = 0, done = 0 }) => {
+  room?: string; // app: the place named in the header
+  unit?: string; // app: the small line over the product name
+  product?: string; // app: the product name
+}> = ({ screen, t, name = "", sub = "", status = "", time = "2:01", day = "Wednesday", ring = 1, notes = [], silent = false, dim = 0, press = 0, done = 0, room = "Server room", unit = "UNIT 01 · WALL", product = "The Comodo" }) => {
   const buzz = ring > 0 && screen === "incoming" ? Math.sin(t * 2.6) * 3 * (Math.sin(t * 0.21) > 0 ? 1 : 0) * ring : 0;
   const bg =
     screen === "incoming" || screen === "outgoing"
@@ -121,12 +124,12 @@ export const Handset: React.FC<{
         {screen === "app" && (
           <>
             <div style={{ position: "absolute", top: 70, left: 26, right: 26, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.01em" }}>Server room</div>
+              <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.01em" }}>{room}</div>
               <div style={{ fontSize: 16, opacity: 0.55 }}>{time} AM</div>
             </div>
             <div style={{ position: "absolute", top: 118, left: 18, right: 18, borderRadius: 24, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.1)", padding: 18 }}>
-              <div style={{ fontSize: 17, opacity: 0.6, letterSpacing: "0.04em" }}>UNIT 01 · WALL</div>
-              <div style={{ marginTop: 6, fontSize: 30, fontWeight: 700 }}>The Comodo</div>
+              <div style={{ fontSize: 17, opacity: 0.6, letterSpacing: "0.04em" }}>{unit}</div>
+              <div style={{ marginTop: 6, fontSize: 30, fontWeight: 700 }}>{product}</div>
               <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, fontSize: 20, fontWeight: 600, color: "#FF8A7E" }}>
                 <div style={{ width: 12, height: 12, borderRadius: "50%", background: REAL.lampRed, boxShadow: "0 0 12px rgba(227,40,28,0.9)" }} />
                 Fire detected
