@@ -331,10 +331,10 @@ def firebed(t0, t1, pts, gain, pan=0.0):
 
 
 # ---------------- 1-5 table: a fire somewhere in the house ----------------
-put(thud(48, 28, 0.9, 0.15), 0.02, 0.5)
-firebed(0.0, calm + 0.25, [(0, 1.0), (S("grab") - 0.1, 1.0), (S("grab") + 0.2, 0.6), (S("why") - 0.1, 0.5), (S("why") + 0.2, 1.0), (rew, 1.0), (calm, 0.0), (calm + 0.25, 0.0)], 0.13, -0.35)
+put(thud(48, 28, 0.9, 0.15), 0.02, 0.26)  # kept low: a hard-limited hit on the first frames overshoots in the AAC encode
+firebed(0.0, calm + 0.25, [(0, 0.6), (0.6, 0.9), (S("grab") - 0.1, 1.0), (S("grab") + 0.2, 0.6), (S("why") - 0.1, 0.5), (S("why") + 0.2, 1.0), (rew, 1.0), (calm, 0.0), (calm + 0.25, 0.0)], 0.13, -0.35)
 for i in range(6):  # bare feet on the floor: one step every 125 px of the run (src/ghar/scenes.tsx: RUN_X, STRIDE)
-    put(thud(110, 60, 0.14, 0.5), (9.7 + 20.16 * i) * FR, 0.2 - 0.02 * i, -0.1 - 0.12 * i)
+    put(thud(110, 60, 0.14, 0.2), (9.7 + 20.16 * i) * FR, 0.2 - 0.02 * i, -0.1 - 0.12 * i)
 blip(1175, 0.06, -0.1)(Q["b1"])  # laptop
 put(clank(), Q["b2"] + 2 * FR, 0.05, -0.3)  # the keys
 put(tick(4100, 0.05), Q["b4"], 0.06, -0.3)
@@ -352,8 +352,8 @@ d_w = calm - rew
 wt = t_(d_w)
 put(norm(np.sin(2 * np.pi * np.cumsum(1500 - 1100 * wt / d_w) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 34 * wt))) * adsr(len(wt), 0.04, 0.1), rew, 0.045)  # the tape runs back
 put(norm(band(rng.standard_normal(len(wt)), 900, 7000)) * adsr(len(wt), 0.05, 0.12), rew, 0.06)
-put(click(2200, 0.04), rew, 0.3)
-put(click(1500, 0.05), calm, 0.3)
+put(click(2200, 0.04), rew, 0.1)
+put(click(1500, 0.05), calm, 0.1)
 put(boom(1.8), Q["e6"] - 0.1, 0.42)
 hit("e8", 0.36, 54)
 
