@@ -10,14 +10,15 @@ import { Flame, Smoke } from "../shop/fx";
  * Roof trusses, rows of high-bay lamps with their light cones and floor reflections, an overhead gantry
  * crane, clerestory glazing, a row of machining centres down each side, pallet racking, a roller door in
  * the back wall. Hung in the foreground: an LED production board (date and the day's output).
- * Foreground left: a diesel generator set in a green acoustic canopy with its service door open.
+ * Foreground left: a diesel generator set in a green acoustic canopy with its service door open, standing
+ * under a mezzanine deck (steel beam, railing, columns, strip lights on its underside).
  * Foreground right: a machining centre.
  *
  * The fault is in the generator's engine bay: the exhaust side overheats (`heat`), the loom beside it
  * catches (`fire`), and it crosses the aisle to the machine (`spread`). `burnt` is the morning after.
  *
- * `ranger` installs The Ranger as its brochure draws the clean agent system: a steel cylinder on a
- * frame over the set, one braided hose to two directional nozzles in the engine bay, a linear heat
+ * `ranger` installs The Ranger as its brochure draws the clean agent system: a steel cylinder hung
+ * from the deck above the set (ceiling-mounted, as the client asked on 30 Dec 2026), one braided hose to two directional nozzles in the engine bay, a linear heat
  * detection cable round the bay, and a control panel with status LEDs, a sounder and an emergency
  * light. `agent` is the discharge: a vapour, nothing wet (a generator is electrical).
  */
@@ -245,6 +246,34 @@ export const Factory: React.FC<FactoryProps> = ({ t, lights = 1, run = 0, gen = 
           <Mini on={spin * (1 - 0.6 * spread)} hue={hues[(i + 2) % 4]} t={t} k={i + 5} burnt={burnt * (d < 0.5 ? 1 : 0.4)} />
         </g>
       ))}
+      {/* a forklift parked in the aisle, mid-hall */}
+      <g transform={`translate(${P(650, 1500, 0.42)[0]} ${P(650, 1500, 0.42)[1]}) scale(${sc(0.42)})`}>
+        <rect x={-150} y={-250} width={10} height={250} fill="#2b2f35" />
+        <rect x={-136} y={-250} width={8} height={250} fill="#2b2f35" />
+        <rect x={-230} y={-22} width={96} height={8} fill="#8e959c" />
+        <rect x={-126} y={-120} width={190} height={92} rx={12} fill="#f5b414" />
+        <rect x={-126} y={-120} width={190} height={10} rx={5} fill="#ffe08a" />
+        <path d="M-110 -120 V-236 H30 L52 -120" fill="none" stroke="#1d2126" strokeWidth={9} />
+        <rect x={20} y={-96} width={52} height={66} rx={8} fill="#1d2126" />
+        <circle cx={-84} cy={-24} r={30} fill="#0c0e11" />
+        <circle cx={-84} cy={-24} r={12} fill="#f5b414" />
+        <circle cx={40} cy={-22} r={26} fill="#0c0e11" />
+        <circle cx={40} cy={-22} r={10} fill="#f5b414" />
+        {burnt > 0 && <rect x={-240} y={-260} width={320} height={260} fill="#06080a" opacity={0.4 * burnt} />}
+      </g>
+      {/* ventilation duct and process pipes along the right side */}
+      <polygon points={pts([P(1010, 742, -0.1), P(1010, 742, 1), P(1010, 806, 1), P(1010, 806, -0.1)])} fill="#aebbc7" />
+      <polygon points={pts([P(1010, 742, -0.1), P(1010, 742, 1), P(1010, 756, 1), P(1010, 756, -0.1)])} fill="#e6edf3" opacity={0.8} />
+      {[0.08, 0.3, 0.55, 0.85].map((d) => (
+        <line key={d} x1={P(1010, 742, d)[0]} y1={P(1010, 742, d)[1]} x2={P(1010, 806, d)[0]} y2={P(1010, 806, d)[1]} stroke="#5d6a76" strokeWidth={3 * sc(d)} />
+      ))}
+      {[
+        ["#d3322a", 880],
+        ["#1e8fe0", 902],
+        ["#f2c21a", 924],
+      ].map(([c, y]) => (
+        <polygon key={c as string} points={pts([P(WR, y as number, 0), P(WR, y as number, 1), P(WR, (y as number) + 12, 1), P(WR, (y as number) + 12, 0)])} fill={c as string} />
+      ))}
       {/* roof trusses */}
       {TR.map((d) => {
         const s = sc(d);
@@ -320,6 +349,35 @@ export const Factory: React.FC<FactoryProps> = ({ t, lights = 1, run = 0, gen = 
         {burnt > 0 && <rect x={566} y={1252} width={150} height={132} rx={8} fill="#040404" opacity={0.85 * burnt} />}
       </g>
 
+      {/* ---------- the mezzanine deck over the generator bay ---------- */}
+      <g>
+        <polygon points={pts([P(450, 1100, 0), P(450, 1100, 0.55), P(450, 1136, 0.55), P(450, 1136, 0)])} fill="#22303c" />
+        <polygon points={pts([P(450, 1040, 0), P(450, 1040, 0.55), P(450, 1046, 0.55), P(450, 1046, 0)])} fill="#f08a1c" />
+        <polygon points={pts([P(450, 1068, 0), P(450, 1068, 0.55), P(450, 1072, 0.55), P(450, 1072, 0)])} fill="#f08a1c" />
+        {[0.27, 0.55].map((d) => (
+          <rect key={d} x={P(450, 0, d)[0] - 7 * sc(d)} y={P(0, 1136, d)[1]} width={14 * sc(d)} height={P(0, 1500, d)[1] - P(0, 1136, d)[1]} fill="#2c63b0" />
+        ))}
+        <rect x={434} y={1136} width={16} height={FLOOR - 1136} fill="#2c63b0" />
+        <rect x={436} y={1136} width={4} height={FLOOR - 1136} fill="#6fa0e6" opacity={0.6} />
+        <rect x={430} y={FLOOR - 70} width={24} height={70} fill="#f2c21a" />
+        {[0, 1, 2].map((k) => (
+          <path key={k} d={`M430 ${FLOOR - 52 + k * 24} l24 -18 v12 l-24 18 Z`} fill="#141414" />
+        ))}
+        <rect x={-700} y={1100} width={1150} height={36} fill="#34475a" />
+        <rect x={-700} y={1100} width={1150} height={5} fill="#7f97ad" />
+        <rect x={-700} y={1130} width={1150} height={6} fill="#1a2632" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <circle key={i} cx={-60 + i * 44} cy={1118} r={3} fill="#1a2632" />
+        ))}
+        <rect x={-700} y={1040} width={1150} height={6} fill="#f08a1c" />
+        <rect x={-700} y={1068} width={1150} height={4} fill="#f08a1c" />
+        {Array.from({ length: 14 }, (_, i) => (
+          <rect key={i} x={-110 + i * 43} y={1040} width={5} height={60} fill="#f08a1c" />
+        ))}
+        {[90, 300].map((x) => (
+          <rect key={x} x={x} y={1136} width={110} height={7} rx={3} fill={power > 0.3 ? "#f4fbff" : "#3a444e"} />
+        ))}
+      </g>
       {/* ---------- foreground: generator set and The Ranger ---------- */}
       <g transform={`translate(${GX} 0)`}>
         {/* generator set */}
@@ -409,14 +467,19 @@ export const Factory: React.FC<FactoryProps> = ({ t, lights = 1, run = 0, gen = 
         {/* The Ranger on the wall: cylinder, hose, control panel */}
         {ranger > 0 && (
           <g opacity={ranger}>
-            {/* frame over the set */}
-            <rect x={CYL.x - 110} y={CYL.y + 26} width={280} height={9} fill="#3a3f45" />
-            {[CYL.x - 104, CYL.x + 156].map((x) => (
-              <rect key={x} x={x} y={CYL.y + 30} width={8} height={1250 - CYL.y - 30} fill="#2b2e32" />
+            {/* hung from the deck above the set: two drop rods and saddle straps */}
+            {[CYL.x - 58, CYL.x + 50].map((x) => (
+              <g key={x}>
+                <rect x={x + 1} y={1136} width={5} height={CYL.y - 24 - 1136} fill="#8e959c" />
+                <rect x={x - 6} y={1134} width={19} height={6} fill="#3a3f45" />
+              </g>
             ))}
-            <rect x={PANEL0.x - 4} y={PANEL0.y + 36} width={8} height={1250 - PANEL0.y - 36} fill="#2b2e32" />
+            {/* the panel on the deck's column */}
+            <rect x={PANEL0.x + 30} y={PANEL0.y - 6} width={12} height={8} fill="#3a3f45" />
             <rect x={CYL.x - 92} y={CYL.y - 24} width={184} height={48} rx={24} fill={`url(#${id("Steel")})`} stroke="#2a2d31" strokeWidth={1.5} />
-            <rect x={CYL.x - 70} y={CYL.y - 17} width={140} height={5} rx={2} fill="#fff" opacity={0.55} />
+            <rect x={CYL.x - 74} y={CYL.y - 18} width={148} height={6} rx={3} fill="#fff" opacity={0.8} />
+            <rect x={CYL.x - 70} y={CYL.y + 12} width={140} height={4} rx={2} fill="#0d1116" opacity={0.35} />
+            <rect x={CYL.x - 110} y={CYL.y - 9} width={20} height={18} rx={3} fill="#c9ced3" stroke="#2a2d31" strokeWidth={1.5} />
             <rect x={CYL.x - 58} y={CYL.y - 24} width={7} height={48} fill="#3a3e43" />
             <rect x={CYL.x + 50} y={CYL.y - 24} width={7} height={48} fill="#3a3e43" />
             <rect x={CYL.x - 22} y={CYL.y - 12} width={44} height={24} rx={3} fill="#111" />
@@ -486,6 +549,7 @@ export const Factory: React.FC<FactoryProps> = ({ t, lights = 1, run = 0, gen = 
       {/* high-bay lamps: body, cone, pool on the floor */}
       {[...LD].reverse().map((d) =>
         LX.map((lx) => {
+          if (lx < 300 && d < 0.5) return null;
           const on = lampOn(d);
           const s = sc(d);
           const [x, y] = P(lx, 716, d);
@@ -507,6 +571,13 @@ export const Factory: React.FC<FactoryProps> = ({ t, lights = 1, run = 0, gen = 
         }),
       )}
       <g opacity={board}>
+      {power > 0.3 &&
+        [90, 300].map((x) => (
+          <g key={x} style={{ mixBlendMode: "screen" }} opacity={0.5 + 0.5 * cl(lights * 2)}>
+            <rect x={x} y={1136} width={110} height={7} rx={3} fill="#f4fbff" style={{ filter: "drop-shadow(0 0 10px #cfeaff)" }} />
+            <path d={`M${x} 1143 L${x - 70} 1500 H${x + 180} L${x + 110} 1143 Z`} fill={`url(#${id("Cone")})`} opacity={0.3} />
+          </g>
+        ))}
       {/* the LED board's digits */}
       <text x={CAL.x} y={938} textAnchor="middle" fontFamily={FONT.sans} fontWeight={700} fontSize={20} letterSpacing={4} fill="#ffb84a" opacity={0.85}>
         {jan > 0.5 ? "JANUARY 2027" : "DECEMBER 2026"}

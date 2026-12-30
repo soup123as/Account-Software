@@ -11,8 +11,8 @@ import { Exterior, Office } from "./Places";
 import { R_LEN, R_START, w } from "./timing";
 
 const WIDE: Cam = { z: 1, cx: 540, cy: 1180, ay: 1190 };
-const GEN_C: Cam = { z: 2.3, cx: HOT.x, cy: HOT.y, ay: 1250 };
-const RANGER_C: Cam = { z: 1.9, cx: 285, cy: 1290, ay: 1250 };
+const GEN_C: Cam = { z: 2.2, cx: HOT.x, cy: HOT.y, ay: 1340 };
+const RANGER_C: Cam = { z: 1.8, cx: 285, cy: 1275, ay: 1300 };
 const DESK: Cam = { z: 1, cx: 540, cy: 1180, ay: 1180 };
 
 /* ------------------------------------------------------------------ */
@@ -405,7 +405,7 @@ export const ActRanger: React.FC = () => {
   const f = useCurrentFrame();
   const m = w("heat", "m", 1, 20);
   let cam = push(RANGER_C, f, 0, m[7] - 6, 0.04);
-  cam = move(cam, { ...RANGER_C, z: 1.75, cx: 300, cy: 1270 }, f, m[7] - 6, m[10] + 10);
+  cam = move(cam, { ...RANGER_C, z: 1.66, cx: 300, cy: 1262 }, f, m[7] - 6, m[10] + 10);
   cam = push(cam, f, m[10] + 10, RANGER_LEN, 0.04);
   const agent = prog(f, m[6] - 2, m[6] + 34);
   const out = prog(f, m[6] + 8, m[6] + 50);
@@ -416,12 +416,16 @@ export const ActRanger: React.FC = () => {
   const o2 = leave(m[7]);
   const o3 = leave(m[10]);
   const pn = toScreen(cam, PANEL.x, PANEL.y);
+  const cy = toScreen(cam, 265, 1165);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.38}>
         <Factory t={f + 900} lights={0.36 * (1 - cutPower) * flick} run={0} gen={1 - cutPower} jan={0} count={1846} heat={0.9 * (1 - 0.8 * out)} fire={0.3 * (1 - out)} smoke={0.25 * (1 - out)} ranger={1} sense={prog(f, m[1] - ON_LEAD, m[2] + 12, E.inOut) * (1 - prog(f, m[7], m[7] + 12))} alarm={alarm} agent={agent * (1 - prog(f, m[7] + 14, m[9] + 10))} board={0} uid="fr" />
       </Shot>
-      <TopFade to={940} />
+      <TopFade to={880} />
+      <Tag x={cy.x - 150} y={cy.y + 70} p={prog(f, 2, 12) * (1 - prog(f, m[3] - 8, m[3]))}>
+        The Ranger
+      </Tag>
       <Tag x={Math.min(pn.x - 60, 700)} y={pn.y + 90} p={prog(f, m[8] - ON_LEAD, m[8] + 8)}>
         Battery backup
       </Tag>

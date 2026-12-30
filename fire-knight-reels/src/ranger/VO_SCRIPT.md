@@ -27,6 +27,7 @@ The client's own script of 30 Dec 2026, word for word (171 words). Paste-ready t
 | Happy and Safe New Year from The Fire Knight. | Logo, line, WhatsApp |
 
 ## Choices to confirm with the client
+- **Ceiling-mounted Ranger.** On 30 Dec 2026 the client said the Ranger "may be fit in ceiling" and asked for it to be shown that way: the cylinder hangs from the deck above the generator, the hose drops to two nozzles in the engine bay, the panel is on the column. The Ranger page does not state a mounting position, so the client should confirm it.
 - **Agent drawn: clean agent vapour.** The script says only "fire suppression". A generator is electrical, and the client's rule is no water on or near anything electrical, so the discharge is the Ranger clean agent's vapour. The water or foam Ranger would be drawn as mist.
 - **No phone alert.** The Ranger is hardwired (alarm, light, panel), so nothing is sent to a phone.
 - "Aag toh bujh gayi" is the story's line (the fire is over by morning), not a claim about the product.
