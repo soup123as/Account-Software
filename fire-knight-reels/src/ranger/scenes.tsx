@@ -7,13 +7,13 @@ import { TopFade } from "../shop/scenes1";
 import { ON_LEAD, Shot, leave, move, push } from "../ghar/kit";
 import { Tag } from "../taala/kit";
 import { BOARD, Factory, HOT, PANEL } from "./Factory";
-import { Planner } from "./Planner";
+import { Exterior, Office } from "./Places";
 import { R_LEN, R_START, w } from "./timing";
 
 const WIDE: Cam = { z: 1, cx: 540, cy: 1180, ay: 1190 };
 const GEN_C: Cam = { z: 2.3, cx: HOT.x, cy: HOT.y, ay: 1250 };
-const RANGER_C: Cam = { z: 1.9, cx: 335, cy: 1290, ay: 1250 };
-const DESK: Cam = { z: 1, cx: 540, cy: 1110, ay: 1130 };
+const RANGER_C: Cam = { z: 1.9, cx: 285, cy: 1290, ay: 1250 };
+const DESK: Cam = { z: 1, cx: 540, cy: 1180, ay: 1180 };
 
 /* ------------------------------------------------------------------ */
 /* 1 HOOK - "New Year ki subah aapke business ka revenue zero ho       */
@@ -25,14 +25,14 @@ export const ActHook: React.FC = () => {
   const f = useCurrentFrame();
   const a = w("hook", "a", 1, 16);
   const LEN = R_LEN.hook;
-  let cam: Cam = push({ z: 1.25, cx: 600, cy: 1150, ay: 1220 }, f, 0, a[11] - 10, 0.04);
+  let cam: Cam = push({ z: 1.3, cx: 600, cy: 1120, ay: 1220 }, f, 0, a[11] - 10, 0.04);
   cam = move(cam, WIDE, f, a[11] - 10, a[13] + 14);
   cam = push(cam, f, a[13] + 14, LEN, 0.03);
   const o1 = leave(a[11]);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.3}>
-        <Factory t={f} lights={0} run={0} gen={0} jan={1} count={0} burnt={1} dawn={0.55} smoke={0.45} uid="fh" />
+        <Factory t={f} lights={0} run={0} gen={0} jan={1} count={0} burnt={1} dawn={1} smoke={0.3} uid="fh" />
       </Shot>
       <TopFade to={820} />
       <Stack top={380}>
@@ -64,11 +64,19 @@ export const ActEve: React.FC = () => {
   const cam = push(WIDE, f, 0, EVE_LEN, 0.05);
   const off = prog(f, c[1] - 4, c[3] + 10, E.inOut);
   const o1 = leave(c[0]);
+  const inside = f >= cut;
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <Shot cam={cam} glow={0.36}>
-        <Factory t={f} lights={1 - 0.72 * off} run={1 - prog(f, cut - 4, c[1] + 4)} gen={1} jan={0} count={1820 + Math.floor(ip(f, [0, cut], [0, 26]))} uid="fe" />
-      </Shot>
+      {!inside && (
+        <Shot cam={push({ z: 1, cx: 540, cy: 1180, ay: 1180 }, f, 0, cut, 0.06)} glow={0.4}>
+          <Exterior t={f} lit={1} fw={1} uid="xe" />
+        </Shot>
+      )}
+      {inside && (
+        <Shot cam={cam} glow={0.36}>
+          <Factory t={f} lights={1 - 0.7 * off} run={1 - prog(f, cut + 2, c[1] + 6)} gen={1} jan={0} count={1846} uid="fe" />
+        </Shot>
+      )}
       <TopFade to={800} />
       <Stack top={380}>
         <Display words={["31ST", { w: "DECEMBER.", c: C.gold }]} heard={b} out={o1} />
@@ -93,7 +101,7 @@ export const ActPlan: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.3}>
-        <Planner t={f} title="2027 TARGETS" lines={["Sales", "New orders", "New clients"]} n={ip(f, [d[1], d[8] + 6], [0, 3])} chart={prog(f, d[4] - 4, d[8] + 8)} uid="p1" />
+        <Office t={f} title="2027 TARGETS" lines={["Sales", "New orders", "New clients"]} n={ip(f, [d[1], d[8] + 6], [0, 3])} chart={prog(f, d[4] - 4, d[8] + 8)} uid="p1" />
       </Shot>
       <TopFade to={800} />
       <Stack top={380}>
@@ -127,9 +135,9 @@ export const ActGen: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.36}>
-        <Factory t={f} lights={0.28} run={0} gen={1} jan={0} count={1846} heat={heat} fire={fire} smoke={0.5 * prog(f, g[0], GEN_LEN)} uid="fg" />
+        <Factory t={f} lights={0.34} run={0} gen={1} jan={0} count={1846} heat={heat} fire={fire} smoke={0.5 * prog(f, g[0], GEN_LEN)} board={1 - prog(f, e[3] - 6, e[5])} uid="fg" />
       </Shot>
-      <TopFade to={820} />
+      <TopFade to={940} />
       <Tag x={hot.x + 70} y={hot.y - 150} p={prog(f, g[0] - ON_LEAD, g[0] + 8) * (1 - prog(f, g[2] + 6, g[2] + 14))}>
         Overheating
       </Tag>
@@ -160,7 +168,7 @@ export const ActDamage: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.4}>
-        <Factory t={f + 200} lights={0.22} run={0} gen={1 - prog(f, 10, 40)} jan={0} count={1846} heat={1} fire={0.6 + 0.4 * prog(f, 0, g[4])} spread={ip(f, [g[1], g[10] + 10], [0, 1])} smoke={0.6 + 0.4 * prog(f, 0, LEN)} uid="fd" />
+        <Factory t={f + 200} lights={0.3} run={0} gen={1 - prog(f, 10, 40)} jan={0} count={1846} heat={1} fire={0.6 + 0.4 * prog(f, 0, g[4])} spread={ip(f, [g[1], g[10] + 10], [0, 1])} smoke={0.6 + 0.4 * prog(f, 0, LEN)} uid="fd" />
       </Shot>
       <TopFade to={820} />
       <Stack top={380}>
@@ -184,13 +192,13 @@ export const ActExpect: React.FC = () => {
   const f = useCurrentFrame();
   const h = w("expect", "h", 1, 11);
   const LEN = R_LEN.expect;
-  const cam = push({ ...DESK, z: 1.12, cx: 640 }, f, 0, LEN, 0.05);
+  const cam = push({ ...DESK, z: 1.06 }, f, 0, LEN, 0.05);
   const n = prog(f, h[3], h[4] + 8) + prog(f, h[5], h[6] + 8) + prog(f, h[7], h[8] + 10);
   const o1 = leave(h[9], true);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.3}>
-        <Planner t={f + 300} title="NAYA SAAL 2027" lines={["Naye targets", "Naye orders", "Nayi achievements"]} n={n} uid="p2" />
+        <Office t={f + 300} title="NAYA SAAL 2027" lines={["Naye targets", "Naye orders", "Nayi achievements"]} n={n} uid="p2" />
       </Shot>
       <TopFade to={800} />
       <Stack top={380}>
@@ -217,17 +225,24 @@ export const ActAfter: React.FC = () => {
   const f = useCurrentFrame();
   const h = w("loss", "h", 12, 15);
   const i = w("loss", "i", 1, 9);
-  let cam: Cam = push({ z: 1.5, cx: 330, cy: 1320, ay: 1250 }, f, 0, i[4] - 10, 0.04);
-  cam = move(cam, { z: 1.4, cx: 720, cy: 1120, ay: 1210 }, f, i[4] - 10, i[6] + 12);
+  const cut = i[0] - 8;
+  let cam: Cam = push({ z: 1.3, cx: 600, cy: 1120, ay: 1220 }, f, cut, i[4] - 10, 0.04);
+  cam = move(cam, { z: 1.5, cx: 640, cy: 1090, ay: 1210 }, f, i[4] - 10, i[6] + 12);
   cam = push(cam, f, i[6] + 12, AFTER_LEN, 0.04);
   const o1 = leave(i[0]);
   const o2 = leave(i[4]);
   const bd = toScreen(cam, BOARD.x, BOARD.y);
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <Shot cam={cam} glow={0.3}>
-        <Factory t={f + 500} lights={0} run={0} gen={0} jan={1} count={0} burnt={1} dawn={0.55} smoke={ip(f, [0, AFTER_LEN], [0.5, 0.15])} uid="fa" />
-      </Shot>
+      {f < cut ? (
+        <Shot cam={push({ z: 1, cx: 540, cy: 1180, ay: 1180 }, f, 0, cut, 0.05)} glow={0.36}>
+          <Exterior t={f + 300} lit={0.12} dawn={1} smoke={0.9} uid="xa" />
+        </Shot>
+      ) : (
+        <Shot cam={cam} glow={0.3}>
+          <Factory t={f + 500} lights={0} run={0} gen={0} jan={1} count={0} burnt={1} dawn={1} smoke={ip(f, [0, AFTER_LEN], [0.4, 0.15])} uid="fa" />
+        </Shot>
+      )}
       <TopFade to={820} />
       <Stack top={380}>
         <TypeOn words={["aisa"]} heard={h.slice(0, 1)} out={o1} color={C.fa} />
@@ -242,7 +257,7 @@ export const ActAfter: React.FC = () => {
         <Display words={[{ w: "PRODUCTION", c: C.gold }]} heard={i.slice(6, 7)} out={AFTER_LEN - 7} />
         <TypeOn words={["ka", "kya?"]} heard={i.slice(7, 9)} out={AFTER_LEN - 7} color={C.fa} />
       </Stack>
-      <div style={{ position: "absolute", left: bd.x - 215, top: bd.y - 92, width: 430, height: 184, borderRadius: 14, border: `3px solid ${C.gold}`, opacity: prog(f, i[6] - ON_LEAD, i[6] + 8) * 0.9 }} />
+      <div style={{ position: "absolute", left: bd.x - 262, top: bd.y - 90, width: 540, height: 180, borderRadius: 14, border: `3px solid ${C.gold}`, opacity: prog(f, i[6] - ON_LEAD, i[6] + 8) * 0.9 }} />
     </AbsoluteFill>
   );
 };
@@ -259,7 +274,7 @@ const Tile: React.FC<{ i: number; f: number; on: number; due: number; newest: bo
   const d = prog(f, due, due + 8, E.out);
   if (p <= 0) return null;
   return (
-    <div style={{ position: "absolute", left: 130 + (i % 2) * (TILE_W + 28), top: 800 + Math.floor(i / 2) * (TILE_H + 28), width: TILE_W, height: TILE_H, borderRadius: 22, background: "linear-gradient(180deg, #16181b 0%, #0c0d0f 100%)", border: `2px solid ${newest ? C.gold : "rgba(250,250,250,0.12)"}`, opacity: p, translate: `0 ${(1 - p) * 40}px`, scale: `${0.94 + 0.06 * p}`, overflow: "hidden" }}>
+    <div style={{ position: "absolute", left: 130 + (i % 2) * (TILE_W + 28), top: 800 + Math.floor(i / 2) * (TILE_H + 28), width: TILE_W, height: TILE_H, borderRadius: 22, background: `radial-gradient(120% 90% at 30% 0%, ${["#16365c", "#5a3312", "#12472f", "#3a2a66"][i]} 0%, #0d1016 70%)`, boxShadow: "0 18px 40px rgba(0,0,0,0.6)", border: `2px solid ${newest ? C.gold : "rgba(250,250,250,0.12)"}`, opacity: p, translate: `0 ${(1 - p) * 40}px`, scale: `${0.94 + 0.06 * p}`, overflow: "hidden" }}>
       <svg width={TILE_W} height={TILE_H} viewBox={`0 0 ${TILE_W} ${TILE_H}`} style={{ position: "absolute", inset: 0 }}>
         {children}
       </svg>
@@ -320,7 +335,7 @@ export const ActBills: React.FC = () => {
         <text x={122} y={112} fontFamily={FONT.sans} fontWeight={700} fontSize={22} letterSpacing={2} fill="#6b6f75">
           BANK
         </text>
-        <text x={72} y={158} fontFamily={FONT.sans} fontWeight={700} fontSize={30} fill="#141414">
+        <text x={72} y={158} fontFamily={FONT.sans} fontWeight={700} fontSize={26} fill="#141414">
           EMI due on the 5th
         </text>
         <text x={72} y={184} fontFamily={FONT.sans} fontWeight={500} fontSize={22} fill="#6b6f75">
@@ -390,7 +405,7 @@ export const ActRanger: React.FC = () => {
   const f = useCurrentFrame();
   const m = w("heat", "m", 1, 20);
   let cam = push(RANGER_C, f, 0, m[7] - 6, 0.04);
-  cam = move(cam, { ...RANGER_C, z: 1.75, cx: 360, cy: 1270 }, f, m[7] - 6, m[10] + 10);
+  cam = move(cam, { ...RANGER_C, z: 1.75, cx: 300, cy: 1270 }, f, m[7] - 6, m[10] + 10);
   cam = push(cam, f, m[10] + 10, RANGER_LEN, 0.04);
   const agent = prog(f, m[6] - 2, m[6] + 34);
   const out = prog(f, m[6] + 8, m[6] + 50);
@@ -404,9 +419,9 @@ export const ActRanger: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.38}>
-        <Factory t={f + 900} lights={0.3 * (1 - cutPower) * flick} run={0} gen={1 - cutPower} jan={0} count={1846} heat={0.9 * (1 - 0.8 * out)} fire={0.3 * (1 - out)} smoke={0.25 * (1 - out)} ranger={1} sense={prog(f, m[1] - ON_LEAD, m[2] + 12, E.inOut) * (1 - prog(f, m[7], m[7] + 12))} alarm={alarm} agent={agent * (1 - prog(f, m[7] + 14, m[9] + 10))} uid="fr" />
+        <Factory t={f + 900} lights={0.36 * (1 - cutPower) * flick} run={0} gen={1 - cutPower} jan={0} count={1846} heat={0.9 * (1 - 0.8 * out)} fire={0.3 * (1 - out)} smoke={0.25 * (1 - out)} ranger={1} sense={prog(f, m[1] - ON_LEAD, m[2] + 12, E.inOut) * (1 - prog(f, m[7], m[7] + 12))} alarm={alarm} agent={agent * (1 - prog(f, m[7] + 14, m[9] + 10))} board={0} uid="fr" />
       </Shot>
-      <TopFade to={820} />
+      <TopFade to={940} />
       <Tag x={Math.min(pn.x - 60, 700)} y={pn.y + 90} p={prog(f, m[8] - ON_LEAD, m[8] + 8)}>
         Battery backup
       </Tag>
@@ -448,6 +463,13 @@ export const ActHomes: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <defs>
+          <radialGradient id="hmSky" cx="0.5" cy="0.62" r="0.6">
+            <stop offset="0" stopColor="#14306a" stopOpacity="0.75" />
+            <stop offset="1" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x={0} y={740} width={1080} height={900} fill="url(#hmSky)" />
         {homes.map((h) => {
           const on = prog(f, n[5] - 4 + h.i * 1.6, n[5] + 6 + h.i * 1.6, E.out);
           const order = (h.i * 7) % 15;
@@ -457,17 +479,17 @@ export const ActHomes: React.FC = () => {
             <g key={h.i} opacity={on}>
               <line x1={M.x} y1={M.y - 70} x2={h.x} y2={h.y + 44} stroke={C.gold} strokeWidth={1.5} opacity={0.4 * (1 - 0.75 * offp)} />
               <g transform={`translate(${h.x} ${h.y})`}>
-                <path d="M-52 -8 L0 -50 L52 -8 Z" fill="#3a2f2a" />
-                <rect x={-44} y={-8} width={88} height={52} fill="#22262b" />
+                <path d="M-52 -8 L0 -50 L52 -8 Z" fill="#b5523a" />
+                <rect x={-44} y={-8} width={88} height={52} fill="#e7dcc8" opacity={0.9 - 0.45 * offp} />
                 <rect x={-30} y={4} width={26} height={26} fill={offp < 1 ? "#ffcf7a" : "#101214"} opacity={0.18 + 0.82 * (1 - offp)} style={offp < 0.6 ? { filter: "drop-shadow(0 0 8px rgba(255,200,110,0.8))" } : undefined} />
-                <rect x={8} y={12} width={20} height={32} fill="#14171a" />
+                <rect x={8} y={12} width={20} height={32} fill="#5a3a22" />
               </g>
             </g>
           );
         })}
         <g transform={`translate(${M.x} ${M.y})`} opacity={prog(f, n[1] - 6, n[1] + 6)}>
-          <rect x={-130} y={-70} width={260} height={140} rx={10} fill="#aab0b7" />
-          <rect x={-130} y={24} width={260} height={46} fill="#24405c" />
+          <rect x={-130} y={-70} width={260} height={140} rx={10} fill="#e4e9ed" />
+          <rect x={-130} y={24} width={260} height={46} fill="#1e6fb8" />
           <rect x={-104} y={-48} width={130} height={62} rx={6} fill="#0d1318" stroke="#5d646b" strokeWidth={4} />
           <rect x={52} y={-52} width={56} height={76} rx={5} fill="#2a2f35" />
           <rect x={58} y={-46} width={44} height={30} rx={3} fill="#0c1116" />
@@ -500,12 +522,12 @@ export const ActNewPlan: React.FC = () => {
   const f = useCurrentFrame();
   const o = w("newplan", "o", 1, 16);
   const LEN = R_LEN.newplan;
-  const cam = push({ ...DESK, z: 1.12, cx: 640 }, f, 0, LEN, 0.05);
+  const cam = push({ ...DESK, z: 1.06 }, f, 0, LEN, 0.05);
   const o1 = leave(o[10]);
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.3}>
-        <Planner t={f + 700} title="2027 PLAN" lines={["Sales targets", "New orders", "New machine", "Fire protection"]} n={3 + prog(f, o[11] - 2, o[12] + 14)} mark={prog(f, o[14], o[15] + 10, E.inOut)} uid="p3" />
+        <Office t={f + 700} title="2027 PLAN" lines={["Sales targets", "New orders", "New machine", "Fire protection"]} n={3 + prog(f, o[11] - 2, o[12] + 14)} mark={prog(f, o[14], o[15] + 10, E.inOut)} uid="p3" />
       </Shot>
       <TopFade to={800} />
       <Stack top={380}>

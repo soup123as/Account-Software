@@ -4,7 +4,7 @@
  * ESTIMATED at speaking pace by scripts/ranger_estimate.py: no voiceover exists yet (171 words,
  * 301 syllables; voice 65.83 s + 2.6 s end frame = 68.43 s). A cue is its line's letter and
  * the word's number in the line. Scenes read their beats with at(scene, cue) and w(scene, line, from, to);
- * scripts/sound_ghar.py parses this file.
+ * scripts/sound_ranger.py parses this file.
  *
  *   0.10- 5.23  New Year ki subah aapke business ka revenue zero ho jaaye… lekin expenses wahi rahein, toh?
  *   5.83- 6.78  31st December.
