@@ -265,7 +265,7 @@ def creak(d=0.8):
 ignite = Q["f3"] - 3 * FR
 sense = Q["m2"] - 2 * FR
 alarm = Q["m4"] - 2 * FR
-go = Q["m7"] - 2 * FR
+go = Q["m6"] - 2 * FR
 cut = Q["m12"] - 3 * FR
 
 BAR = 2.4

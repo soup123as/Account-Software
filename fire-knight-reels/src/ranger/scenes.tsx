@@ -407,8 +407,8 @@ export const ActRanger: React.FC = () => {
   let cam = push(RANGER_C, f, 0, m[7] - 6, 0.04);
   cam = move(cam, { ...RANGER_C, z: 1.66, cx: 300, cy: 1262 }, f, m[7] - 6, m[10] + 10);
   cam = push(cam, f, m[10] + 10, RANGER_LEN, 0.04);
-  const agent = prog(f, m[6] - 2, m[6] + 34);
-  const out = prog(f, m[6] + 8, m[6] + 50);
+  const agent = prog(f, m[5] - 2, m[5] + 28); // from "fire": the take runs straight on into "aur battery backup"
+  const out = prog(f, m[6], m[6] + 42);
   const cutPower = prog(f, m[11] - 3, m[11] + 5);
   const flick = f > m[11] - 3 && f < m[11] + 5 ? 0.5 + 0.5 * noise1(f * 2.3, 3) : 1;
   const alarm = prog(f, m[3] - ON_LEAD, m[3] + 4) * (1 - prog(f, m[7] + 10, m[7] + 22));
@@ -420,7 +420,7 @@ export const ActRanger: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Shot cam={cam} glow={0.38}>
-        <Factory t={f + 900} lights={0.36 * (1 - cutPower) * flick} run={0} gen={1 - cutPower} jan={0} count={1846} heat={0.9 * (1 - 0.8 * out)} fire={0.3 * (1 - out)} smoke={0.25 * (1 - out)} ranger={1} sense={prog(f, m[1] - ON_LEAD, m[2] + 12, E.inOut) * (1 - prog(f, m[7], m[7] + 12))} alarm={alarm} agent={agent * (1 - prog(f, m[7] + 14, m[9] + 10))} board={0} uid="fr" />
+        <Factory t={f + 900} lights={0.36 * (1 - cutPower) * flick} run={0} gen={1 - cutPower} jan={0} count={1846} heat={0.9 * (1 - 0.8 * out)} fire={0.3 * (1 - out)} smoke={0.25 * (1 - out)} ranger={1} sense={prog(f, m[1] - ON_LEAD, m[2] + 12, E.inOut) * (1 - prog(f, m[7], m[7] + 12))} alarm={alarm} agent={agent * (1 - prog(f, m[8] + 8, m[10] + 6))} board={0} uid="fr" />
       </Shot>
       <TopFade to={880} />
       <Tag x={cy.x - 150} y={cy.y + 70} p={prog(f, 2, 12) * (1 - prog(f, m[3] - 8, m[3]))}>

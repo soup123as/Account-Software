@@ -2,7 +2,7 @@
 # New Year reel (The Ranger) WITH the client's voiceover:
 # word times -> cue sheet -> bed and effects on the new times -> the voiced mix.
 #
-# usage: scripts/ranger_vo.sh    -> public/audio/ranger-mix-vo.wav   (then make it the default in GharEmi.tsx)
+# usage: scripts/ranger_vo.sh    -> public/audio/ranger-mix-vo.wav   (then make it the default in RangerNewYear.tsx)
 #        VO=<recording> JSON=<its word times> VG=<dB> scripts/ranger_vo.sh    for another voice
 #
 # scripts/ranger_vo_words.py measures the word times on the recording and writes the json. Its "lead" is the
@@ -16,7 +16,7 @@ VO=${VO:-public/audio/vo-ranger.mp3}
 JSON=${JSON:-src/ranger/vo-ranger.json}
 OUT=${OUT:-public/audio/ranger-mix-vo.wav}
 RAW=public/audio/ranger-raw.wav
-VG=${VG:-7.6}
+VG=${VG:-5.0}
 
 python3 -I scripts/ranger_estimate.py --voice "$JSON"
 LEAD_MS=$(python3 -I -c 'import json, sys; print(int(round(float(json.load(open(sys.argv[1])).get("lead", 0)) * 1000)))' "$JSON")
