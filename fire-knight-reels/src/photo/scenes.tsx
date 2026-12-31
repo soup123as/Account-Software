@@ -5,12 +5,15 @@ import { C, E, FONT, SAFE, TYPE, ip, noise1, prog } from "../fk/theme";
 import { Display, Label, Stack, TypeOn } from "../fk/ui";
 import { ON_LEAD, Tick, leave, move, push } from "../ghar/kit";
 import { Cam } from "../shop/fx";
-import { TopFade } from "../shop/scenes1";
 import { Tag } from "../taala/kit";
 import { Embers, Fire, Fume, Glow, PhoneCam, Plate, See, Sky, World, pt } from "./Plates";
 import { Bust, Cheer } from "./people";
 import { P_LEN, P_START, w } from "./timing";
 
+/** The calm field behind the captions: black to below the top edge of the pictures, so that the edge never shows. */
+const TopFade: React.FC<{ to?: number }> = ({ to = 780 }) => (
+  <AbsoluteFill style={{ background: `linear-gradient(180deg, #000 0px, #000 470px, rgba(0,0,0,0.9) ${to - 200}px, rgba(0,0,0,0.45) ${to - 90}px, rgba(0,0,0,0) ${to}px)` }} />
+);
 const FULL: Cam = { z: 1, cx: 540, cy: 1170, ay: 1170 };
 const cl = (x: number) => Math.max(0, Math.min(1, x));
 /** Firelight is never still. */
@@ -111,7 +114,7 @@ export const ActImagine: React.FC = () => {
           <Plate s="living_warm" />
         </World>
       ) : (
-        <World cam={push({ z: 1.36, cx: ph.x + 60, cy: 1150, ax: 540, ay: 1255 }, f, cut, LEN, 0.07)}>
+        <World cam={push({ z: 1.36, cx: Math.min(676, ph.x + 60), cy: 1150, ax: 540, ay: 1255 }, f, cut, LEN, 0.07)}>
           <Plate s="mirror" />
           <Glow x={ph.x} y={1040} r={520} o={flash} c="255,250,240" />
         </World>
@@ -564,7 +567,7 @@ export const ActEmpty: React.FC = () => {
         </World>
       ) : (
         <World cam={push(FULL, f, cut, LEN, 0.09)}>
-          <Plate s="wall_night" b={1.1 + 0.18 * Math.sin(f * 0.17)} />
+          <Plate s="wall_night" b={2.1 + 0.3 * Math.sin(f * 0.17)} />
         </World>
       )}
       <TopFade to={780} />
