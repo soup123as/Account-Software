@@ -1,6 +1,6 @@
 """Small Blender (bpy) helpers for the photo reel's 3D sets: materials with a shared 'burn' control, soft
 boxes, cloth, lamps, cameras, render settings. Run with a Python 3.11 that has bpy 5.0.1 (see README.md)."""
-import bpy, math, random
+import bpy, math, os, random
 from mathutils import Vector, noise
 
 D = bpy.data
@@ -270,4 +270,6 @@ def render(path, scale=1.0, samples=128, w=1296, h=1800, exposure=0.0, transpare
     r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA" if transparent else "RGB"; r.use_persistent_data = True
     s.view_settings.view_transform = "AgX"; s.view_settings.look = look; s.view_settings.exposure = exposure
     r.filepath = path
+    if os.environ.get("ONLY"):  # x0,y0,x1,y1 from the top left, 0..1: render just this part, the rest stays empty
+        x0, y0, x1, y1 = map(float, os.environ["ONLY"].split(",")); r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 1 - y1, 1 - y0
     bpy.ops.render.render(write_still=True)

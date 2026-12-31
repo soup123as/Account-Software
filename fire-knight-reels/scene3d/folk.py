@@ -58,7 +58,7 @@ def family():
     sheet("fo", M("foam", "#ffffff", .8).done(0), (-20, 6.1, .012), (40, 0, 0), (0, .5, 0), 200, 2, lambda u, v: (0, .35 * noise.noise(Vector((u * 34, v, 0))), 0))
     d = look(him(), "short02"); arms_down(d); d.turn("head", y=6, z=-3); shirt(d, "#4f86b8"); beard(d, style="moustache", length=.008, n=5000); dressed(d, (-.27, 0, 0), 6)
     m = look(her(), "long01"); arms_down(m); m.turn("head", y=-6, z=4); saree(m, "#c2264d", "#8f1236"); jewels(m); dressed(m, (.27, .02, 0), -6, .06)
-    s = someone("son", 1, "child", height=.42, hair="short04"); arms_down(s); s.turn("head", y=5); kurti(s, "#e0a42a"); dressed(s, (-.17, -.42, 0), 4)
+    s = someone("son", 1, "child", height=.42, hair="short04"); arms_down(s); s.turn("head", y=5); kurti(s, "#2b4f9a"); dressed(s, (-.17, -.42, 0), 4)
     g = someone("dau", 0, "child", height=.33, hair="ponytail01"); arms_down(g); g.turn("head", y=-5, z=5); kurti(g, "#2f9a7a"); dressed(g, (.2, -.44, 0), -4)
     light("AREA", (-3.4, -3.4, 3.4), 420, "#ffdcb0", 1.6, (0, 0, 1.2), 1.6); light("AREA", (2.6, 2.2, 2.4), 260, "#ffb878", 1.0, (0, 0, 1.4), 1.0)
     camera((0, -2.75, 1.42), (0, 0, 1.24), 37, (0, -.15, 1.4), 3.2); return 1240, 880, .1
@@ -129,7 +129,7 @@ def old():
 def siblings():
     start("#5f6a5a", .5); backdrop("#7f9a78", "#4f6a50")
     s = someone("sb", 1, "child", height=.36, hair="short04"); arms_down(s); s.turn("head", y=-7, z=5); kurti(s, "#2f6fa8"); dressed(s, (-.13, .05, 0), -8)
-    d = someone("sd", 0, "child", height=.3, hair="ponytail01"); arms_down(d); d.turn("head", y=7, z=-6); kurti(d, "#e08a2a"); dressed(d, (.14, -.05, 0), 8)
+    d = someone("sd", 0, "child", height=.3, hair="ponytail01"); arms_down(d); d.turn("head", y=7, z=-6); kurti(d, "#1f7a5c"); dressed(d, (.14, -.05, 0), 8)
     studio(.7, z=1.1); camera((0, -2.0, 1.1), (0, 0, 1.0), 24, (0, 0, 1.05), 3.0); return 760, 760, 0
 
 
@@ -140,10 +140,11 @@ def hills():
         m = M("hl%d" % k, c, .95); m.color(m.mix(m.noise(m.coord("Object"), .35, 8), c, c2))
         sheet("hl", m.done(0), (-50, y, z), (100, 0, 0), (0, -14, -3), 260, 40, lambda u, v, k=k, a=a: (0, 0, (1 - v) ** 1.6 * a * (.55 + .8 * noise.noise(Vector((u * (5 + 3 * k) + k * 9, k, 0))) + .3 * noise.noise(Vector((u * 21, k + v, 0))) + .1 * noise.noise(Vector((u * 60, k + v * 4, 0))))))
     gr = M("gr", "#5f8a45", .95); gr.color(gr.mix(gr.noise(gr.coord("Object"), 5, 7), "#6d9a4c", "#3f6a30")); gr.bump(gr.noise(gr.coord("Object"), 50, 5), .9, .03); box("gr", gr.done(0), (0, 2, -.05), (40, 7, .1), 0)
-    for i, (n, ml, age, x, c, h, hr) in enumerate((("a", 1, "young", -.42, "#3f6fa0", .5, "short02"), ("b", 0, "young", .1, "#c23a55", .5, "long01"), ("c", 1, "child", .5, "#e0a42a", .36, "short04"))):
+    for i, (n, ml, age, x, c, h, hr) in enumerate((("a", 1, "young", -.42, "#3f6fa0", .5, "short02"), ("b", 0, "young", .1, "#c23a55", .5, "long01"), ("c", 1, "child", .5, "#1f7a4a", .36, "short04"))):
         p = someone("h" + n, ml, age, height=h, hair=hr); legs(p); arms_down(p, out=.3)
         if i == 0: shirt(p, c)
-        else: p.add("outfit", "female_casualsuit01", dye_mat(p.name + "o", "outfit_female_casualsuit01_solid.jpg", c))
+        else:  # dark trousers: light clothes read as bare skin in firelight
+            kurti(p, c); p.add("outfit", "female_casualsuit01", dye_mat(p.name + "tr", "outfit_female_casualsuit01_solid.jpg", "#1d2333", .8), keep=lambda lo, up, n, p=p: up <= p.J["spine02____head"][1])
         dressed(p, (x, 0, 0), 180 + (i - 1) * 7)
     light("SUN", (0, 0, 9), 3.2, "#fff0d6", .03).rotation_euler = (.8, .5, 0); camera((0, -4.2, 1.7), (0, 0, 1.15), 34, (0, 0, 1.2), 5.6); return 1000, 740, 0
 
