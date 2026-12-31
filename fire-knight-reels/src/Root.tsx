@@ -48,6 +48,9 @@ import { SantaDriverThumbnail } from "./santa-driver/SantaDriverThumbnail";
 import { GharEmi, gharDefaults } from "./ghar/GharEmi";
 import { RangerNewYear, rangerNYDefaults } from "./ranger/RangerNewYear";
 import { R_TOTAL as RNY_TOTAL } from "./ranger/timing";
+import { Print } from "./photo/Prints";
+import { LastPhoto, lastPhotoDefaults } from "./photo/LastPhoto";
+import { P_TOTAL as PHOTO_TOTAL } from "./photo/timing";
 import { G_TOTAL } from "./ghar/timing";
 import { ChristmasPost, POST_H, POST_W } from "./posts/ChristmasPost";
 import { X_TOTAL } from "./santa-driver/timing";
@@ -128,6 +131,15 @@ export const RemotionRoot: React.FC = () => (
     <Still id="SantaDriverThumbnail" component={SantaDriverThumbnail} width={W} height={H} defaultProps={{ t: 34 }} />
     <Composition id="GharEmi" component={GharEmi} durationInFrames={G_TOTAL} fps={FPS} width={W} height={H} defaultProps={gharDefaults} />
     <Composition id="RangerNewYear" component={RangerNewYear} durationInFrames={RNY_TOTAL} fps={FPS} width={W} height={H} defaultProps={rangerNYDefaults} />
+    <Composition id="LastPhoto" component={LastPhoto} durationInFrames={PHOTO_TOTAL} fps={FPS} width={W} height={H} defaultProps={lastPhotoDefaults} />
+    <Still
+      id="PhotoPrint"
+      component={Print}
+      width={900}
+      height={660}
+      defaultProps={{ kind: "family" as const, w: 900, h: 660, flash: 0 }}
+      calculateMetadata={({ props }) => ({ width: props.w, height: props.h })}
+    />
     <Still id="ChristmasPost" component={ChristmasPost} width={POST_W} height={POST_H} defaultProps={{ guides: false }} />
     <Composition id="DoBaar" component={DoBaar} durationInFrames={D_TOTAL} fps={FPS} width={W} height={H} defaultProps={doBaarDefaults} />
     <Still id="DoBaarThumbnail" component={DoBaarThumbnail} width={W} height={H} defaultProps={{ t: 34 }} />

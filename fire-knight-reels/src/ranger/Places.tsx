@@ -5,7 +5,7 @@ import { Smoke } from "../shop/fx";
 const cl = (x: number) => Math.max(0, Math.min(1, x));
 
 /** Fireworks over a skyline: bursts that open, hang and fade (New Year's Eve). */
-const Fireworks: React.FC<{ t: number; amount: number; x0: number; x1: number; y0: number; y1: number; n?: number }> = ({ t, amount, x0, x1, y0, y1, n = 5 }) => {
+export const Fireworks: React.FC<{ t: number; amount: number; x0: number; x1: number; y0: number; y1: number; n?: number }> = ({ t, amount, x0, x1, y0, y1, n = 5 }) => {
   if (amount <= 0) return null;
   const cols = ["#ffd35a", "#ff5a7a", "#6ad1ff", "#9dff8a", "#ff9a3c", "#c79bff"];
   return (
