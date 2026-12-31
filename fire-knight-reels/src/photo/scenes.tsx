@@ -464,7 +464,7 @@ export const ActKeep: React.FC = () => {
         </World>
       )}
       {f >= c2 && (
-        <World cam={push({ z: 1.12, cx: (540 + wat.x) / 2, cy: 1150, ay: 1150 }, f, c2, KEEP_LEN, 0.1)}>
+        <World cam={push({ z: 1.12, cx: Math.min(594, (540 + wat.x) / 2), cy: 1150, ay: 1150 }, f, c2, KEEP_LEN, 0.1)}>
           <Plate s="gifts_fire" b={flick(f)} />
           <Fire t={f} x={70} y={1560} h={640} k={2} blur={2} />
           <Fire t={f} x={1010} y={1800} h={620} k={4} blur={4} />
