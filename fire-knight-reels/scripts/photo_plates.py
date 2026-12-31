@@ -11,6 +11,7 @@ for f in sorted(glob.glob(f"{src}/*.png")):
     except Exception: print("skip", n); continue
     if im.mode == "RGBA" and im.getextrema()[3][0] > 250: im = im.convert("RGB")
     im.save(f"{out}/{n}.webp", quality=91, method=4)
+    if not os.path.exists(f[:-4] + ".json"): continue  # people cut out: no set behind them
     an[n] = json.load(open(f[:-4] + ".json"))
 json.dump(an, open(J, "w"), indent=0, sort_keys=True)
 for k in ("wide", "tall", "smoke"):

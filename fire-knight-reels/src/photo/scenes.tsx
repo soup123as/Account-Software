@@ -7,12 +7,11 @@ import { ON_LEAD, Tick, leave, move, push } from "../ghar/kit";
 import { Cam } from "../shop/fx";
 import { Tag } from "../taala/kit";
 import { Embers, Fire, Fume, Glow, PhoneCam, Plate, See, Sky, World, pt } from "./Plates";
-import { Bust, Cheer } from "./people";
 import { P_LEN, P_START, w } from "./timing";
 
-/** The calm field behind the captions: black to below the top edge of the pictures, so that the edge never shows. */
-const TopFade: React.FC<{ to?: number }> = ({ to = 780 }) => (
-  <AbsoluteFill style={{ background: `linear-gradient(180deg, #000 0px, #000 470px, rgba(0,0,0,0.9) ${to - 200}px, rgba(0,0,0,0.45) ${to - 90}px, rgba(0,0,0,0) ${to}px)` }} />
+/** The pictures fill the frame; behind the captions they are held down to a deep, quiet tone. */
+const TopFade: React.FC<{ to?: number; k?: number }> = ({ to = 780, k = 1 }) => (
+  <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(4,4,6,${0.82 * k}) 0px, rgba(4,4,6,${0.74 * k}) 360px, rgba(4,4,6,${0.66 * k}) ${to - 190}px, rgba(4,4,6,${0.3 * k}) ${to - 70}px, rgba(4,4,6,0) ${to + 70}px)` }} />
 );
 const FULL: Cam = { z: 1, cx: 540, cy: 1170, ay: 1170 };
 const cl = (x: number) => Math.max(0, Math.min(1, x));
@@ -114,9 +113,9 @@ export const ActImagine: React.FC = () => {
           <Plate s="living_warm" />
         </World>
       ) : (
-        <World cam={push({ z: 1.36, cx: Math.min(676, ph.x + 60), cy: 1150, ax: 540, ay: 1255 }, f, cut, LEN, 0.07)}>
+        <World cam={push({ z: 1.5, cx: Math.min(715, ph.x + 26), cy: 1215, ax: 540, ay: 1440 }, f, cut, LEN, 0.09)}>
           <Plate s="mirror" />
-          <Glow x={ph.x} y={1040} r={520} o={flash} c="255,250,240" />
+          <Glow x={ph.x - 62} y={1040} r={420} o={flash} c="255,250,240" />
         </World>
       )}
       <AbsoluteFill style={{ background: "#fff", opacity: flash * 0.5 }} />
@@ -139,10 +138,10 @@ export const ActLock: React.FC = () => {
   const f = useCurrentFrame();
   const c = w("lock", "c", 7, 15);
   const LEN = P_LEN.lock;
-  const off = prog(f, c[1] + 8, c[2] + 16, E.inOut);
+  const off = prog(f, c[4], c[7] + 4, E.inOut);
   return (
     <Bg>
-      <World cam={push({ z: 1.06, cx: 590, cy: 1170, ax: 560, ay: 1170 }, f, 0, LEN, 0.08)}>
+      <World cam={push({ z: 1.02, cx: 540, cy: 1200, ay: 1200 }, f, 0, LEN, 0.1)}>
         <Plate s="door_lit" />
         <Plate s="door_dark" o={off} />
       </World>
@@ -161,7 +160,15 @@ export const ActLock: React.FC = () => {
 /* ------------------------------------------------------------------ */
 /* 4 STREET - "Raat ke 12 baje, poora mohalla celebrate kar raha hai." */
 /* ------------------------------------------------------------------ */
-const RIM = ["#ff9a4a", "#6ad1ff", "#ff6a9a", "#ffd35a", "#b48aff"];
+/** Who stands where: picture, left, top, size. */
+const CROWD: [number, number, number, number][] = [
+  [3, 420, 1120, 0.62],
+  [1, -60, 1130, 0.62],
+  [4, 640, 1150, 0.7],
+  [0, -300, 1200, 0.86],
+  [2, 170, 1230, 0.86],
+  [1, 640, 1260, 0.92],
+];
 export const ActStreet: React.FC = () => {
   const f = useCurrentFrame();
   const d = w("street", "d", 1, 10);
@@ -170,16 +177,14 @@ export const ActStreet: React.FC = () => {
   return (
     <Bg>
       <World cam={push({ z: 1, cx: 540, cy: 1000, ay: 1190 }, f, 0, LEN, 0.09)}>
-        <Sky t={f + 14} fw={fw} n={7} x0={60} x1={1020} y0={600} y1={740} size={1.3} haze="#7a3f86" />
+        <Sky t={f + 14} fw={fw} n={9} x0={40} x1={1040} y0={150} y1={700} size={1.55} haze="#8a4a92" />
         <Plate s="town" b={0.95 + 0.14 * fw * Math.abs(Math.sin(f * 0.13))} />
         <Glow x={540} y={900} r={900} o={0.26 * fw * (0.5 + 0.5 * Math.sin(f * 0.19))} c="255,150,210" />
       </World>
-      <World cam={push({ z: 1, cx: 540, cy: 1700, ay: 1700 }, f, 0, LEN, 0.16)} blur={5}>
-        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-          {Array.from({ length: 6 }, (_, i) => (
-            <Cheer key={i} x={10 + i * 212} y={2000 + (i % 2) * 60} s={1.75} k={i + 3} t={f * 1.5} rim={RIM[i % 5]} />
-          ))}
-        </svg>
+      <World cam={push({ z: 1, cx: 540, cy: 1700, ay: 1700 }, f, 0, LEN, 0.16)} blur={1.6}>
+        {CROWD.map(([k, x, y, z], i) => (
+          <Img key={i} src={staticFile(`photo3d/cheer${k}.webp`)} style={{ position: "absolute", left: x, top: y + Math.abs(Math.sin(f * 0.17 + i * 1.9)) * -26, width: 760 * z, transformOrigin: "50% 100%", rotate: `${Math.sin(f * 0.12 + i * 2.3) * 2.2}deg`, scale: i % 2 ? "-1 1" : undefined, filter: `brightness(${(1.05 + 0.35 * fw * Math.abs(Math.sin(f * 0.13 + i))).toFixed(3)})` }} />
+        ))}
       </World>
       <TopFade to={760} />
       <Stack top={380}>
@@ -239,7 +244,7 @@ export const ActBalcony: React.FC = () => {
   return (
     <Bg>
       <World cam={cam}>
-        <Sky t={f + 60} fw={0.9} n={5} y0={690} y1={860} haze="#5a3f86" />
+        <Sky t={f + 60} fw={0.9} n={6} y0={60} y1={330} haze="#5a3f86" />
         <Plate s="balcony_bare" b={0.55 + 0.45 * light * flick(f)} />
         <Plate s="balcony_night" mask={<Clothes burn={burn} />} id="bcA" />
         <Plate s="balcony_fire" o={light * flick(f)} mask={<Clothes burn={burn} />} id="bcB" />
@@ -337,25 +342,21 @@ export const ActSpread: React.FC = () => {
 /* ------------------------------------------------------------------ */
 /* 7 PARTY - "Aap bahar naye saal ki memories bana rahe ho."           */
 /* ------------------------------------------------------------------ */
-const Friends: React.FC<{ t: number }> = ({ t }) => (
-  <div style={{ position: "absolute", left: 0, top: 0, width: 458, height: 640 }}>
-    <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: -310, top: -760, width: 1080, height: 1920 }}>
-        <Sky t={t} n={6} x0={330} x1={760} y0={820} y1={1010} size={0.8} haze="#8a4a8a" />
-      </div>
-      <svg width={458} height={640} style={{ position: "absolute", inset: 0 }}>
-        {Array.from({ length: 13 }, (_, i) => (
-          <circle key={i} cx={i * 40 - 10} cy={96 + Math.sin((i / 12) * Math.PI) * 54} r={7} fill="#ffe2a0" opacity={0.7 + 0.3 * Math.sin(t * 0.2 + i)} style={{ filter: "drop-shadow(0 0 9px #ffb84a)" }} />
-        ))}
-        <g transform={`translate(0 ${Math.sin(t * 0.2) * 3})`}>
-          <Bust id="fr1" x={92} y={352} s={1.02} len={330} look={{ skin: "#a8724d", style: "short", top: "#d9951f", wear: "shirt", mo: true }} tilt={-7} />
-          <Bust id="fr4" x={374} y={350} s={1.0} len={330} look={{ skin: "#d2a078", style: "pony", top: "#2a8f7a", wear: "gown" }} tilt={8} />
-          <Bust id="fr2" x={182} y={296} s={1.08} len={380} look={{ skin: "#cf9a72", style: "long", hair: "#24140d", top: "#a3123a", wear: "gown", accent: "#ffd87a", bindi: true }} tilt={5} />
-          <Bust id="fr3" x={286} y={282} s={1.1} len={380} look={{ skin: "#b97f57", style: "side", top: "#1d3a78", wear: "suit" }} tilt={-5} />
-        </g>
-      </svg>
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(90% 70% at 50% 45%, rgba(255,190,110,0.22) 0%, rgba(20,8,40,0) 55%, rgba(8,4,24,0.6) 100%)" }} />
+/** The four of them as the phone sees them: two moments of the pose, the fireworks behind. */
+const Friends: React.FC<{ t: number; next?: number }> = ({ t, next = 0 }) => (
+  <div style={{ position: "absolute", left: 0, top: 0, width: 458, height: 640, overflow: "hidden" }}>
+    <div style={{ position: "absolute", left: -310, top: -640, width: 1080, height: 1920 }}>
+      <Sky t={t} n={6} x0={330} x1={760} y0={680} y1={850} size={0.8} haze="#8a4a8a" />
     </div>
+    <svg width={458} height={640} style={{ position: "absolute", inset: 0 }}>
+      {Array.from({ length: 13 }, (_, i) => (
+        <circle key={i} cx={i * 40 - 10} cy={70 + Math.sin((i / 12) * Math.PI) * 54} r={7} fill="#ffe2a0" opacity={0.7 + 0.3 * Math.sin(t * 0.2 + i)} style={{ filter: "drop-shadow(0 0 9px #ffb84a)" }} />
+      ))}
+    </svg>
+    {[1 - next, next].map((o, i) => (
+      <Img key={i} src={staticFile(`photo3d/friends${i}.webp`)} style={{ position: "absolute", left: -24 + Math.sin(t * 0.09) * 3, top: -40 + Math.sin(t * 0.13) * 4, width: 506, opacity: i ? o : 1, filter: `brightness(${(1.12 + 0.07 * Math.sin(t * 0.21)).toFixed(3)})` }} />
+    ))}
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(90% 70% at 50% 45%, rgba(255,190,110,0.10) 0%, rgba(20,8,40,0) 55%, rgba(8,4,24,0.45) 100%)" }} />
   </div>
 );
 export const ActParty: React.FC = () => {
@@ -366,11 +367,11 @@ export const ActParty: React.FC = () => {
   return (
     <Bg>
       <World cam={push({ z: 1.12, cx: 540, cy: 1170, ay: 1170 }, f, 0, LEN, 0.08)} blur={3}>
-        <Sky t={f} n={6} haze="#5a3f8a" />
+        <Sky t={f} n={8} y0={180} y1={800} size={1.4} haze="#6a4a96" />
         <Plate s="party" />
       </World>
       <PhoneCam p={prog(f, -14, 8, E.out)} shutter={ip(f, [shot - 4, shot, shot + 6], [0, 1, 0])} flash={ip(f, [shot - 1, shot + 1, shot + 10], [0, 1, 0])} turn={1.6 + Math.sin(f * 0.05) * 0.6} y={Math.sin(f * 0.08) * 4}>
-        <Friends t={f + 20} />
+        <Friends t={f + 20} next={f > shot ? 1 : 0} />
       </PhoneCam>
       <TopFade to={760} />
       <Stack top={380}>
@@ -447,7 +448,7 @@ export const ActKeep: React.FC = () => {
       {f < c1 && (
         <World cam={push({ z: 1.04, cx: 540, cy: 1130, ay: 1150 }, f, 0, c1, 0.1)}>
           <Plate s="frames_fire" b={flick(f)} />
-          <Char q={q} p={0.2 + 0.46 * prog(f, 0, c1)} from={2} id="kp" />
+          <Char q={q} p={0.12 + 0.36 * prog(f, 0, c1)} from={2} id="kp" />
           <Fire t={f} x={q[2].x - 20} y={q[2].y + 40} h={330} k={1} />
           <Fire t={f} x={980} y={1720} h={760} k={2} blur={3} />
           <Embers t={f} x={600} y={1500} w={900} h={800} />
@@ -472,7 +473,7 @@ export const ActKeep: React.FC = () => {
           <Glow x={80} y={1400} r={620} o={0.42 * flick(f)} />
         </World>
       )}
-      <TopFade to={780} />
+      <TopFade to={790} k={1.22} />
       <Stack top={380}>
         <TypeOn words={["Family"]} heard={i1.slice(0, 1)} out={leave(i2[0])} color={C.fa} />
         <Display words={[{ w: "PHOTOGRAPHS.", c: C.gold }]} heard={i1.slice(1, 2)} out={leave(i2[0])} />
@@ -522,13 +523,16 @@ export const ActShop: React.FC = () => {
     <Bg>
       {f < cut ? (
         <>
+          <World cam={push({ z: 1.1, cx: 540, cy: 1200, ay: 1200 }, f, 0, cut, 0.08)} blur={11} dim={0.36}>
+            <Plate s="living_warm" />
+          </World>
           <Buy i={0} f={f} on={j[0]} done={j[3]} name="Sofa" cx={930} cy={1455} z={0.86} />
           <Buy i={1} f={f} on={j[1] + 3} done={j[3] + 8} name="Curtains" cx={470} cy={1160} z={0.78} />
           <Buy i={2} f={f} on={j[2] + 2} done={j[3] + 16} name="Table" cx={590} cy={1450} z={0.86} />
         </>
       ) : (
         <World cam={push({ z: 1.02, cx: 540, cy: 1150, ay: 1130 }, f, cut, LEN + 10, 0.12)}>
-          <Plate s="relic" b={1.25} />
+          <Plate s="relic" b={1.5} />
           <Fume t={f} x={760} y={1180} h={420} o={0.2} k={1} blur={2} />
           <Embers t={f} x={640} y={1300} w={520} h={420} n={9} o={0.8} />
         </World>
@@ -567,7 +571,7 @@ export const ActEmpty: React.FC = () => {
         </World>
       ) : (
         <World cam={push(FULL, f, cut, LEN, 0.09)}>
-          <Plate s="wall_night" b={2.1 + 0.3 * Math.sin(f * 0.17)} />
+          <Plate s="wall_night" b={1.25 + 0.16 * Math.sin(f * 0.17)} />
         </World>
       )}
       <TopFade to={780} />
@@ -739,11 +743,11 @@ export const ActNew: React.FC = () => {
       {f < c1 ? (
         <>
           <World cam={push({ z: 1.12, cx: 540, cy: 1170, ay: 1170 }, f, 0, c1, 0.08)} blur={3}>
-            <Sky t={f + 200} n={6} haze="#5a3f8a" />
+            <Sky t={f + 200} n={8} y0={180} y1={800} size={1.4} haze="#6a4a96" />
             <Plate s="party" />
           </World>
           <PhoneCam p={prog(f, -14, 8, E.out)} shutter={ip(f, [shot - 4, shot, shot + 6], [0, 1, 0])} flash={ip(f, [shot - 1, shot + 1, shot + 10], [0, 1, 0])} turn={-1.6 + Math.sin(f * 0.05) * 0.6} y={Math.sin(f * 0.08) * 4}>
-            <Friends t={f + 260} />
+            <Friends t={f + 260} next={f > shot ? 1 : 0} />
           </PhoneCam>
         </>
       ) : (
@@ -790,9 +794,9 @@ export const ActEnd: React.FC = () => {
   const tagTop = top + EMBLEM_H + 36 + WORD_H + 38;
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <AbsoluteFill style={{ opacity: 1 - prog(f, lg - 14, lg - 1) }}>
+      <AbsoluteFill style={{ opacity: 1 - 0.74 * prog(f, lg - 14, lg + 4) }}>
         <World cam={push({ z: 1, cx: 540, cy: 1200, ay: 1200 }, f, 0, lg, 0.08)}>
-          <Sky t={f + 120} n={7} x0={100} x1={980} y0={880} y1={1240} size={1.7} haze="#4a2f7a" />
+          <Sky t={f + 120} n={9} x0={80} x1={1000} y0={200} y1={1300} size={1.9} haze="#5a3f92" />
         </World>
         <TopFade to={800} />
         <Low />

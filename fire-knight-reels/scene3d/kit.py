@@ -5,6 +5,7 @@ from mathutils import Vector, noise
 
 D = bpy.data
 rnd = random.Random(7)
+SHIFT = {"v": (0, 0)}  # moves the picture up the film: home.py uses it to add the part behind the captions
 BURN = {"v": 0.0}  # 0 = as new, 1 = after the fire (set before the materials are made)
 _m = {}
 
@@ -243,7 +244,8 @@ def aim(o, target):
     o.rotation_euler = (Vector(target) - Vector(o.location)).to_track_quat("-Z", "Y").to_euler()
 
 
-def camera(loc, target, hfov=50, focus=None, fstop=4.0, shift=(0, 0)):
+def camera(loc, target, hfov=50, focus=None, fstop=4.0, shift=None):
+    shift = shift or SHIFT["v"]
     c = D.cameras.new("cam"); o = D.objects.new("cam", c); bpy.context.collection.objects.link(o)
     c.sensor_fit = "HORIZONTAL"; c.angle = math.radians(hfov); o.location = loc; aim(o, target)
     c.shift_x, c.shift_y = shift; c.clip_start = 0.02

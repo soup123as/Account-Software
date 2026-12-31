@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import kit
 PH = os.environ["PHOTOS"]
+W_PX, H_PX = 1296, 2304; SHIFT["v"] = (0, 210 / 1080)  # a full 9:16 frame; the old 1296 x 1800 picture is its lower part
 W, YB, YF, H = 2.4, 3.0, -4.0, 2.8
 DX0, DX1, DH = -1.35, 1.75, 2.36
 UNIT = (-0.62, 1.95, H)
@@ -306,7 +307,7 @@ def night(k=1.0, lamp=False):
 
 
 def firelight(k=1.0, p=((-1.3, 2.6, .7, 1.0), (-1.4, 2.7, 1.7, .8), (1.7, 2.6, .8, .5))):
-    for x, y, z, e in p: light("POINT", (x, y, z), 95 * k * e, "#ff6a1c", .16)
+    for x, y, z, e in p: light("POINT", (x, y, z), 95 * k * e, "#ff8438", .16)
 
 
 # ---------------------------------------------------------------- shots
@@ -319,10 +320,10 @@ def living(state):
     BURN["v"] = .95 if state == "burnt" else 0; reset(); world({"warm": "#0b1230", "night": "#0a1026", "fire": "#080a18", "burnt": "#8fa6c4", "guard": "#0a1026", "gfire": "#0a1026"}[state], {"burnt": .5}.get(state, .6))
     room(state != "burnt")
     if state == "warm": warm(); night(.25, True)
-    if state == "night": night()
-    if state == "guard": night(1.25); protector()
-    if state == "fire": night(.45); firelight(1.0)
-    if state == "gfire": night(1.1); firelight(.34, ((-1.35, 2.6, .5, 1), (-1.4, 2.65, 1.1, .5))); protector(led="#ff2a1a", lamp=1.2)
+    if state == "night": night(2.1)
+    if state == "guard": night(2.1); protector()
+    if state == "fire": night(.85); firelight(1.0)
+    if state == "gfire": night(1.7); firelight(.34, ((-1.35, 2.6, .5, 1), (-1.4, 2.65, 1.1, .5))); protector(led="#ff2a1a", lamp=1.2)
     if state == "burnt": floorlamp(0); light("AREA", (.3, 5.2, 2.6), 420, "#b9cdf0", 2.4, (0, .5, .4), 2.4); light("AREA", (0, -3.2, 2.5), 26, "#93a6c4", 2.2, (0, 1, .8), 2.2)
     cam_main()
     return {"warm": .25, "night": .55, "guard": .9, "fire": .35, "burnt": .1, "gfire": .8}[state]
@@ -332,8 +333,8 @@ def wallshot(state):
     BURN["v"] = 0; reset(); world(SKY); room()
     if state == "last": frame(-.40, 1.62, .30, .40, "selfie"); protector()
     if state in ("warm", "last"): warm(1.0)
-    elif state == "night": night(1.2)
-    else: night(.4); firelight(.55, ((-1.5, 2.3, .9, 1), (-1.7, 1.9, 1.9, .7), (-1.5, -.6, .7, .55)))
+    elif state == "night": night(2.3)
+    else: night(1.0); firelight(.5, ((-1.5, 2.3, .9, 1), (-1.7, 1.9, 1.9, .7), (-1.5, -.6, .7, .55)))
     camera((-.02, -.34, 1.5), (-W, .41, 1.40), 56, (-W, .5, 1.5), 3.2)
     return {"fire": .9, "night": 1.2}.get(state, .3)
 
@@ -341,7 +342,7 @@ def wallshot(state):
 def closeup(kind, state="fire"):
     BURN["v"] = 0; reset(); world(SKY); room()
     x, z = CON["x"], CON["z"]
-    if state == "fire": night(.35); firelight(.24, ((-1.75, 2.15, 1.05, 1), (-1.4, -.7, 1.0, .8), (-2.2, 1.9, 1.5, .5)))
+    if state == "fire": night(1.0); firelight(.24, ((-1.75, 2.15, 1.05, 1), (-1.4, -.7, 1.0, .8), (-2.2, 1.9, 1.5, .5)))
     else: warm(.9)
     if kind == "frames": camera((-1.38, .08, 1.62), (-W, .5, 1.66), 50, (-W, .5, 1.72), 2.4)
     if kind == "toys": camera((-1.45, .74, 1.12), (x, 1.12, .985), 40, (x + .1, 1.2, .98), 2.0)
@@ -357,6 +358,26 @@ def balcony_shot(state):
     return .7 if state == "night" else .45
 
 
+def couple(mirror):
+    """The two of them, dressed for the party: at the mirror with the phone up, or at their door from behind."""
+    from cast import him, her, legs, arms_down, kurta, saree, jewels, beard, skin
+    from folk import look, dressed, more
+    h = look(him("mh"), "short02", n=26000); legs(h); arms_down(h); kurta(h, "#1d3a78", "#16305f"); beard(h, style="short", length=.0035, n=9000)
+    w = look(her("mw"), "long01", n=26000); legs(w, .05); arms_down(w)
+    if mirror:
+        h.turn("head", y=5, z=-3); w.reach("L", (.06, 1.36, .30), (.9, -1, -.1), hand=(-.12, 1, .06), palm=(0, 0, -1)); w.curl("L", .42, thumb=.5); w.turn("head", y=-3, z=5)
+    else:
+        h.reach("R", (-.10, 1.02, .42), (-1, -.7, -.2), hand=(.25, .0, 1), palm=(1, 0, 0)); h.curl("R", .7); h.turn("head", x=14, y=-6); w.turn("head", y=22, z=4)
+    saree(w, "#b8143f", "#7d0c2c"); jewels(w)
+    if mirror:
+        q = w.spot("finger3-1.L", "wrist.L") + [0, .030, .030]; bk = M("phn", "#17191e", .25, .3, **{"Coat Weight": .8}).done(); ln = M("phl", "#05060a", .05, .2).done(); more(w, box("ph", bk, tuple(q), (.078, .0085, .162), .004, 4)); [more(w, cyl("lens", ln, (q[0] + a, q[1] - .0055, q[2] + b), .0105, .004, (math.pi / 2, 0, 0), .001)) for a, b in ((-.018, .062), (-.018, .034), (.008, .048))]
+        fl = more(w, ball("fls", emit("fls", "#fff4dc", 60), (q[0] + .008, q[1] - .006, q[2] + .068), .0032, seg=16))
+        dressed(h, (1.40, -1.62, 0), 90); dressed(w, (1.46, -1.20, 0), 86, .06)
+        for p in (h, w):
+            for o in p.objs: o.visible_camera = False
+    else: dressed(h, (.30, -.66, 0), 176); dressed(w, (-.34, -.80, 0), 168, .06)
+
+
 def mirror():
     BURN["v"] = 0; reset(); world(SKY); room(); warm(1.0); y = -1.75
     g = gold("mg", .25); ms = M("mir", "#f4f6f6", .015, 1.0).done()
@@ -370,8 +391,7 @@ def mirror():
     sheet("tw", k, (W - .1, y + .72, 1.99), (0, .42, 0), (0, 0, -.95), 60, 60, lambda u, v: (-.03 * math.sin(u * 19 + 1) * (.4 + v), .06 * (1 - v) * (.5 - u) * 2.4, -.05 * abs(u - .5) * (1 - v)))
     c = cushion("pf", fabric("pf", "#a8632f", "#96562a"), (W - .42, y + .95, .2), (.5, .5, .38), .25)
     giftbox((W - .42, y + .95, .39), (.2, .2, .12), "#1d2c55", "#d9a441", .3)
-    cp = image_mat("cpl", f"{PH}/couple.png", .7, alpha=True); hh = 1.78; ww = hh * 540 / 1100
-    o = sheet("cpl", cp, (1.42, -1.40 + ww / 2, hh), (0, -ww, 0), (0, 0, -hh), 1, 1, lambda u, v: (0, 0, 0)); o.visible_camera = False; o.visible_shadow = False
+    couple(mirror=True)
     light("AREA", (2.1, -1.0, 1.9), 9, "#ffe2c4", .5, (1.42, -1.4, 1.2), .5).visible_glossy = False
     light("AREA", (.6, y - .4, 2.3), 34, "#ffdcb4", .7, (W, y, 1.1), .7)
     camera((.42, y - .72, 1.42), (W, y + .3, 1.2), 50, (W - .05, y, 1.3), 4.0)
@@ -381,7 +401,8 @@ def mirror():
 def door(state):
     BURN["v"] = 0; reset(); world("#0a0c12", .5)
     wl = M("cw", "#b9a58c", .85); wl.bump(wl.noise(wl.coord("Object"), 80, 4), .15, .004); wl = wl.done()
-    box("w1", wl, (-1.6, 0, 1.4), (2.2, .2, 2.9), 0); box("w2", wl, (1.6, 0, 1.4), (2.2, .2, 2.9), 0); box("w3", wl, (0, 0, 2.55), (1.2, .2, .8), 0); box("fl", M("cf", "#6f675e", .18).done(), (0, -1.5, -.05), (6, 3.4, .1), 0)
+    box("w1", wl, (-1.6, 0, 1.9), (2.2, .2, 3.9), 0); box("w2", wl, (1.6, 0, 1.9), (2.2, .2, 3.9), 0); box("w3", wl, (0, 0, 3.0), (1.0, .2, 1.7), 0); box("fl", M("cf", "#6f675e", .18).done(), (0, -2, -.05), (6, 5, .1), 0)
+    for x in (-1.0, 1.0): box("wsc", M("wsb", "#d9a441", .22, 1).done(), (x, -.12, 1.95), (.06, .05, .2), .01); ball("wsl", emit("wsl", "#ffcf8a", 9), (x, -.17, 2.08), .055); light("POINT", (x, -.32, 2.1), 9, "#ffc47a", .06)
     dw = wood("dw", "#6e3d1f", "#3c1d0d", (14, 1, 1.1), .28, .5); fr = wood("df", "#4a2814", "#2c160a", (12, 1, 1.4), .35, .3)
     for x in (-.52, .52): box("jb", fr, (x, -.08, 1.06), (.08, .1, 2.12), .008)
     box("jt", fr, (0, -.08, 2.13), (1.12, .1, .08), .008); box("d", dw, (0, -.04, 1.052), (.95, .045, 2.085), .004)
@@ -403,15 +424,30 @@ def door(state):
     box("mat", fabric("mat", "#7a4a2a", "#5a351d", .98, 120), (0, -.55, .012), (.85, .5, .024), .006)
     light("AREA", (.9, -2.2, 2.7), 46, "#ffcf9a", .5, (.1, 0, 1.1), .5); light("AREA", (-1.7, -1.8, 1.8), 12, "#7f9cff", 1.0, (0, 0, 1.0), 1.0)
     if state == "lit": light("AREA", (0, -.03, .012), 5, "#ffb768", .8, (0, -1, .0), .012)
-    camera((.02, -1.32, 1.28), (.22, 0, 1.1), 48, (lx, -.1, 1.03), 2.6)
+    if state == "lit": couple(mirror=False)
+    light("AREA", (-1.2, -2.6, 2.6), 60, "#ffd9ae", .6, (0, -.6, 1.2), .6); light("AREA", (1.9, -.6, 2.2), 45, "#ffb878", .5, (0, -.7, 1.3), .5)
+    camera((-.12, -3.05, 1.55), (.02, 0, 1.32), 44, (.0, -.6, 1.2), 3.5)
     return .5
+
+
+def window(i, col, s):
+    """A lit room seen through a window: lamp light falling off, curtains at the sides, a cross bar, things on the sill."""
+    from PIL import Image
+    import numpy as np
+    n = 256; yy, xx = np.mgrid[0:n, 0:n] / n; c = np.array(srgb(col)[:3]); q = .35 + 1.0 * np.exp(-(((xx - (.35, .6, .5, .4, .55)[i]) / .42) ** 2 + ((yy - .18) / .5) ** 2)); q *= 1 - .45 * (yy > .72)
+    cw = (.20, .30, .12, .24, .42)[i]; cur = (xx < cw) | (xx > 1 - cw * (.4 if i == 4 else 1)); q = np.where(cur, q * (.42 + .22 * np.sin(xx * 95 + 2 * yy)), q)
+    if i in (0, 2): q = np.where((xx - .62) ** 2 / .010 + (yy - .80) ** 2 / .05 < 1, .06, q)
+    if i in (1, 3): q = np.where((abs(xx - .45) < .16) & (yy > .66), .10, q)
+    a = q[..., None] * c * np.array([1, 1 - .10 * i / 5, 1 - .22 * i / 5]); fr = (xx < .035) | (xx > .965) | (yy < .035) | (yy > .965) | (abs(xx - .5) < .016) | (abs(yy - .3) < .012); a[fr] = .012
+    p = os.path.join(PH, f"win{i}.png"); Image.fromarray((np.clip(a, 0, 1) ** (1 / 2.2) * 255).astype("uint8")).save(p)
+    m = M("win%d" % i, "#050505", .2); t = m.n.new("ShaderNodeTexImage"); t.image = D.images.load(p, check_existing=True); m.l.new(t.outputs[0], m.b.inputs["Emission Color"]); m.b.inputs["Emission Strength"].default_value = s; return m.done(0)
 
 
 def town():
     """The neighbourhood from a high floor. The sky stays transparent: fireworks are composited behind."""
-    BURN["v"] = 0; reset(); world("#101a3c", .5); r = random.Random(11)
+    BURN["v"] = 0; reset(); world("#22306a", 1.1); r = random.Random(11)
     cols = ["#8f8172", "#7c6d64", "#a08c74", "#6d6a70", "#94796a", "#7a7f86"]; mats = [M("b" + c, c, .9).done() for c in cols]
-    win = [emit("w%d" % i, c, s) for i, (c, s) in enumerate((("#ffb765", 5), ("#ffd6a0", 6), ("#ff9a4a", 4), ("#bcd4ff", 3.5), ("#ffc27a", 8)))]; dark = M("dkw", "#0c1018", .1).done(); rail = M("rl", "#2b2a2c", .6).done(); tank = M("tank", "#14161a", .6).done()
+    win = [window(i, c, s) for i, (c, s) in enumerate((("#ffb765", 2.6), ("#ffd6a0", 3.0), ("#ff9a4a", 2.4), ("#bcd4ff", 2.0), ("#ffc27a", 3.6)))]; dark = M("dkw", "#0c1018", .1).done(); rail = M("rl", "#2b2a2c", .6).done(); tank = M("tank", "#14161a", .6).done()
     quads = {i: ([], []) for i in range(6)}
     def quad(k, p):
         v, f = quads[k]; n = len(v); v.extend(p); f.append((n, n + 1, n + 2, n + 3))
@@ -436,17 +472,17 @@ def town():
                 if r.random() < .5:
                     for i in range(int(h / .5)): ball("s", m, (x + w / 2 - .1, y - .05, z0 + h - i * .5), .05, seg=8)
     for k, (v, f) in quads.items():
-        me = D.meshes.new("q"); me.from_pydata(v, [], f); me.materials.append(win[k] if k < 5 else dark); bpy.context.collection.objects.link(D.objects.new("q", me))
+        me = D.meshes.new("q"); me.from_pydata(v, [], f); me.materials.append(win[k] if k < 5 else dark); uv = me.uv_layers.new(name="UVMap"); [setattr(uv.data[j], "uv", ((0, 0), (1, 0), (1, 1), (0, 1))[j % 4]) for j in range(len(uv.data))]; bpy.context.collection.objects.link(D.objects.new("q", me))
     box("gr", M("grd", "#3a3632", .7).done(), (0, 55, -9.1), (160, 130, .1), 0)
-    for i in range(10): light("POINT", (r.uniform(-9, 9), 7 + i * 5.5, -4.5), 420, "#ffa14a", .3)
-    light("AREA", (12, 20, 46), 26000, "#6f8cff", 24, (0, 32, 0), 24); light("AREA", (-20, 60, 40), 16000, "#ff7fa0", 14, (0, 28, 0), 14)
+    for i in range(10): light("POINT", (r.uniform(-9, 9), 7 + i * 5.5, -4.5), 1500, "#ffa14a", .4)
+    light("AREA", (12, 20, 46), 60000, "#7f9aff", 24, (0, 32, 0), 24); light("AREA", (-20, 60, 40), 42000, "#ff86b0", 14, (0, 28, 0), 14)
     camera((0, -2.5, 6.2), (0, 40, -2.6), 52)
     return .7
 
 
 def party():
     """The rooftop the owner is at: a table under string lights, everything behind it out of focus."""
-    BURN["v"] = 0; reset(); world("#0d1638", .5); r = random.Random(4)
+    BURN["v"] = 0; reset(); world("#26306a", .9); r = random.Random(4)
     box("tb", wood("ptw", "#7a4a28", "#4a2a16", (1.5, 14, 14), .22, .5), (0, .3, -.03), (3, 1.5, .06), .01)
     gl = M("glass", "#ffffff", .0, **{"Transmission Weight": 1.0, "IOR": 1.45}).done(); jc = M("jc", "#ffb02e", .0, **{"Transmission Weight": .9, "IOR": 1.33}).done()
     for x, y, lv in ((-.17, .16, .1), (.06, .3, .085), (.26, .13, .095)):
@@ -459,11 +495,11 @@ def party():
     add(bpy.ops.mesh.primitive_cone_add, "hat", M("hat", "#b8283a", .4, **{"Coat Weight": .4}).done(), (.52, .36, .09), (0, 0, 0), radius1=.065, radius2=.002, depth=.18, vertices=64); ball("hp", gold(), (.52, .36, .185), .016)
     for i in range(46): box("cf", M("cf%d" % (i % 5), ("#d9a441", "#b8283a", "#4a90c9", "#f0ebe2", "#3fa06a")[i % 5], .35, .3 if i % 5 == 0 else 0).done() if i < 5 else D.materials["cf%d" % (i % 5)], (r.uniform(-.7, .7), r.uniform(-.1, .75), .003), (.014, .009, .0008), 0, 1, (r.uniform(-.2, .2), r.uniform(-.2, .2), r.random() * 3))
     # parapet, string lights and the lit town, all far beyond the focus
-    box("pp", M("pp", "#7b6a5c", .9).done(), (0, 4.6, -.1), (12, .2, 1.1), 0)
+    box("pp", M("pp", "#7b6a5c", .9).done(), (0, 4.6, -.1), (12, .2, 1.1), 0); light("AREA", (0, 2.6, 1.6), 90, "#ff9a5a", 1.2, (0, 4.6, 0), 1.2)
     for row, (y, z) in enumerate(((1.9, 1.02), (3.0, 1.5), (4.4, 1.9))):
         for i in range(-9, 10): ball("sl", emit("sl", "#ffb14f", 42), (i * .34 + row * .11, y, z - .16 * abs(math.sin(i * .52))), .022, seg=16)
     for i in range(70): ball("tw", emit("tw%d" % (i % 5), ("#ffb765", "#ff8a4a", "#bcd4ff", "#ff5a6a", "#ffd6a0")[i % 5], 30), (r.uniform(-9, 9), r.uniform(14, 26), r.uniform(-3.4, .6)), r.uniform(.05, .13), seg=8)
-    light("AREA", (-.8, .9, 1.5), 16, "#ffbd78", .5, (0, .2, 0), .5); light("AREA", (1.4, 1.6, 1.4), 14, "#7f9cff", .7, (0, .2, .05), .7); light("AREA", (0, -1, 1.1), 5, "#ffd9b0", .8, (0, .3, .05), .8)
+    light("AREA", (-.8, .9, 1.5), 30, "#ffbd78", .5, (0, .2, 0), .5); light("AREA", (1.4, 1.6, 1.4), 28, "#9a86ff", .7, (0, .2, .05), .7); light("AREA", (0, -1, 1.1), 5, "#ffd9b0", .8, (0, .3, .05), .8)
     camera((.02, -.72, .3), (.0, .4, .135), 44, (.05, .2, .1), 2.2)
     return .3
 
@@ -480,7 +516,7 @@ def unit(state):
 def relic():
     """After the fire: one frame from the wall, on the floor, its picture half gone."""
     BURN["v"] = 0; reset(); world("#8fa6c4", .25)
-    fl = M("af", "#2a2320", .9); v = fl.coord("Object"); n = fl.noise(v, 7, 9, .7); fl.color(fl.ramp(n, [(.3, "#0b0a09"), (.6, "#2b2521"), (.8, "#5a524b")])); fl.bump(n, .8, .02); fl = fl.done(); add(bpy.ops.mesh.primitive_plane_add, "f", fl, size=5)
+    fl = M("af", "#2a2320", .9); v = fl.coord("Object"); n = fl.noise(v, 7, 9, .7); fl.color(fl.ramp(n, [(.3, "#0b0a09"), (.6, "#2b2521"), (.8, "#5a524b")])); fl.bump(n, .8, .02); fl = fl.done(); add(bpy.ops.mesh.primitive_plane_add, "f", fl, size=16)
     from PIL import Image, ImageFilter
     import numpy as np
     im = Image.open(f"{PH}/beach.png").convert("RGB"); a = np.asarray(im).astype(float) / 255; h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]
@@ -507,7 +543,7 @@ def relic():
         me = D.meshes.new("gs"); me.from_pydata([(px, py, z + r.random() * .004) for px, py, _ in p], [], [(0, 1, 2)]); me.materials.append(gl); o = D.objects.new("gs", me); bpy.context.collection.objects.link(o); o.modifiers.new("t", "SOLIDIFY").thickness = .0025
     for i in range(150):
         a = r.random() * 6.28; q = .3 + r.random() ** .6 * .9; s = r.uniform(.004, .026); o = add(bpy.ops.mesh.primitive_ico_sphere_add, "as", ch, (q * math.cos(a), q * math.sin(a) * .8, s * .3), (r.random() * 3, r.random() * 3, 0), (1, r.uniform(.4, 1), r.uniform(.2, .6)), smooth=False, radius=s, subdivisions=2)
-    light("AREA", (-1.4, 1.1, 1.1), 24, "#c4d6f5", .5, (0, 0, 0), .8); light("AREA", (1.2, -.6, .5), 3.5, "#ff8a4a", .4, (0, 0, 0), .4)
+    light("AREA", (-1.4, 1.1, 1.1), 52, "#c4d6f5", .5, (0, 0, 0), .8); light("AREA", (1.2, -.6, .5), 13, "#ff8a4a", .4, (0, 0, 0), .4)
     camera((.05, -.78, .66), (.02, .0, .0), 48, (-.12, -.06, .02), 2.8)
     return .35
 
@@ -534,7 +570,7 @@ def anchors(out, n):
     """Where PTS land in this shot, as fractions of the picture (x right, y down)."""
     import json
     from bpy_extras.object_utils import world_to_camera_view as wv
-    bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 1296, 1800; bpy.context.view_layer.update()
+    bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = W_PX, H_PX; bpy.context.view_layer.update()
     s = bpy.context.scene; r = {}
     for k, p in PTS.items():
         q = wv(s, s.camera, Vector(p))
@@ -554,4 +590,4 @@ if __name__ == "__main__":
     import time
     out, sc, sa = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
     for n in sys.argv[4:]:
-        t = time.time(); kit.rnd.seed(7); ex = SHOTS[n](); anchors(out, n); a = time.time(); render(f"{out}/{n}.png", sc, sa, exposure=ex); print("SHOT %s build %.0fs render %.0fs" % (n, a - t, time.time() - a), flush=True)
+        t = time.time(); kit.rnd.seed(7); ex = SHOTS[n](); anchors(out, n); a = time.time(); render(f"{out}/{n}.png", sc, sa, W_PX, H_PX, exposure=ex); print("SHOT %s build %.0fs render %.0fs" % (n, a - t, time.time() - a), flush=True)

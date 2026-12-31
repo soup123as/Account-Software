@@ -7,11 +7,10 @@ import anchors from "./anchors.json";
 /**
  * The 3D pictures of this reel and what is laid over them. The sets are modelled and path-traced in Blender
  * (scene3d/home.py), each camera in several lights; flames and smoke are a fluid simulation
- * (scene3d/fire_sim.py) laid over with 'screen'. A picture is 1296 x 1800 and stands at x 0..1080,
- * y TOP..TOP+1500 in frame coordinates; `pt` gives where a named 3D point falls in it.
+ * (scene3d/fire_sim.py) laid over with 'screen'. A picture fills the frame, 1080 x 1920; `pt` gives where a named 3D point falls in it.
  */
-export const TOP = 420;
-const PH = 1500;
+export const TOP = 0;
+const PH = 1920;
 type Shot3D = keyof typeof anchors;
 export const pt = (shot: Shot3D, key: string) => {
   const a = (anchors[shot] as Record<string, number[]>)[key];
@@ -90,15 +89,15 @@ export const Sky: React.FC<{ t: number; fw?: number; x0?: number; x1?: number; y
   <svg width={1080} height={1920} style={{ ...abs, inset: 0, overflow: "visible" }}>
     <defs>
       <linearGradient id="skG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0.12" stopColor="#040717" />
-        <stop offset="0.45" stopColor="#111b4a" />
-        <stop offset="0.75" stopColor={haze} />
+        <stop offset="0.1" stopColor="#060a22" />
+        <stop offset="0.36" stopColor="#152262" />
+        <stop offset="0.58" stopColor={haze} />
         <stop offset="1" stopColor="#0a0d22" />
       </linearGradient>
     </defs>
-    <rect x={-300} y={300} width={1700} height={1700} fill="url(#skG)" />
-    {Array.from({ length: 50 }, (_, i) => (
-      <circle key={i} cx={rand(i) * 1080} cy={640 + rand(i + 90) * 420} r={0.7 + rand(i + 7)} fill="#dfe8ff" opacity={0.25 + 0.5 * rand(i + 40)} />
+    <rect x={-300} y={-300} width={1700} height={2500} fill="url(#skG)" />
+    {Array.from({ length: 90 }, (_, i) => (
+      <circle key={i} cx={rand(i) * 1080} cy={40 + rand(i + 90) * 1020} r={0.7 + rand(i + 7)} fill="#dfe8ff" opacity={0.25 + 0.5 * rand(i + 40)} />
     ))}
     {fw > 0 &&
       Array.from({ length: n }, (_, k) => {
