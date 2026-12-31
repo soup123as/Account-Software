@@ -537,6 +537,9 @@ export const ActShop: React.FC = () => {
           <Embers t={f} x={640} y={1300} w={520} h={420} n={9} o={0.8} />
         </World>
       )}
+      {f < cut ? null : (
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, #000 0px, #000 210px, rgba(0,0,0,0.75) 330px, rgba(0,0,0,0) 620px)" }} />
+      )}
       <TopFade to={740} />
       <Stack top={380}>
         <TypeOn words={["Kuch", "cheezein", "dobara"]} heard={j.slice(0, 3)} out={leave(k[0])} color={C.fa} />
