@@ -9,7 +9,7 @@ import { AFTER_LEN, ActAfter, ActBills, ActDamage, ActEnd, ActEve, ActExpect, Ac
 import { R_LEN } from "./timing";
 
 export type RangerNYProps = { showSafe: boolean; audio: string | null };
-export const rangerNYDefaults: RangerNYProps = { showSafe: false, audio: "audio/ranger-mix.wav" };
+export const rangerNYDefaults: RangerNYProps = { showSafe: false, audio: "audio/ranger-mix-vo.wav" };
 
 /**
  * New Year reel, the client's own script of 30 Dec 2026: "New Year ki subah aapke business ka revenue
