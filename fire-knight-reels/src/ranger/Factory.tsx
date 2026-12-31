@@ -61,6 +61,8 @@ export type FactoryProps = {
   agent?: number;
   /** 0..1 the hanging LED board (hidden in close-ups, where it would sit in the caption field). */
   board?: number;
+  /** The board hangs in front of the lamps (the cover: nothing crosses the digits). */
+  boardFront?: boolean;
   uid?: string;
 };
 
@@ -90,7 +92,7 @@ const Mini: React.FC<{ on: number; hue: string; t: number; k: number; burnt: num
   </g>
 );
 
-export const Factory: React.FC<FactoryProps> = ({ t, lights = 1, run = 0, gen = 1, jan = 0, count = 0, heat = 0, fire = 0, spread = 0, burnt = 0, smoke = 0, dawn = 0, ranger = 0, sense = 0, alarm = 0, agent = 0, board = 1, uid = "fc" }) => {
+export const Factory: React.FC<FactoryProps> = ({ t, lights = 1, run = 0, gen = 1, jan = 0, count = 0, heat = 0, fire = 0, spread = 0, burnt = 0, smoke = 0, dawn = 0, ranger = 0, sense = 0, alarm = 0, agent = 0, board = 1, boardFront = false, uid = "fc" }) => {
   const id = (s: string) => `${uid}${s}`;
   const fl = fire * (0.84 + 0.16 * noise1(t * 0.45, 3));
   const hum = gen * (1 - burnt) * noise1(t * 1.7, 2) * 0.9;
@@ -571,6 +573,12 @@ export const Factory: React.FC<FactoryProps> = ({ t, lights = 1, run = 0, gen = 
         }),
       )}
       <g opacity={board}>
+      {boardFront && (
+        <>
+          <rect x={CAL.x - 118} y={876} width={BOARD.x + 200 - (CAL.x - 118)} height={132} rx={10} fill="#0a0c0f" stroke="#48525c" strokeWidth={3} />
+          <rect x={BOARD.x - 170} y={890} width={356} height={104} rx={6} fill="#150605" />
+        </>
+      )}
       {power > 0.3 &&
         [90, 300].map((x) => (
           <g key={x} style={{ mixBlendMode: "screen" }} opacity={0.5 + 0.5 * cl(lights * 2)}>
