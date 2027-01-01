@@ -48,6 +48,7 @@ import { SantaDriverThumbnail } from "./santa-driver/SantaDriverThumbnail";
 import { GharEmi, gharDefaults } from "./ghar/GharEmi";
 import { RangerNewYear, rangerNYDefaults } from "./ranger/RangerNewYear";
 import { RangerThumbnail } from "./ranger/RangerThumbnail";
+import { PersonIntro, PI_TOTAL, personIntroDefaults } from "./person/PersonIntro";
 import { R_TOTAL as RNY_TOTAL } from "./ranger/timing";
 import { Print } from "./photo/Prints";
 import { LastPhoto, lastPhotoDefaults } from "./photo/LastPhoto";
@@ -131,6 +132,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="SantaDriver" component={SantaDriver} durationInFrames={X_TOTAL} fps={FPS} width={W} height={H} defaultProps={santaDriverDefaults} />
     <Still id="SantaDriverThumbnail" component={SantaDriverThumbnail} width={W} height={H} defaultProps={{ t: 34 }} />
     <Composition id="GharEmi" component={GharEmi} durationInFrames={G_TOTAL} fps={FPS} width={W} height={H} defaultProps={gharDefaults} />
+    <Composition id="PersonIntro" component={PersonIntro} durationInFrames={PI_TOTAL} fps={FPS} width={W} height={H} defaultProps={personIntroDefaults} />
     <Still id="RangerThumbnail" component={RangerThumbnail} width={W} height={H} defaultProps={{ t: 47 }} />
     <Composition id="RangerNewYear" component={RangerNewYear} durationInFrames={RNY_TOTAL} fps={FPS} width={W} height={H} defaultProps={rangerNYDefaults} />
     <Composition id="LastPhoto" component={LastPhoto} durationInFrames={PHOTO_TOTAL} fps={FPS} width={W} height={H} defaultProps={lastPhotoDefaults} />
