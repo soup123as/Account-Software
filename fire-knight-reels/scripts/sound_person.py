@@ -27,7 +27,7 @@ def boom(d=2.4): t = T(d); return norm(np.sin(2 * np.pi * np.cumsum(34 + 42 * np
 def whoosh(d=.7, pk=.6): t = T(d); e = np.where(t < d * pk, (t / (d * pk)) ** 2.2, np.exp(-(t - d * pk) * 9)); return norm(band(rng.standard_normal(len(t)), 350, 5200) * e)
 def rise(d): t = T(d); return norm(band(rng.standard_normal(len(t)), 500, 7000) * (t / d) ** 2.6 + .5 * np.sin(2 * np.pi * np.cumsum(110 + 220 * (t / d) ** 2) / SR) * (t / d) ** 2)
 # harmony: D minor in the dark, D major from the reveal on
-CH = [(c("force"), (38, 50, 57, 65)), (c("person"), (34, 46, 53, 62)), (c("reveal", 20), (38, 50, 57, 66)), (c("vision"), (43, 55, 59, 66)), (c("vision", 93), (35, 47, 54, 62)), (c("journey"), (43, 55, 62, 66)), (c("journey", 93), (45, 52, 57, 64)), (c("close"), (43, 55, 59, 66)), (c("close", 63), (45, 57, 61, 64)), (c("end"), (38, 50, 57, 66))]
+CH = [(c("force"), (38, 50, 57, 65)), (c("person"), (34, 46, 53, 62)), (c("reveal", 20), (38, 50, 57, 66)), (c("vision"), (43, 55, 59, 66)), (c("vision", 108), (35, 47, 54, 62)), (c("journey"), (43, 55, 62, 66)), (c("journey", 93), (45, 52, 57, 64)), (c("close"), (43, 55, 59, 66)), (c("close", 63), (45, 57, 61, 64)), (c("end"), (38, 50, 57, 66))]
 for i, (t0, ms) in enumerate(CH):
     d = (CH[i + 1][0] if i + 1 < len(CH) else DUR - .9) - t0
     for a, p in pad(ms, d, 900 if t0 < c("reveal") else 2000): put(a, t0, .05, p)
@@ -37,11 +37,13 @@ while t0 < c("end", 4):
     ms = [m for s, m in CH if s <= t0 + .01][-1]; put(piano(ms[(1, 2, 3, 2)[k % 4]] + 12, 1.4), t0, .085 if k % 4 else .12, .35 * (-1) ** k)
     if k % 4 == 0 and t0 > c("vision"): put(boom(.7), t0, .16)
     t0 += .4; k += 1
-put(whoosh(2.2, .55), 0, .12); put(boom(), .02, .5)
+put(boom(), .02, .5)
+for i, f in enumerate((24, 43, 61, 78)): put(whoosh(.36, .6), c("force", f) - .2, .22, (-.4, .4, -.4, 0)[i]); put(boom(1.1), c("force", f), .30 + .05 * i)
 put(rise(2.5), c("reveal", 6) - 2.5, .24); put(whoosh(1.0, .45), c("reveal", 2), .34, -.2); put(boom(3), c("reveal", 33), .7)
 for m, d in ((74, 0), (78, .12), (81, .24)): put(piano(m, 3), c("reveal", 36) + d, .2, .2)
 put(whoosh(.5), c("vision") - .25, .2)
-for i, f in enumerate((74, 94, 114)): put(whoosh(.42, .5), c("vision", f) - .1, .2, (-.3, 0, .3)[i]); put(piano((78, 81, 86)[i]), c("vision", f + 4), .2, (-.3, 0, .3)[i])
+for i, f in enumerate((34, 44, 54, 64, 74)): put(whoosh(.34, .5), c("vision", f) - .06, .15, -.4 + .2 * i); put(piano((74, 76, 78, 81, 83)[i], 1.6), c("vision", f + 3), .12, -.4 + .2 * i)
+for i, f in enumerate((108, 124, 142)): put(boom(1.2), c("vision", f + 2), .3); put(piano((78, 81, 86)[i]), c("vision", f + 2), .2, (-.3, 0, .3)[i])
 put(whoosh(.6), c("journey") - .3, .2); put(boom(1.4), c("journey", 18), .32); put(whoosh(.9, .5), c("journey", 40), .12); put(boom(1.4), c("journey", 146), .36)
 put(rise(1.5), c("close", 46) - 1.5, .13); put(boom(2), c("close", 46), .45)
 put(whoosh(.6), c("end") - .2, .18); put(boom(3), c("end", 2), .6)

@@ -1,10 +1,9 @@
 import React from "react";
 import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
-import { C, E, FONT, SAFE, ip, prog } from "../fk/theme";
+import { C, E, FONT, ip, prog } from "../fk/theme";
 import { Display, Grain, Label, SafeGuide, Stack, TypeOn, Vignette } from "../fk/ui";
-import { push } from "../ghar/kit";
-import { Fume, Glow, World } from "../photo/Plates";
+import { Fume, Glow } from "../photo/Plates";
 
 /**
  * "Meet the person behind The Fire Knight": a 9:16 introduction built on one headshot. The client's own
@@ -16,7 +15,7 @@ export type PersonIntroProps = { name: string; designation: string; showSafe: bo
 export const personIntroDefaults: PersonIntroProps = { name: "Bill Kavvadas", designation: "", showSafe: false, audio: "audio/person-mix.wav" };
 
 /** Scene lengths in frames; scripts/sound_person.py reads this line. */
-export const PI = { force: 84, person: 96, reveal: 150, vision: 186, journey: 186, close: 126, end: 84 } as const;
+export const PI = { force: 96, person: 96, reveal: 150, vision: 222, journey: 186, close: 126, end: 84 } as const;
 export const PI_TOTAL = Object.values(PI).reduce((a, b) => a + b, 0);
 
 const TOP = 620;
@@ -46,7 +45,36 @@ const Portrait: React.FC<{ z?: number; x?: number; y?: number; roomZ?: number; r
   );
 };
 
-/* 1 - "Every mission has a driving force." The metal shield, light crossing it; frame 0 is the poster. */
+/* 1 - "Every mission has a driving force." Five close-ups of the company's five products
+   in low light, cut fast and always moving (a logo here read as an end card); frame 0 is the poster. */
+const SIZE = { ranger: [1371, 646], comodo: [1357, 696], sentinel: [1778, 1018], protector: [1719, 890], guardian: [414, 793] } as const;
+type Product = keyof typeof SIZE;
+/** [product, first frame, width on screen, the point looked at (0..1), where it sits, drift in px, brightness] */
+const SHOTS: [Product, number, number, [number, number], [number, number], [number, number], number][] = [
+  ["ranger", 0, 1900, [0.6, 0.36], [560, 1080], [-90, 14], 1.02],
+  ["comodo", 24, 1950, [0.76, 0.36], [560, 1080], [100, 0], 1.16],
+  ["sentinel", 43, 2350, [0.78, 0.33], [560, 1080], [-70, -60], 1.08],
+  ["protector", 61, 1750, [0.36, 0.42], [540, 1080], [110, 50], 1.75],
+  ["guardian", 78, 740, [0.5, 0.36], [540, 1090], [0, 70], 1.0],
+];
+const Macro: React.FC<{ shot: (typeof SHOTS)[number]; f: number; n: number }> = ({ shot, f, n }) => {
+  const [id, , w, [u, v], [x, y], [dx, dy], k] = shot;
+  const h = (w * SIZE[id][1]) / SIZE[id][0];
+  const src = staticFile(`person/p-${id}.webp`);
+  const q = f / n;
+  const g = ip(q, [0, 0.9], [5, 105]);
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse 720px 560px at ${x + dx * (0.5 - q)}px ${y}px, rgba(214,112,38,0.72), rgba(120,52,12,0.34) 55%, rgba(0,0,0,0) 100%)` }} />
+      <div style={{ ...abs, left: x - u * w, top: y - v * h, width: w, height: h, transformOrigin: `${u * 100}% ${v * 100}%`, transform: `translate(${dx * (0.5 - q)}px, ${dy * (0.5 - q)}px) scale(${1 + 0.07 * q + 0.1 * (1 - prog(f, 0, 7, E.out)) * (f0(shot) ? 0 : 1)})`, filter: `brightness(${(k * (0.9 + 0.14 * q)).toFixed(3)}) contrast(1.06)` }}>
+        <Img src={src} style={{ width: "100%", height: "100%" }} />
+        <div style={{ ...abs, inset: 0, background: `linear-gradient(108deg, rgba(255,255,255,0) ${g - 9}%, rgba(255,226,186,0.55) ${g}%, rgba(255,255,255,0) ${g + 9}%)`, WebkitMaskImage: `url(${src})`, WebkitMaskSize: "100% 100%", mixBlendMode: "screen" }} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+const f0 = (s: (typeof SHOTS)[number]) => s[1] === 0;
+/* The shield is kept for the sign-off. */
 const Shield: React.FC<{ h: number; y: number; sheen: number; k?: number }> = ({ h, y, sheen, k = 1 }) => {
   const src = staticFile("brand/emblem.png");
   const w = (h * 762) / 909;
@@ -62,12 +90,10 @@ const Force: React.FC = () => {
   const len = PI.force;
   return (
     <Black>
-      <World cam={push({ z: 1, cx: 540, cy: 1060, ay: 1060 }, f, 0, len, 0.12)}>
-        <Glow x={540} y={1060} r={640} o={0.34 + 0.16 * prog(f, 0, len)} c="255,150,70" />
-        <Fume t={f} x={250} y={1560} h={900} o={0.26} k={1} blur={5} />
-        <Fume t={f} x={830} y={1560} h={880} o={0.22} k={2} blur={5} />
-        <Shield h={600} y={1060} sheen={ip(f, [2, 62], [-10, 130], E.inOut)} k={0.86 + 0.2 * prog(f, 0, 50)} />
-      </World>
+      {SHOTS.map((shot, i) => {
+        const end = i + 1 < SHOTS.length ? SHOTS[i + 1][1] : len;
+        return f >= shot[1] && f < end ? <Macro key={shot[0]} shot={shot} f={f - shot[1]} n={end - shot[1]} /> : null;
+      })}
       <Shade to={680} low={1560} />
       <Stack top={350}>
         <TypeOn words={["Every", "mission", "has", "a"]} at={-90} out={len - 8} color={C.fa} />
@@ -125,22 +151,30 @@ const Reveal: React.FC<{ name: string; designation: string }> = ({ name, designa
 };
 
 /* 4 - "The person behind a vision built around making fire protection smarter, more accessible and more
-   reliable." Three of the company's own products, one to a word. */
-const CARD_H = 226;
-const Card: React.FC<{ i: number; f: number; at: number; src: string; lead: string; word: string; w: number; dx?: number; dy?: number }> = ({ i, f, at, src, lead, word, w, dx = 0, dy = 0 }) => {
+   reliable." All five of the company's products, each with its name. */
+const TILES: { id: Product; name: string; at: number; x: number; y: number; w: number; h: number; pw: number }[] = [
+  { id: "guardian", name: "GUARDIAN", at: 34, x: 130, y: 724, w: 262, h: 732, pw: 226 },
+  { id: "ranger", name: "RANGER", at: 44, x: 408, y: 724, w: 542, h: 171, pw: 276 },
+  { id: "sentinel", name: "SENTINEL", at: 54, x: 408, y: 911, w: 542, h: 171, pw: 262 },
+  { id: "comodo", name: "COMODO", at: 64, x: 408, y: 1098, w: 542, h: 171, pw: 272 },
+  { id: "protector", name: "PROTECTOR", at: 74, x: 408, y: 1285, w: 542, h: 171, pw: 272 },
+];
+const Tile: React.FC<(typeof TILES)[number] & { f: number }> = ({ id, name, at, x, y, w, h, pw, f }) => {
   const p = prog(f, at, at + 14, E.out);
+  const tall = h > w;
   const g = ip(f, [at + 4, at + 34], [-40, 140], E.inOut);
   if (p <= 0) return null;
+  const label: React.CSSProperties = { fontFamily: FONT.display, fontSize: 46, lineHeight: 1, letterSpacing: "0.015em", color: C.fa, whiteSpace: "nowrap" };
+  const stage: React.CSSProperties = { ...abs, left: 0, top: 0, width: tall ? w : 318, height: tall ? h - 92 : h, overflow: "hidden", background: "radial-gradient(circle at 50% 42%, #ffffff, #c9ced4)", display: "flex", alignItems: "center", justifyContent: "center" };
   return (
-    <div style={{ ...abs, left: SAFE.x0, width: 820, top: 704 + i * (CARD_H + 24), height: CARD_H, borderRadius: 26, overflow: "hidden", background: "linear-gradient(100deg, #1d2127, #101317)", border: "2px solid rgba(255,255,255,0.1)", opacity: p, translate: `${(1 - p) * 120}px 0`, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined }}>
-      <div style={{ ...abs, left: 0, top: 0, width: 350, height: CARD_H, overflow: "hidden", background: "radial-gradient(circle at 50% 42%, #ffffff, #cfd3d8)" }}>
-        <Img src={staticFile(src)} style={{ ...abs, width: w, left: 175 - w / 2 + dx, top: "50%", translate: `0 calc(-50% + ${dy}px)`, scale: `${1.08 - 0.08 * prog(f, at, at + 60, E.out)}`, mixBlendMode: "multiply" }} />
+    <div style={{ ...abs, left: x, top: y, width: w, height: h, borderRadius: 24, overflow: "hidden", background: "linear-gradient(100deg, #1d2127, #101317)", border: "2px solid rgba(255,255,255,0.1)", boxSizing: "border-box", opacity: p, translate: tall ? `0 ${(1 - p) * 110}px` : `${(1 - p) * 120}px 0`, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined }}>
+      <div style={stage}>
+        <Img src={staticFile(`person/p-${id}.webp`)} style={{ width: pw, scale: `${1.1 - 0.1 * prog(f, at, at + 60, E.out)}` }} />
       </div>
-      <div style={{ ...abs, left: 390, top: 0, height: CARD_H, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-        {lead && <div style={{ fontFamily: FONT.sans, fontWeight: 600, fontSize: 42, letterSpacing: "-0.02em", color: C.fa, marginBottom: 2 }}>{lead}</div>}
-        <div style={{ fontFamily: FONT.display, fontSize: 88, lineHeight: 1.06, letterSpacing: "0.01em", color: C.gold, whiteSpace: "nowrap" }}>{word}</div>
+      <div style={tall ? { ...abs, left: 0, right: 0, bottom: 0, height: 88, display: "flex", alignItems: "center", justifyContent: "center" } : { ...abs, left: 318, right: 0, top: 0, bottom: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span style={label}>{name}</span>
       </div>
-      <div style={{ ...abs, inset: 0, background: `linear-gradient(110deg, rgba(255,255,255,0) ${g - 12}%, rgba(255,255,255,0.2) ${g}%, rgba(255,255,255,0) ${g + 12}%)` }} />
+      <div style={{ ...abs, inset: 0, background: `linear-gradient(110deg, rgba(255,255,255,0) ${g - 12}%, rgba(255,255,255,0.22) ${g}%, rgba(255,255,255,0) ${g + 12}%)` }} />
     </div>
   );
 };
@@ -155,14 +189,19 @@ const Vision: React.FC = () => {
       <Glow x={900} y={1100} r={700} o={0.26} c="255,140,60" />
       <Shade to={690} low={1640} />
       <Stack top={350}>
-        <TypeOn words={["The", "person", "behind", "a", "vision"]} at={6} out={len - 8} color={C.fa} />
-        <TypeOn words={["built", "around", "making"]} at={34} out={len - 8} color={C.fa} />
-        <Display words={["FIRE", "PROTECTION"]} at={54} out={len - 8} />
+        <TypeOn words={["The", "person", "behind", "a", "vision"]} at={4} out={100} color={C.fa} />
+        <TypeOn words={["built", "around", "making"]} at={28} out={100} color={C.fa} />
+        <Display words={["FIRE", "PROTECTION"]} at={46} out={100} />
+      </Stack>
+      <Stack top={326}>
+        <Display words={[{ w: "SMARTER,", c: C.gold }]} at={108} out={len - 8} size={104} />
+        <div style={{ height: 14 }} />
+        <Display words={["MORE", { w: "ACCESSIBLE", c: C.gold }]} at={124} out={len - 8} size={104} />
+        <div style={{ height: 14 }} />
+        <Display words={["AND", "MORE", { w: "RELIABLE.", c: C.gold }]} at={142} out={len - 8} size={104} />
       </Stack>
       <AbsoluteFill style={{ opacity: 1 - prog(f, len - 9, len - 2) }}>
-        <Card i={0} f={f} at={74} src="product/comodo.webp" lead="" word="SMARTER," w={330} />
-        <Card i={1} f={f} at={94} src="product/protector.webp" lead="more" word="ACCESSIBLE" w={430} />
-        <Card i={2} f={f} at={114} src="product/ranger-cylinder.png" lead="and more" word="RELIABLE." w={310} />
+        {TILES.map((t) => <Tile key={t.id} {...t} f={f} />)}
       </AbsoluteFill>
       {fadeIn(f)}
     </Black>
