@@ -1,3 +1,4 @@
+import { CloseBoard, CloseProposal, CUT } from "./person/CloseProposal";
 import "./fk/fonts";
 import React from "react";
 import { AbsoluteFill, Composition, Folder } from "remotion";
@@ -132,7 +133,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="SantaDriver" component={SantaDriver} durationInFrames={X_TOTAL} fps={FPS} width={W} height={H} defaultProps={santaDriverDefaults} />
     <Still id="SantaDriverThumbnail" component={SantaDriverThumbnail} width={W} height={H} defaultProps={{ t: 34 }} />
     <Composition id="GharEmi" component={GharEmi} durationInFrames={G_TOTAL} fps={FPS} width={W} height={H} defaultProps={gharDefaults} />
-    <Composition id="PersonIntro" component={PersonIntro} durationInFrames={PI_TOTAL} fps={FPS} width={W} height={H} defaultProps={personIntroDefaults} />
+    <Composition id="CloseProposal" component={CloseProposal} durationInFrames={CUT.len} fps={30} width={1080} height={1920} />
+      <Still id="CloseBoard" component={CloseBoard} width={2380} height={1120} />
+      <Composition id="PersonIntro" component={PersonIntro} durationInFrames={PI_TOTAL} fps={FPS} width={W} height={H} defaultProps={personIntroDefaults} />
     <Still id="RangerThumbnail" component={RangerThumbnail} width={W} height={H} defaultProps={{ t: 47 }} />
     <Composition id="RangerNewYear" component={RangerNewYear} durationInFrames={RNY_TOTAL} fps={FPS} width={W} height={H} defaultProps={rangerNYDefaults} />
     <Composition id="LastPhoto" component={LastPhoto} durationInFrames={PHOTO_TOTAL} fps={FPS} width={W} height={H} defaultProps={lastPhotoDefaults} />
