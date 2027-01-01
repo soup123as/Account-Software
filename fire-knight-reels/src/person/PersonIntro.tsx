@@ -4,18 +4,19 @@ import { Audio } from "@remotion/media";
 import { C, E, FONT, SAFE, ip, prog } from "../fk/theme";
 import { Display, Grain, Label, SafeGuide, Stack, TypeOn, Vignette } from "../fk/ui";
 import { push } from "../ghar/kit";
-import { Embers, Fire, Fume, Glow, Plate, World } from "../photo/Plates";
+import { Fume, Glow, World } from "../photo/Plates";
 
 /**
  * "Meet the person behind The Fire Knight": a 9:16 introduction built on one headshot. The client's own
  * script, word for word. The photo is used as it is; it is only split into layers (person.webp, room.webp,
- * rim.webp) so that light and focus can move. Name and designation are props.
+ * rim.webp) so that light and focus can move. Name and designation are props (no
+ * designation: the line shows the company alone). No drawn sets and no flames: the client asked for nothing cartoonish.
  */
 export type PersonIntroProps = { name: string; designation: string; showSafe: boolean; audio: string | null };
-export const personIntroDefaults: PersonIntroProps = { name: "[Full Name]", designation: "[Designation]", showSafe: false, audio: "audio/person-mix.wav" };
+export const personIntroDefaults: PersonIntroProps = { name: "Bill Kavvadas", designation: "", showSafe: false, audio: "audio/person-mix.wav" };
 
 /** Scene lengths in frames; scripts/sound_person.py reads this line. */
-export const PI = { force: 84, person: 96, reveal: 150, vision: 186, journey: 186, close: 96, end: 120 } as const;
+export const PI = { force: 84, person: 96, reveal: 150, vision: 186, journey: 186, close: 126, end: 84 } as const;
 export const PI_TOTAL = Object.values(PI).reduce((a, b) => a + b, 0);
 
 const TOP = 620;
@@ -45,30 +46,29 @@ const Portrait: React.FC<{ z?: number; x?: number; y?: number; roomZ?: number; r
   );
 };
 
-/* 1 - "Every mission has a driving force." The shield with the fire behind it; frame 0 is the poster. */
+/* 1 - "Every mission has a driving force." The metal shield, light crossing it; frame 0 is the poster. */
+const Shield: React.FC<{ h: number; y: number; sheen: number; k?: number }> = ({ h, y, sheen, k = 1 }) => {
+  const src = staticFile("brand/emblem.png");
+  const w = (h * 762) / 909;
+  return (
+    <div style={{ ...abs, left: 540 - w / 2, top: y - h / 2, width: w, height: h, filter: `brightness(${k.toFixed(3)})` }}>
+      <Img src={src} style={{ width: "100%", height: "100%" }} />
+      <div style={{ ...abs, inset: 0, background: `linear-gradient(115deg, rgba(255,255,255,0) ${sheen - 16}%, rgba(255,238,210,0.8) ${sheen}%, rgba(255,255,255,0) ${sheen + 16}%)`, WebkitMaskImage: `url(${src})`, WebkitMaskSize: "100% 100%", mixBlendMode: "screen" }} />
+    </div>
+  );
+};
 const Force: React.FC = () => {
   const f = useCurrentFrame();
   const len = PI.force;
-  const src = staticFile("brand/emblem.png");
-  const h = 520;
-  const w = (h * 762) / 909;
-  const sheen = ip(f, [6, 50], [-30, 130], E.inOut);
   return (
     <Black>
-      <World cam={push({ z: 1, cx: 540, cy: 1090, ay: 1090 }, f, 0, len, 0.1)}>
-        <Glow x={540} y={1130} r={620} o={0.62 + 0.08 * Math.sin(f * 0.4)} />
-        <Fire t={f + 20} x={350} y={1420} h={640} k={1} o={0.95} />
-        <Fire t={f + 50} x={735} y={1420} h={600} k={2} o={0.95} />
-        <Fire t={f} x={540} y={1440} h={820} k={3} o={0.9} blur={2} />
-        <div style={{ ...abs, left: 540 - w / 2, top: 1090 - h / 2, width: w, height: h, filter: "drop-shadow(0 0 34px rgba(0,0,0,0.9))" }}>
-          <Img src={src} style={{ width: "100%", height: "100%" }} />
-          <div style={{ ...abs, inset: 0, background: `linear-gradient(115deg, rgba(255,255,255,0) ${sheen - 14}%, rgba(255,240,215,0.7) ${sheen}%, rgba(255,255,255,0) ${sheen + 14}%)`, WebkitMaskImage: `url(${src})`, WebkitMaskSize: "100% 100%", mixBlendMode: "screen" }} />
-        </div>
-        <Fire t={f + 70} x={430} y={1470} h={250} k={1} />
-        <Fire t={f + 35} x={660} y={1470} h={230} k={2} />
-        <Embers t={f} x={540} y={1400} w={760} h={700} n={34} />
+      <World cam={push({ z: 1, cx: 540, cy: 1060, ay: 1060 }, f, 0, len, 0.12)}>
+        <Glow x={540} y={1060} r={640} o={0.34 + 0.16 * prog(f, 0, len)} c="255,150,70" />
+        <Fume t={f} x={250} y={1560} h={900} o={0.26} k={1} blur={5} />
+        <Fume t={f} x={830} y={1560} h={880} o={0.22} k={2} blur={5} />
+        <Shield h={600} y={1060} sheen={ip(f, [2, 62], [-10, 130], E.inOut)} k={0.86 + 0.2 * prog(f, 0, 50)} />
       </World>
-      <Shade to={690} low={1500} />
+      <Shade to={680} low={1560} />
       <Stack top={350}>
         <TypeOn words={["Every", "mission", "has", "a"]} at={-90} out={len - 8} color={C.fa} />
         <Display words={["DRIVING", { w: "FORCE.", c: C.gold }]} at={-50} out={len - 8} />
@@ -88,7 +88,6 @@ const Person: React.FC = () => {
       <Fume t={f} x={260} y={1640} h={900} o={0.34} k={1} blur={3} />
       <Fume t={f} x={820} y={1640} h={860} o={0.3} k={2} blur={3} />
       <Portrait z={ip(f, [0, len], [0.95, 1.03])} lit={0} room={0} rim={ip(f, [6, 40], [0, 1])} />
-      <Embers t={f} x={540} y={1560} w={980} h={820} n={26} o={0.9} />
       <Shade to={650} low={1560} />
       <Stack top={350}>
         <TypeOn words={["Every", "vision", "has"]} at={6} out={len - 8} color={C.fa} />
@@ -110,13 +109,12 @@ const Reveal: React.FC<{ name: string; designation: string }> = ({ name, designa
     <Black>
       <Portrait z={ip(f, [0, len], [1.03, 1.09])} roomZ={ip(f, [0, len], [1, 1.03])} wipe={wipe} rim={1 - prog(f, 16, 40)} />
       {wipe > 0 && wipe < 1 && <AbsoluteFill style={{ background: `linear-gradient(105deg, rgba(255,190,110,0) ${wipe * 130 - 28}%, rgba(255,205,140,0.5) ${wipe * 130 - 14}%, rgba(255,190,110,0) ${wipe * 130}%)`, mixBlendMode: "screen" }} />}
-      <Embers t={f + 96} x={540} y={1560} w={980} h={820} n={18} o={0.8 * (1 - prog(f, 60, 130))} />
       <Shade to={670} low={1600} />
       <Stack top={322}>
         <TypeOn words={["Meet"]} at={26} out={len - 8} color={C.fa} />
         <Display words={name.split(" ").map((w, i, a) => ({ w, c: i === a.length - 1 && a.length > 1 ? C.gold : C.fa }))} at={36} out={len - 8} size={150} maxWidth={820} />
         <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 16, fontFamily: FONT.sans, fontWeight: 600, fontSize: 40, letterSpacing: "-0.01em", color: C.fa, whiteSpace: "nowrap", opacity: line * (1 - prog(f, len - 8, len - 1)), translate: `0 ${(1 - line) * 16}px` }}>
-          <span>{designation}</span>
+          {designation && <span>{designation}</span>}
           <span style={{ width: 3, height: 36, background: C.gold, scale: `1 ${line}` }} />
           <span>The Fire Knight</span>
         </div>
@@ -200,71 +198,49 @@ const Journey: React.FC = () => {
   );
 };
 
-/* 6 - "One vision. One mission. A safer tomorrow." Morning comes up behind the street. */
+/* 6 - "One vision. One mission. A safer tomorrow." The portrait again; at the end its light goes back to the edge. */
 const Close: React.FC = () => {
   const f = useCurrentFrame();
   const len = PI.close;
-  const d = prog(f, 0, 84, E.inOut);
+  const out = prog(f, len - 24, len - 6, E.inOut);
   return (
     <Black>
-      <World cam={push({ z: 1, cx: 540, cy: 880, ay: 1190 }, f, 0, len, 0.07)}>
-        <AbsoluteFill style={{ background: "linear-gradient(180deg, #14265a 8%, #4c5a9c 20%, #d9805a 33%, #ffc27a 42%, #ffdca0 52%)", opacity: 0.45 + 0.55 * d }} />
-        <Glow x={470} y={940 - 150 * d} r={520} o={0.5 + 0.4 * d} c="255,205,130" />
-        <Plate s="town" b={0.95 + 0.2 * d} />
-        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(255,170,90,0) 40%, rgba(255,170,90,0.35) 75%)", mixBlendMode: "soft-light", opacity: d }} />
-      </World>
-      <Shade to={700} low={1700} />
+      <Portrait z={ip(f, [0, len], [1.16, 1.05])} y={56} roomZ={ip(f, [0, len], [1.1, 1.03])} lit={1 - out} room={1 - out} rim={out} />
+      <Shade to={690} low={1620} />
       <Stack top={350}>
-        <TypeOn words={["One", "vision."]} at={5} out={len - 8} color={C.fa} />
-        <TypeOn words={["One", "mission."]} at={22} out={len - 8} color={C.fa} />
-        <Display words={["A", "SAFER", { w: "TOMORROW.", c: C.gold }]} at={40} stagger={5} out={len - 8} />
+        <TypeOn words={["One", "vision."]} at={5} out={len - 12} color={C.fa} />
+        <TypeOn words={["One", "mission."]} at={24} out={len - 12} color={C.fa} />
+        <Display words={["A", "SAFER", { w: "TOMORROW.", c: C.gold }]} at={44} stagger={5} out={len - 12} />
       </Stack>
       {fadeIn(f)}
-      {fadeOut(f, len)}
+      {fadeOut(f, len, 5)}
     </Black>
   );
 };
 
-/* 7 - "Meet the person behind The Fire Knight." */
-const End: React.FC<{ name: string; designation: string }> = ({ name, designation }) => {
+/* 7 - The sign-off: the shield, the name, the address. */
+const End: React.FC = () => {
   const f = useCurrentFrame();
-  const len = PI.end;
-  const p = prog(f, 0, 18, E.out);
-  const n = prog(f, 32, 44, E.out);
-  const l = prog(f, 44, 58, E.out);
-  const PW = 820;
-  const PH = 560;
-  const s = PW / 1080;
+  const p = prog(f, 0, 14, E.out);
+  const n = prog(f, 12, 26, E.out);
+  const l = prog(f, 28, 40, E.out);
   return (
     <Black>
-      <Glow x={540} y={960} r={760} o={0.24 * p} c="255,150,70" />
-      <Stack top={336}>
-        <TypeOn words={["Meet", "the", "person", "behind"]} at={2} color={C.fa} />
-        <Display words={["THE", "FIRE", { w: "KNIGHT.", c: C.gold }]} at={14} />
-      </Stack>
-      <div style={{ ...abs, left: SAFE.x0, top: 590, width: PW, height: PH, borderRadius: 30, overflow: "hidden", opacity: p, scale: `${0.95 + 0.05 * p}`, border: "2px solid rgba(240,178,66,0.55)", background: "#101216" }}>
-        <div style={{ ...abs, left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `scale(${s}) translate(0px, ${-TOP - 14}px)` }}>
-          <Portrait z={ip(f, [0, len], [1, 1.03])} />
-        </div>
+      <Glow x={540} y={840} r={620} o={0.3 * p} c="255,150,70" />
+      <div style={{ ...abs, inset: 0, opacity: p, transformOrigin: "540px 840px", scale: `${0.94 + 0.06 * p + 0.03 * prog(f, 0, PI.end)}` }}>
+        <Shield h={470} y={840} sheen={ip(f, [12, 50], [-30, 130], E.inOut)} />
       </div>
-      <div style={{ ...abs, left: SAFE.x0, width: PW, top: 1174, textAlign: "center", fontFamily: FONT.sans, fontWeight: 600, fontSize: 40, letterSpacing: "-0.01em", color: C.fa, opacity: n, translate: `0 ${(1 - n) * 14}px` }}>
-        {name} <span style={{ color: C.gold }}>|</span> {designation}
+      <Img src={staticFile("brand/wordmark-light.png")} style={{ ...abs, left: 270, top: 1130, width: 540, clipPath: `inset(0 ${(1 - n) * 100}% 0 0)` }} />
+      <div style={{ ...abs, left: 0, right: 0, top: 1226, textAlign: "center", opacity: l, translate: `0 ${(1 - l) * 12}px` }}>
+        <Label style={{ fontSize: 26 }}>thefireknight.in</Label>
       </div>
-      <div style={{ ...abs, left: 0, right: 0, top: 1268, display: "flex", alignItems: "center", justifyContent: "center", gap: 18, opacity: l, translate: `0 ${(1 - l) * 14}px` }}>
-        <Img src={staticFile("brand/emblem.png")} style={{ height: 92 }} />
-        <Img src={staticFile("brand/wordmark-light.png")} style={{ height: 36 }} />
-      </div>
-      <div style={{ ...abs, left: 0, right: 0, top: 1392, textAlign: "center", opacity: l }}>
-        <Label style={{ fontSize: 24 }}>thefireknight.in</Label>
-      </div>
-      {fadeIn(f, 4)}
     </Black>
   );
 };
 
 export const PersonIntro: React.FC<PersonIntroProps> = ({ name, designation, showSafe, audio }) => {
   const acts: [keyof typeof PI, React.ReactNode][] = [
-    ["force", <Force />], ["person", <Person />], ["reveal", <Reveal name={name} designation={designation} />], ["vision", <Vision />], ["journey", <Journey />], ["close", <Close />], ["end", <End name={name} designation={designation} />],
+    ["force", <Force />], ["person", <Person />], ["reveal", <Reveal name={name} designation={designation} />], ["vision", <Vision />], ["journey", <Journey />], ["close", <Close />], ["end", <End />],
   ];
   let at = 0;
   return (

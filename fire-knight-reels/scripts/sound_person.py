@@ -26,30 +26,26 @@ def piano(m, d=2.6):
 def boom(d=2.4): t = T(d); return norm(np.sin(2 * np.pi * np.cumsum(34 + 42 * np.exp(-t * 9)) / SR) * np.exp(-t * 2) + .35 * norm(band(rng.standard_normal(len(t)), 30, 260)) * np.exp(-t * 5))
 def whoosh(d=.7, pk=.6): t = T(d); e = np.where(t < d * pk, (t / (d * pk)) ** 2.2, np.exp(-(t - d * pk) * 9)); return norm(band(rng.standard_normal(len(t)), 350, 5200) * e)
 def rise(d): t = T(d); return norm(band(rng.standard_normal(len(t)), 500, 7000) * (t / d) ** 2.6 + .5 * np.sin(2 * np.pi * np.cumsum(110 + 220 * (t / d) ** 2) / SR) * (t / d) ** 2)
-def fire(d):
-    t = T(d); a = norm(band(rng.standard_normal(len(t)), 60, 700)) * .5; n = np.zeros(len(t))
-    for i in rng.integers(0, len(t) - 500, int(d * 26)): n[i:i + 500] += rng.standard_normal(500) * np.exp(-np.arange(500) / 70) * rng.uniform(.1, 1)
-    return (a + norm(band(n, 900, 9000))) * np.clip(np.minimum((t + .05) / .2, (d - t) / .6), 0, 1)
 # harmony: D minor in the dark, D major from the reveal on
-CH = [(c("force"), (38, 50, 57, 65)), (c("person"), (34, 46, 53, 62)), (c("reveal", 20), (38, 50, 57, 66)), (c("vision"), (43, 55, 59, 66)), (c("vision", 93), (35, 47, 54, 62)), (c("journey"), (43, 55, 62, 66)), (c("journey", 93), (45, 52, 57, 64)), (c("close"), (43, 55, 59, 66)), (c("close", 48), (45, 57, 61, 64)), (c("end"), (38, 50, 57, 66))]
+CH = [(c("force"), (38, 50, 57, 65)), (c("person"), (34, 46, 53, 62)), (c("reveal", 20), (38, 50, 57, 66)), (c("vision"), (43, 55, 59, 66)), (c("vision", 93), (35, 47, 54, 62)), (c("journey"), (43, 55, 62, 66)), (c("journey", 93), (45, 52, 57, 64)), (c("close"), (43, 55, 59, 66)), (c("close", 63), (45, 57, 61, 64)), (c("end"), (38, 50, 57, 66))]
 for i, (t0, ms) in enumerate(CH):
     d = (CH[i + 1][0] if i + 1 < len(CH) else DUR - .9) - t0
     for a, p in pad(ms, d, 900 if t0 < c("reveal") else 2000): put(a, t0, .05, p)
 # a steady pulse once the face is there
 t0 = c("reveal", 20); k = 0
-while t0 < c("end", 30):
+while t0 < c("end", 4):
     ms = [m for s, m in CH if s <= t0 + .01][-1]; put(piano(ms[(1, 2, 3, 2)[k % 4]] + 12, 1.4), t0, .085 if k % 4 else .12, .35 * (-1) ** k)
     if k % 4 == 0 and t0 > c("vision"): put(boom(.7), t0, .16)
     t0 += .4; k += 1
-put(fire(c("person") + .4), 0, .30); put(boom(), .02, .5); put(fire(3.0), c("person"), .07)
+put(whoosh(2.2, .55), 0, .12); put(boom(), .02, .5)
 put(rise(2.5), c("reveal", 6) - 2.5, .24); put(whoosh(1.0, .45), c("reveal", 2), .34, -.2); put(boom(3), c("reveal", 33), .7)
 for m, d in ((74, 0), (78, .12), (81, .24)): put(piano(m, 3), c("reveal", 36) + d, .2, .2)
 put(whoosh(.5), c("vision") - .25, .2)
 for i, f in enumerate((74, 94, 114)): put(whoosh(.42, .5), c("vision", f) - .1, .2, (-.3, 0, .3)[i]); put(piano((78, 81, 86)[i]), c("vision", f + 4), .2, (-.3, 0, .3)[i])
 put(whoosh(.6), c("journey") - .3, .2); put(boom(1.4), c("journey", 18), .32); put(whoosh(.9, .5), c("journey", 40), .12); put(boom(1.4), c("journey", 146), .36)
-put(rise(1.5), c("close", 42) - 1.5, .13); put(boom(2), c("close", 42), .45)
-put(whoosh(.6), c("end") - .2, .18); put(boom(3), c("end", 14), .6)
-for m, d in ((74, 0), (78, .14), (81, .28), (86, .42)): put(piano(m, 3.2), c("end", 44) + d, .18, d - .2)
+put(rise(1.5), c("close", 46) - 1.5, .13); put(boom(2), c("close", 46), .45)
+put(whoosh(.6), c("end") - .2, .18); put(boom(3), c("end", 2), .6)
+for m, d in ((74, 0), (78, .14), (81, .28), (86, .42)): put(piano(m, 3.2), c("end", 14) + d, .18, d - .2)
 X = np.stack([L, R], 1); n = int(.7 * SR); X[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5; X /= np.abs(X).max() / .8
 out = sys.argv[1]; raw = out.replace(".wav", "-raw.wav")
 with wave.open(raw, "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((X * 32767).astype("<i2").tobytes())
